@@ -508,6 +508,33 @@
     const DATA_SOURCE = "static";
     const STATIC_DATA_BASE = "./data/music_chart";
 
+    // GitHub Pages snapshot + access-triggered refresh. Set this to the deployed Worker URL.
+    const NCS_REFRESH_WORKER_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/check";
+    let ncsSnapshotVersion = "";
+    let ncsRefreshNotice = "";
+
+    async function checkNcsSnapshotRefresh() {
+      if (!NCS_REFRESH_WORKER_URL || NCS_REFRESH_WORKER_URL.includes("YOUR-WORKER")) return;
+      try {
+        const response = await fetch(NCS_REFRESH_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: "ncs-wiki" }),
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error(`Refresh check HTTP ${response.status}`);
+        const result = await response.json();
+        if (result.updatedAt) ncsSnapshotVersion = result.updatedAt;
+        if (result.status === "dispatched" || result.status === "already_running") {
+          ncsRefreshNotice = "データ更新を開始しました。今回の表示は前回のスナップショットで、更新後は次回アクセス時に反映されます。";
+        }
+      } catch (error) {
+        // Refresh infrastructure failure must not prevent the last-known-good snapshot from loading.
+        console.warn("NCS snapshot refresh check failed:", error);
+      }
+    }
+
+
     const DEFAULT_SONG_ID = "1785407081629";
 
     let allSongs = {};
@@ -837,9 +864,9 @@
       if (DATA_SOURCE === "static") {
         // Static snapshot files mirror the three RTDB nodes used by this page.
         const staticFiles = {
-          "music_chart/songs": `${STATIC_DATA_BASE}/songs.json`,
-          "music_chart/daily_history": `${STATIC_DATA_BASE}/daily_history.json`,
-          "music_chart/analytics_history": `${STATIC_DATA_BASE}/analytics_history.json`
+          "music_chart/songs": `${STATIC_DATA_BASE}/songs.json?v=${encodeURIComponent(ncsSnapshotVersion)}`,
+          "music_chart/daily_history": `${STATIC_DATA_BASE}/daily_history.json?v=${encodeURIComponent(ncsSnapshotVersion)}`,
+          "music_chart/analytics_history": `${STATIC_DATA_BASE}/analytics_history.json?v=${encodeURIComponent(ncsSnapshotVersion)}`
         };
         url = staticFiles[path];
         if (!url) throw new Error(`No static snapshot is configured for ${path}`);
@@ -2147,12 +2174,17 @@
     window.addEventListener("popstate", () => loadSong());
 
     (async () => {
+      await checkNcsSnapshotRefresh();
       try {
         await loadAllData();
       } catch (error) {
         $("searchNote").textContent = "曲検索データを読み込めませんでした。";
       }
       await loadSong();
+      if (ncsRefreshNotice) {
+        const status = $("status");
+        if (status) status.textContent += " / " + ncsRefreshNotice;
+      }
     })();
   </script>
 </body>
