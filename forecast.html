@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCS Wiki - Forecast Ranking</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b0e14;
+  --panel:#121721;
+  --panel2:#181e29;
+  --text:#eef2f7;
+  --muted:#98a2b3;
+  --line:#293142;
+  --accent:#7dd3fc;
+  --green:#86efac;
+  --red:#fda4af;
+  --purple:#a78bfa;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1000px 500px at 10% 0%,rgba(125,211,252,.10),transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 14px;
+}
+button:hover{border-color:var(--accent)}
+input{
+  background:#0f141c;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+}
+.wrap{width:min(1250px,calc(100% - 28px));margin:auto;padding:28px 0 60px}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:25px}
+.brand{font-weight:850;letter-spacing:.04em}
+.status{font-size:12px;color:var(--muted)}
+.hero,.card{
+  background:rgba(18,23,33,.92);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+}
+.hero{margin-bottom:18px}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,46px);margin:8px 0}
+.subtitle{color:var(--muted);font-size:14px}
+.controls{
+  display:flex;flex-wrap:wrap;align-items:end;gap:12px;
+  margin-top:24px
+}
+.field{display:grid;gap:6px}
+.field label{font-size:12px;color:var(--muted)}
+#targetDate{min-width:180px}
+.primary{background:#e8f7ff;color:#081018;border-color:transparent;font-weight:800}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin-top:18px
+}
+.stat{
+  padding:16px;background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:13px;min-width:0
+}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:25px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}
+.section{margin-top:18px}
+.section h2{font-size:19px;margin:0 0 15px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar input{flex:1;min-width:180px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th,td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right}
+th{font-size:11px;color:var(--muted);font-weight:650}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr:hover{background:rgba(125,211,252,.035)}
+.song-name{font-weight:750}
+.song-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.rank{font-weight:850;color:var(--accent)}
+.up{color:var(--green)}
+.down{color:var(--red)}
+.neutral{color:var(--muted)}
+.clickable{cursor:pointer}
+.clickable:hover .song-name{color:var(--accent)}
+.pill{
+  display:inline-block;padding:4px 8px;border-radius:999px;
+  font-size:10px;background:rgba(125,211,252,.09);
+  color:#c8efff;border:1px solid rgba(125,211,252,.17)
+}
+.note{
+  margin-top:13px;padding:12px;border-radius:11px;
+  background:rgba(125,211,252,.05);
+  border:1px solid rgba(125,211,252,.12);
+  color:#bfd7e4;font-size:12px;line-height:1.7
+}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.loading{text-align:center;padding:50px;color:var(--muted)}
+.error{color:var(--red);padding:15px}
+.detail-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;margin:14px 0
+}
+.detail-stat{
+  background:rgba(255,255,255,.025);
+  padding:14px;border-radius:12px
+}
+.detail-stat .label{font-size:11px;color:var(--muted)}
+.detail-stat .value{font-size:21px;font-weight:800;margin-top:4px}
+.chart-box{
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:13px;padding:10px;overflow:hidden
+}
+svg{width:100%;height:300px;display:block}
+.legend{display:flex;gap:18px;font-size:11px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.detail-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{margin-top:25px;color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:750px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-grid{grid-template-columns:1fr}
+  .hero,.card{padding:17px}
+  .wrap{width:calc(100% - 18px);padding-top:18px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="brand">NCS WIKI / FORECAST</div>
+    <div class="status" id="status">Initializing...</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Statistical Forecasting System</div>
+    <h1>Forecast Ranking</h1>
+    <div class="subtitle">Damped Holt's Linear Trend · All Songs</div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="targetDate">Prediction Target Date</label>
+        <input type="date" id="targetDate">
+      </div>
+      <button class="primary" id="runBtn">Calculate Ranking</button>
+      <button id="todayBtn">Latest Date</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total Songs</div>
+        <div class="stat-value" id="totalSongs">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Forecasted</div>
+        <div class="stat-value" id="forecasted">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Insufficient Data</div>
+        <div class="stat-value" id="insufficient">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Latest Snapshot</div>
+        <div class="stat-value" id="latestDate" style="font-size:17px">—</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading" class="card loading">Loading static NCS Wiki data...</div>
+  <div id="error" class="card error hidden"></div>
+
+  <section class="section card hidden" id="rankingSection">
+    <h2>Forecast Results</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search song / artist...">
+      <select id="sortMode">
+        <option value="forecast">Forecast Plays</option>
+        <option value="change">Predicted Change</option>
+        <option value="current">Current Plays</option>
+        <option value="rankChange">Rank Improvement</option>
+      </select>
+      <button id="csvBtn">Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Song</th>
+            <th>Current</th>
+            <th>Forecast</th>
+            <th>Change</th>
+            <th>Current Rank</th>
+            <th>Rank Change</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+    <div class="note" id="rankingNote"></div>
+  </section>
+
+  <section class="section card hidden" id="detailSection">
+    <div class="detail-actions">
+      <div>
+        <div class="eyebrow">Song Analysis</div>
+        <h2 id="detailTitle" style="margin:5px 0">—</h2>
+      </div>
+      <button id="closeDetail">Close</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-stat">
+        <div class="label">Current Plays</div>
+        <div class="value" id="detailCurrent">—</div>
+      </div>
+      <div class="detail-stat">
+        <div class="label">Forecast Plays</div>
+        <div class="value" id="detailForecast">—</div>
+      </div>
+      <div class="detail-stat">
+        <div class="label">Predicted Change</div>
+        <div class="value" id="detailChange">—</div>
+      </div>
+    </div>
+    <h3 style="font-size:14px">Historical + Forecast</h3>
+    <div class="chart-box" id="detailChart"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#7dd3fc"></i>Historical</span>
+      <span><i class="dot" style="background:#86efac"></i>Forecast</span>
+    </div>
+    <h3 style="font-size:14px;margin-top:22px">Model Information</h3>
+    <div class="table-wrap">
+      <table>
+        <tbody id="modelInfo"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section card hidden" id="excludedSection">
+    <h2>Insufficient Data / Errors</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Song</th><th>Status</th><th>Observations</th></tr></thead>
+        <tbody id="excludedBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    NCS Wiki Forecast Ranking v1.0<br>
+    Model: Damped Holt · Client-side calculation<br>
+    Predictions are statistical estimates, not guarantees.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const DATA_BASE = "./data/music_chart/";
+const SONGS_URL = DATA_BASE + "songs.json";
+const HISTORY_URL = DATA_BASE + "daily_history.json";
+
+const MIN_OBSERVATIONS = 14;
+const MIN_SPAN_DAYS = 13;
+
+// Parameter search ranges
+const ALPHA_MIN = 0.05;
+const ALPHA_MAX = 0.95;
+const BETA_MIN = 0.05;
+const BETA_MAX = 0.95;
+const PHI_MIN = 0.80;
+const PHI_MAX = 0.99;
+
+// Coarse search steps
+const COARSE_STEP = 0.10;
+const PHI_STEP = 0.02;
+
+let songs = {};
+let history = {};
+let results = [];
+let excluded = [];
+let latestDate = "";
+let currentTarget = "";
+let currentDetail = null;
+
+const $ = id => document.getElementById(id);
+
+function number(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function fmt(value) {
+  return Math.round(value).toLocaleString("en-US");
+}
+
+function dateToUTC(date) {
+  return Date.parse(date + "T00:00:00Z");
+}
+
+function addDays(date, days) {
+  const d = new Date(dateToUTC(date) + days * 86400000);
+  return d.toISOString().slice(0,10);
+}
+
+function dayDiff(a,b) {
+  return Math.round((dateToUTC(b)-dateToUTC(a))/86400000);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function splitTitle(title) {
+  const i = String(title || "").indexOf(" - ");
+  if (i < 0) return {artist:"",name:String(title || "Untitled")};
+  return {
+    artist:title.slice(0,i),
+    name:title.slice(i+3)
+  };
+}
+
+/* =========================================
+   DATA LOADING
+========================================= */
+
+async function fetchJSON(url) {
+  const response = await fetch(url, {cache:"no-store"});
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${url}`);
+  }
+  return response.json();
+}
+
+async function loadData() {
+  const [songData, historyData] = await Promise.all([
+    fetchJSON(SONGS_URL),
+    fetchJSON(HISTORY_URL)
+  ]);
+
+  if (!songData || typeof songData !== "object") {
+    throw new Error("songs.json has an invalid format.");
+  }
+  if (!historyData || typeof historyData !== "object") {
+    throw new Error("daily_history.json has an invalid format.");
+  }
+
+  songs = songData;
+  history = historyData;
+
+  const dates = Object.keys(history)
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+
+  if (!dates.length) {
+    throw new Error("No valid daily history dates were found.");
+  }
+
+  latestDate = dates[dates.length-1];
+
+  $("latestDate").textContent = latestDate;
+  $("totalSongs").textContent = fmt(Object.keys(songs).length);
+  $("status").textContent = `Loaded ${fmt(Object.keys(songs).length)} songs`;
+
+  $("targetDate").min = latestDate;
+  $("targetDate").value = latestDate;
+
+  $("loading").classList.add("hidden");
+  $("rankingSection").classList.remove("hidden");
+
+  calculateRanking();
+}
+
+/* =========================================
+   HISTORY EXTRACTION
+   daily_history:
+   {
+     "YYYY-MM-DD": {
+       "timestamp": ...,
+       "songs": {
+         "songId": {
+           "playCount": 123,
+           ...
+         }
+       }
+     }
+   }
+========================================= */
+
+function extractSeries(songId, song) {
+  const dates = Object.keys(history)
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+
+  const observed = [];
+
+  for (const date of dates) {
+    const day = history[date];
+    const record = day?.songs?.[songId];
+
+    if (!record || typeof record !== "object") continue;
+
+    const plays = Number(record.playCount);
+    if (!Number.isFinite(plays) || plays < 0) continue;
+
+    observed.push({date,plays});
+  }
+
+  if (!observed.length) return [];
+
+  // Expand from first observation to the latest snapshot.
+  // A missing date means no increase: carry the previous value forward.
+  const first = observed[0].date;
+  const last = latestDate;
+  const map = new Map(observed.map(x => [x.date,x.plays]));
+
+  const series = [];
+  let previous = null;
+
+  for (let date=first; date<=last; date=addDays(date,1)) {
+    if (map.has(date)) {
+      previous = map.get(date);
+    }
+
+    if (previous === null) continue;
+
+    series.push({date,plays:previous});
+  }
+
+  // Align the final observed value with the song snapshot if it is newer.
+  const live = Number(song?.playCount);
+  if (Number.isFinite(live) && live >= 0 && series.length) {
+    const lastPoint = series[series.length-1];
+    lastPoint.plays = Math.max(lastPoint.plays,live);
+  }
+
+  return series;
+}
+
+/* =========================================
+   DAMPED HOLT MODEL
+========================================= */
+
+function runDampedHolt(values, alpha, beta, phi) {
+  if (values.length < 2) return null;
+
+  let level = values[0];
+
+  // Initialize trend using the first week of observations.
+  const initCount = Math.min(7,values.length-1);
+  let trend = 0;
+
+  for (let i=1;i<=initCount;i++) {
+    trend += values[i]-values[i-1];
+  }
+  trend /= initCount;
+
+  let sse = 0;
+  let errors = 0;
+
+  for (let t=1;t<values.length;t++) {
+    const predicted = level + phi*trend;
+    const error = values[t]-predicted;
+
+    sse += error*error;
+    errors++;
+
+    const oldLevel = level;
+
+    level = alpha*values[t] +
+      (1-alpha)*(level+phi*trend);
+
+    trend = beta*(level-oldLevel) +
+      (1-beta)*phi*trend;
+  }
+
+  return {
+    level,
+    trend,
+    sse,
+    rmse:Math.sqrt(sse/Math.max(1,errors)),
+    alpha,beta,phi
+  };
+}
+
+function optimizeDampedHolt(values) {
+  let best = null;
+
+  // Coarse parameter grid search.
+  for (let alpha=ALPHA_MIN;alpha<=ALPHA_MAX+1e-9;alpha+=COARSE_STEP) {
+    for (let beta=BETA_MIN;beta<=BETA_MAX+1e-9;beta+=COARSE_STEP) {
+      for (let phi=PHI_MIN;phi<=PHI_MAX+1e-9;phi+=PHI_STEP) {
+        const model = runDampedHolt(values,alpha,beta,phi);
+        if (model && (!best || model.sse<best.sse)) {
+          best = model;
+        }
+      }
+    }
+  }
+
+  if (!best) return null;
+
+  // Local refinement around the best coarse parameters.
+  const center = {...best};
+  const refine = (key,min,max,step) => {
+    const valuesToTry = [];
+    for (let v=center[key]-step;v<=center[key]+step+1e-9;v+=step/5) {
+      valuesToTry.push(Math.max(min,Math.min(max,v)));
+    }
+    return [...new Set(valuesToTry)];
+  };
+
+  const alphas = refine("alpha",ALPHA_MIN,ALPHA_MAX,COARSE_STEP);
+  const betas = refine("beta",BETA_MIN,BETA_MAX,COARSE_STEP);
+  const phis = refine("phi",PHI_MIN,PHI_MAX,PHI_STEP);
+
+  for (const alpha of alphas) {
+    for (const beta of betas) {
+      for (const phi of phis) {
+        const model = runDampedHolt(values,alpha,beta,phi);
+        if (model && model.sse<best.sse) best=model;
+      }
+    }
+  }
+
+  return best;
+}
+
+function forecastValue(model,horizon,baseline) {
+  let dampedSum = 0;
+  let power = 1;
+
+  for (let i=1;i<=horizon;i++) {
+    power *= model.phi;
+    dampedSum += power;
+  }
+
+  const raw = model.level + dampedSum*model.trend;
+
+  // Cumulative play counts cannot be below the current baseline.
+  return Math.max(baseline,raw);
+}
+
+/* =========================================
+   RANKING
+========================================= */
+
+function getCurrentRanks() {
+  const entries = Object.entries(songs)
+    .map(([id,song]) => ({
+      id,
+      plays:number(song?.playCount)
+    }))
+    .sort((a,b)=>b.plays-a.plays);
+
+  const ranks = {};
+  let previous = null;
+  let rank = 0;
+
+  entries.forEach((entry,index)=>{
+    if (entry.plays!==previous) {
+      rank=index+1;
+      previous=entry.plays;
+    }
+    ranks[entry.id]=rank;
+  });
+
+  return ranks;
+}
+
+function calculateRanking() {
+  const target = $("targetDate").value;
+
+  if (!target || target<latestDate) {
+    alert("Target date must be on or after the latest snapshot.");
+    return;
+  }
+
+  currentTarget=target;
+  results=[];
+  excluded=[];
+
+  const horizon=dayDiff(latestDate,target);
+  const currentRanks=getCurrentRanks();
+
+  for (const [id,song] of Object.entries(songs)) {
+    try {
+      const series=extractSeries(id,song);
+
+      if (series.length<MIN_OBSERVATIONS ||
+          dayDiff(series[0].date,series[series.length-1].date)<MIN_SPAN_DAYS) {
+        excluded.push({
+          id,song,
+          status:"Insufficient Data",
+          observations:series.length
+        });
+        continue;
+      }
+
+      const values=series.map(x=>x.plays);
+      const model=optimizeDampedHolt(values);
+
+      if (!model) {
+        excluded.push({
+          id,song,status:"Model Error",
+          observations:series.length
+        });
+        continue;
+      }
+
+      const baseline=values[values.length-1];
+      const prediction=forecastValue(model,horizon,baseline);
+
+      if (!Number.isFinite(prediction)) {
+        excluded.push({
+          id,song,status:"Invalid Forecast",
+          observations:series.length
+        });
+        continue;
+      }
+
+      results.push({
+        id,
+        song,
+        series,
+        model,
+        current:baseline,
+        forecast:Math.round(prediction),
+        change:Math.round(prediction-baseline),
+        currentRank:currentRanks[id]??null,
+        observations:series.length
+      });
+    } catch(error) {
+      excluded.push({
+        id,song,status:"Calculation Error",
+        observations:0
+      });
+    }
+  }
+
+  results.sort((a,b)=>
+    b.forecast-a.forecast ||
+    b.current-a.current ||
+    a.id.localeCompare(b.id)
+  );
+
+  results.forEach((r,i)=>{
+    r.forecastRank=i+1;
+    r.rankChange=r.currentRank
+      ? r.currentRank-r.forecastRank
+      : null;
+  });
+
+  $("forecasted").textContent=fmt(results.length);
+  $("insufficient").textContent=fmt(excluded.length);
+
+  $("rankingNote").textContent=
+    `Target: ${target} · Horizon: ${horizon} days · `+
+    `${results.length} songs forecasted · `+
+    `${excluded.length} songs excluded.`;
+
+  renderRanking();
+  renderExcluded();
+
+  $("detailSection").classList.add("hidden");
+}
+
+/* =========================================
+   RANKING DISPLAY
+========================================= */
+
+function renderRanking() {
+  const query=$("search").value.trim().toLowerCase();
+  const mode=$("sortMode").value;
+
+  let list=results.filter(r=>{
+    const title=String(r.song?.title||"").toLowerCase();
+    const genre=String(r.song?.genre||"").toLowerCase();
+    return title.includes(query) ||
+      genre.includes(query) ||
+      r.id.includes(query);
+  });
+
+  if (mode==="change") {
+    list.sort((a,b)=>b.change-a.change);
+  } else if (mode==="current") {
+    list.sort((a,b)=>b.current-a.current);
+  } else if (mode==="rankChange") {
+    list.sort((a,b)=>(b.rankChange??-Infinity)-(a.rankChange??-Infinity));
+  }
+
+  const body=$("rankingBody");
+  body.replaceChildren();
+
+  if (!list.length) {
+    body.innerHTML='<tr><td colspan="7" class="empty">No matching songs.</td></tr>';
+    return;
+  }
+
+  for (const r of list) {
+    const tr=document.createElement("tr");
+    tr.className="clickable";
+
+    const rankChange=r.rankChange===null
+      ? "—"
+      : r.rankChange>0
+        ? `<span class="up">▲ ${r.rankChange}</span>`
+        : r.rankChange<0
+          ? `<span class="down">▼ ${Math.abs(r.rankChange)}</span>`
+          : `<span class="neutral">— 0</span>`;
+
+    const parsed=splitTitle(r.song?.title);
+
+    tr.innerHTML=`
+      <td class="rank">#${fmt(r.forecastRank)}</td>
+      <td>
+        <div class="song-name">${escapeHTML(parsed.name)}</div>
+        <div class="song-sub">${escapeHTML(parsed.artist||"Unknown artist")}</div>
+      </td>
+      <td>${fmt(r.current)}</td>
+      <td><strong>${fmt(r.forecast)}</strong></td>
+      <td class="${r.change>0?"up":"neutral"}">+${fmt(r.change)}</td>
+      <td>${r.currentRank?"#"+fmt(r.currentRank):"—"}</td>
+      <td>${rankChange}</td>
+    `;
+
+    tr.addEventListener("click",()=>showDetail(r));
+    body.appendChild(tr);
+  }
+}
+
+function renderExcluded() {
+  const section=$("excludedSection");
+  const body=$("excludedBody");
+  body.replaceChildren();
+
+  if (!excluded.length) {
+    section.classList.add("hidden");
+    return;
+  }
+
+  section.classList.remove("hidden");
+
+  for (const r of excluded) {
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td style="text-align:left">${escapeHTML(r.song?.title||r.id)}</td>
+      <td>${escapeHTML(r.status)}</td>
+      <td>${fmt(r.observations)}</td>
+    `;
+    body.appendChild(tr);
+  }
+}
+
+/* =========================================
+   DETAIL VIEW
+========================================= */
+
+function showDetail(r) {
+  currentDetail=r;
+
+  $("detailSection").classList.remove("hidden");
+  $("detailTitle").textContent=r.song?.title||r.id;
+  $("detailCurrent").textContent=fmt(r.current);
+  $("detailForecast").textContent=fmt(r.forecast);
+  $("detailChange").textContent="+"+fmt(r.change);
+
+  const m=r.model;
+  const info=[
+    ["Model","Damped Holt Linear Trend"],
+    ["Training Start",r.series[0].date],
+    ["Training End",latestDate],
+    ["Observations",r.observations],
+    ["Target Date",currentTarget],
+    ["Forecast Horizon",dayDiff(latestDate,currentTarget)+" days"],
+    ["Alpha",m.alpha.toFixed(4)],
+    ["Beta",m.beta.toFixed(4)],
+    ["Phi",m.phi.toFixed(4)],
+    ["One-step RMSE",m.rmse.toFixed(3)]
+  ];
+
+  $("modelInfo").innerHTML=info.map(([a,b])=>
+    `<tr><td style="text-align:left;color:var(--muted)">${escapeHTML(a)}</td><td>${escapeHTML(b)}</td></tr>`
+  ).join("");
+
+  renderDetailChart(r);
+  $("detailSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderDetailChart(r) {
+  const box=$("detailChart");
+  const series=r.series;
+  const m=r.model;
+  const horizon=dayDiff(latestDate,currentTarget);
+
+  const forecastPoints=[];
+  for(let h=0;h<=horizon;h++){
+    forecastPoints.push({
+      date:addDays(latestDate,h),
+      value:forecastValue(m,h,r.current)
+    });
+  }
+
+  const values=[
+    ...series.map(x=>x.plays),
+    ...forecastPoints.map(x=>x.value)
+  ];
+
+  const minY=Math.min(...values);
+  const maxY=Math.max(...values);
+  const span=Math.max(1,maxY-minY);
+
+  const W=1000,H=300;
+  const pad={l:65,r:25,t:20,b:35};
+  const xMax=series.length-1+horizon;
+  const x=i=>pad.l+(xMax?i/xMax:0)*(W-pad.l-pad.r);
+  const y=v=>pad.t+(1-(v-minY)/span)*(H-pad.t-pad.b);
+
+  const histPath=series.map((p,i)=>
+    `${i===0?"M":"L"}${x(i)},${y(p.plays)}`
+  ).join(" ");
+
+  const predPath=forecastPoints.map((p,i)=>{
+    const index=series.length-1+i;
+    return `${i===0?"M":"L"}${x(index)},${y(p.value)}`;
+  }).join(" ");
+
+  let grid="";
+  for(let i=0;i<=4;i++){
+    const value=minY+span*i/4;
+    const yy=y(value);
+    grid+=`
+      <line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"
+        stroke="#334155" stroke-opacity=".6"/>
+      <text x="${pad.l-8}" y="${yy+4}" text-anchor="end"
+        fill="#98a2b3" font-size="11">${fmt(value)}</text>
+    `;
+  }
+
+  const lastX=x(series.length-1);
+  const lastY=y(r.current);
+
+  box.innerHTML=`
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Historical and forecast chart">
+      ${grid}
+      <path d="${histPath}" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+      <path d="${predPath}" fill="none" stroke="#86efac"
+        stroke-width="3" stroke-dasharray="7 5"/>
+      <circle cx="${lastX}" cy="${lastY}" r="5" fill="#7dd3fc"/>
+      <text x="${pad.l}" y="${H-8}" fill="#98a2b3" font-size="11">
+        ${series[0].date}
+      </text>
+      <text x="${W-pad.r}" y="${H-8}" text-anchor="end"
+        fill="#98a2b3" font-size="11">${currentTarget}</text>
+    </svg>
+  `;
+}
+
+/* =========================================
+   CSV EXPORT
+========================================= */
+
+function csvEscape(value) {
+  let s=String(value??"");
+  if(/^[\t ]*[=+\-@]/.test(s)) s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+
+function exportCSV() {
+  const header=[
+    "forecast_rank",
+    "song_id",
+    "title",
+    "current_plays",
+    "forecast_plays",
+    "predicted_change",
+    "current_rank",
+    "forecast_rank_change",
+    "alpha",
+    "beta",
+    "phi",
+    "rmse",
+    "target_date"
+  ];
+
+  const rows=results.map(r=>[
+    r.forecastRank,
+    r.id,
+    r.song?.title||"",
+    r.current,
+    r.forecast,
+    r.change,
+    r.currentRank??"",
+    r.rankChange??"",
+    r.model.alpha,
+    r.model.beta,
+    r.model.phi,
+    r.model.rmse,
+    currentTarget
+  ]);
+
+  const csv="\uFEFF"+
+    [header,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
+
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`ncs_forecast_${currentTarget}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* =========================================
+   EVENTS
+========================================= */
+
+$("runBtn").addEventListener("click",calculateRanking);
+
+$("todayBtn").addEventListener("click",()=>{
+  $("targetDate").value=latestDate;
+  calculateRanking();
+});
+
+$("search").addEventListener("input",renderRanking);
+$("sortMode").addEventListener("change",renderRanking);
+$("csvBtn").addEventListener("click",exportCSV);
+
+$("closeDetail").addEventListener("click",()=>{
+  $("detailSection").classList.add("hidden");
+  currentDetail=null;
+});
+
+$("targetDate").addEventListener("keydown",event=>{
+  if(event.key==="Enter") calculateRanking();
+});
+
+/* =========================================
+   START
+========================================= */
+
+loadData().catch(error=>{
+  $("loading").classList.add("hidden");
+  $("error").classList.remove("hidden");
+  $("error").textContent=
+    "Data loading failed: "+error.message+
+    " / Please check the static JSON paths.";
+  $("status").textContent="Data load failed";
+  console.error(error);
+});
+
+</script>
+</body>
+</html>
