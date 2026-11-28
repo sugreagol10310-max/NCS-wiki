@@ -477,11 +477,17 @@
 
       <section class="section" id="recentHistorySection">
         <div class="section-card">
-          <h2>Recent History</h2>
+          <div class="section-header-flex">
+            <h2>Recent History</h2>
+            <button id="exportHistoryCsvBtn" class="btn" type="button">
+              ↓ Export CSV
+            </button>
+          </div>
           <div id="historyTableWrap">Loading…</div>
         </div>
       </section>
 
+      
       <section class="section" id="basicInfoSection">
         <div class="section-card">
           <h2>Basic Information</h2>
@@ -543,6 +549,9 @@
     let playRankMap = {};
     let timeRankMap = {};
     let currentHistoryRows = [];
+    let currentHistorySong = null;
+    let currentHistorySongId = "";
+    
     let showMovingAverage = true;
 
     let playChartInstance = null;
@@ -1037,6 +1046,107 @@
       $("latestSnapshotDate").textContent = formatDate(validRows[validRows.length - 1].date);
       $("predictedPlays").textContent = predictFuturePlays(rows);
     }
+    
+    function csvEscape(value) {
+      let text = String(value ?? "");
+    
+      // Excel等での数式実行を防止
+      if (/^[\t ]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+    
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+    
+    function exportRecentHistoryCsv() {
+      const rows = currentHistoryRows.filter(
+        row => row.plays !== null && row.plays !== undefined
+      );
+    
+      if (!rows.length) {
+        alert("CSVに出力できる履歴データがありません。");
+        return;
+      }
+    
+      const song = currentHistorySong || {};
+      const parsed = splitArtistTitle(song.title || "");
+    
+      const songTitle = parsed.song || song.title || "Unknown";
+      const artist = parsed.artist || "Unknown artist";
+    
+      const header = [
+        "date",
+        "song",
+        "artist",
+        "song_id",
+        "play_count",
+        "daily_change",
+        "source",
+        "rank",
+        "total_watch_time_seconds",
+        "timestamp"
+      ];
+    
+      const data = rows.map((row, index) => {
+        const previous = index > 0 ? rows[index - 1] : null;
+    
+        const consecutive =
+          previous && daysBetween(previous.date, row.date) === 1;
+    
+        const dailyChange = consecutive
+          ? row.plays - previous.plays
+          : "";
+    
+        const textValues = [
+          row.date,
+          songTitle,
+          artist,
+          currentHistorySongId
+        ];
+    
+        const numericValues = [
+          row.plays,
+          dailyChange,
+          row.sourceType === "analytics" ? "Analytics" : "Player",
+          row.rank ?? "",
+          row.totalWatchTime ?? "",
+          row.timestamp || ""
+        ];
+    
+        return [
+          ...textValues.map(csvEscape),
+          numericValues[0],
+          numericValues[1],
+          csvEscape(numericValues[2]),
+          numericValues[3],
+          numericValues[4],
+          numericValues[5]
+        ].join(",");
+      });
+    
+      const csv = "\uFEFF" +
+        [header.map(csvEscape).join(","), ...data].join("\r\n");
+    
+      const blob = new Blob(
+        [csv],
+        { type: "text/csv;charset=utf-8;" }
+      );
+    
+      const url = URL.createObjectURL(blob);
+    
+      const link = document.createElement("a");
+      const safeId = String(currentHistorySongId || "song")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+    
+      link.href = url;
+      link.download = `ncs_history_${safeId}.csv`;
+    
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    
+      URL.revokeObjectURL(url);
+    }
 
     function renderRecentHistory(rows) {
       const validRows = rows.filter(r => r.plays !== null);
@@ -1367,6 +1477,8 @@
 
     function renderSong(song, songId, historyRows) {
       currentHistoryRows = historyRows;
+      currentHistorySong = song;
+      currentHistorySongId = songId;
       const parsed = splitArtistTitle(song.title);
       const moods = normalizeMoods(song.moods);
       const genres = normalizeGenres(song);
@@ -2170,6 +2282,11 @@
     $("resetRankZoomBtn").addEventListener("click", () => {
       if (rankChartInstance) rankChartInstance.resetZoom();
     });
+
+    $("exportHistoryCsvBtn").addEventListener(
+      "click",
+      exportRecentHistoryCsv
+    );
 
     window.addEventListener("popstate", () => loadSong());
 
