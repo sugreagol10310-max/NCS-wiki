@@ -17,6 +17,7 @@ a{color:inherit}
 header{padding:28px 24px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,11,16,.92);backdrop-filter:blur(14px);z-index:10}
 .header-inner{max-width:1250px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .header-actions{display:flex;align-items:center;gap:12px;}
+.header-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px;font-size:13px;white-space:nowrap}.header-link:hover{border-color:#536071;background:#202734}
 h1{font-size:28px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}
 button,select,input{font:inherit}
 button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px;cursor:pointer;transition:all 0.2s}
@@ -107,6 +108,7 @@ input[type=range]{width:min(600px,70vw)}
   <div class="header-inner">
     <div><h1>🎵 NCS Wiki Dashboard</h1><div class="sub">NCS Player のデータを使った総合統計・ランキング</div></div>
     <div class="header-actions">
+      <a class="header-link" href="./hall-of-fame.html">🏛️ Hall of Fame</a>
       <div class="export-group">
         <select id="csvMetric">
           <option value="playCount">再生回数</option>
