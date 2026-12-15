@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCS Hall of Fame</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--panel2:#171c25;--text:#eef2f7;--muted:#9ba6b5;--line:#29313d;--accent:#7dd3fc;--accent2:#a78bfa;--good:#86efac;--warn:#fbbf24;--danger:#fb7185;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit}
+header{padding:27px 24px 20px;border-bottom:1px solid var(--line);background:rgba(9,11,16,.92);backdrop-filter:blur(14px)}.header-inner,main{max-width:1180px;margin:0 auto}.header-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,36px);margin:0}.sub{color:var(--muted);font-size:13px;margin-top:7px}.nav{display:flex;gap:9px;flex-wrap:wrap}.nav a,.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px;font:inherit;font-size:13px;cursor:pointer}.nav a:hover,.btn:hover{border-color:#536071;background:#202734}main{padding:24px}.hero{background:linear-gradient(135deg,rgba(125,211,252,.09),rgba(167,139,250,.07));border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:20px}.hero p{color:#c5cfdb;line-height:1.7;margin:8px 0 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}.stat{background:#ffffff05;border:1px solid #ffffff0c;border-radius:13px;padding:13px}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:24px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.search{flex:1;min-width:220px;background:#0f141c;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px 14px;font:inherit}.section{margin-top:26px}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:20px;margin:0}.hint{font-size:12px;color:var(--muted)}.category{margin-top:24px}.category-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}.category-title h2{font-size:19px}.category-count{font-size:12px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.song-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a202c}.song-content{padding:15px;display:flex;flex-direction:column;gap:9px;flex:1}.song-title{font-size:16px;font-weight:800;line-height:1.45}.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}.reason{font-size:13px;line-height:1.65;color:#d6deea;white-space:pre-wrap}.achievement{font-size:12px;line-height:1.6;color:#c5cde0;background:#ffffff06;border:1px solid #ffffff0c;border-radius:10px;padding:9px;white-space:pre-wrap}.metrics{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:auto;padding-top:3px}.detail-link{align-self:flex-start;margin-top:4px;color:var(--accent);font-size:12px;text-decoration:none}.detail-link:hover{text-decoration:underline}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.timeline{display:grid;gap:10px}.event{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:13px 15px;background:#ffffff04;border:1px solid var(--line);border-radius:12px}.event-date{color:var(--muted);font-size:12px}.event-main{font-size:13px;line-height:1.6}.event-title{font-weight:750}.event-note{color:var(--muted);margin-top:3px;white-space:pre-wrap}.footer{margin-top:28px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.hidden{display:none!important}.error{color:#fecdd3;background:#2a1118;border:1px solid #57202c;padding:13px;border-radius:12px;white-space:pre-wrap}
+@media(max-width:700px){main{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.event{grid-template-columns:1fr;gap:4px}.header-inner{align-items:flex-start}.nav{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div><h1>🏛️ NCS Hall of Fame</h1><div class="sub">An archive of songs that shaped NCS listening history.</div></div><nav class="nav"><a href="./dashboard.html">← Dashboard</a><a href="./hall-of-fame-admin.html">管理画面</a></nav></div></header>
+<main>
+  <section class="hero"><h2>殿堂入りした楽曲たち</h2><p>NCSの歴史における実績、象徴性、個人的な重要性を記録するアーカイブ。順位表とは異なり、曲ごとの功績と選定の経緯を残していく。</p><div class="stats"><div class="stat"><div class="stat-label">掲載曲数</div><div class="stat-value" id="totalCount">—</div></div><div class="stat"><div class="stat-label">超殿堂</div><div class="stat-value" id="superCount">—</div></div><div class="stat"><div class="stat-label">殿堂</div><div class="stat-value" id="hallCount">—</div></div><div class="stat"><div class="stat-label">選定・変更記録</div><div class="stat-value" id="eventCount">—</div></div></div></section>
+  <div id="loadMessage" class="hint">アーカイブを読み込んでいます…</div>
+  <div id="loadError" class="error hidden"></div>
+  <div id="content" class="hidden">
+    <div class="toolbar"><input id="search" class="search" type="search" placeholder="曲名・選定理由・功績を検索"><span class="hint" id="updatedAt">—</span></div>
+    <div id="categories"></div>
+    <section class="section"><div class="section-head"><h2>📜 Selection History</h2><span class="hint">選定・昇格・降格・変更・除外の記録</span></div><div id="history" class="timeline"></div></section>
+    <div class="footer"><span>Public archive · Data is published from Firebase snapshots.</span><span id="footerStatus">—</span></div>
+  </div>
+</main>
+<script>
+const CATEGORY_ORDER=['super','hall','near','important'];
+const CATEGORY_INFO={
+  super:{name:'超殿堂',description:'NCS史において特別な位置を占める楽曲'},
+  hall:{name:'殿堂',description:'長期的・歴史的に高い重要性を持つ楽曲'},
+  near:{name:'準殿堂',description:'殿堂級の評価・実績を持つ楽曲'},
+  important:{name:'重要曲',description:'特定の時代や出来事を象徴する楽曲'}
+};
+const ACTION_LABEL={induct:'殿堂入り',promote:'昇格',demote:'降格',edit:'情報更新',remove:'殿堂から除外',restore:'アーカイブ復帰'};
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt=value=>Number(value||0).toLocaleString('ja-JP');
+const dateText=value=>{if(!value)return '日付未設定';const d=new Date(value.length===10?value+'T00:00:00':value);return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});};
+let allEntries=[],allHistory=[],songs={};
+function songFor(id){return songs?.[id]||songs?.[String(id)]||{};}
+function cardHTML(entry){
+  const song=songFor(entry.songId);const title=song.title||entry.songTitle||`Unknown song (${entry.songId})`;
+  const ytid=song.youtubeId||song.youtubeID||'';const image=ytid?`https://i.ytimg.com/vi/${encodeURIComponent(ytid)}/mqdefault.jpg`:'';
+  const generation=song.generation!==undefined?`Gen ${esc(song.generation)}`:'';const year=song.year?esc(song.year):'';
+  const metrics=[];if(song.playCount!==undefined)metrics.push(`▶ ${fmt(song.playCount)} plays`);if(song.totalWatchTime!==undefined)metrics.push(`◷ ${fmt(Math.round(Number(song.totalWatchTime)/60))} min`);
+  return `<article class="song-card">${image?`<img class="thumb" src="${image}" alt="" loading="lazy">`:`<div class="thumb"></div>`}<div class="song-content"><div class="song-title">${esc(title)}</div><div class="meta"><span>${CATEGORY_INFO[entry.category]?.name||'未分類'}</span>${year?`<span>${year}</span>`:''}${generation?`<span>${generation}</span>`:''}<span>選定日: ${dateText(entry.inductedAt)}</span></div>${entry.reason?`<div class="reason">${esc(entry.reason)}</div>`:''}${entry.achievementNotes?`<div class="achievement"><strong>記録・功績</strong><br>${esc(entry.achievementNotes)}</div>`:''}<div class="metrics">${metrics.map(esc).join('　')}</div><a class="detail-link" href="./index.html?id=${encodeURIComponent(entry.songId)}">曲の詳細を見る ↗</a></div></article>`;
+}
+function render(){
+  const q=$('search').value.trim().toLocaleLowerCase();
+  const active=allEntries.filter(e=>e.status!=='removed');
+  $('totalCount').textContent=fmt(active.length);$('superCount').textContent=fmt(active.filter(e=>e.category==='super').length);$('hallCount').textContent=fmt(active.filter(e=>e.category==='hall').length);$('eventCount').textContent=fmt(allHistory.length);
+  $('categories').innerHTML=CATEGORY_ORDER.map(key=>{
+    const list=active.filter(e=>e.category===key).filter(e=>{const s=songFor(e.songId);const blob=[s.title,e.reason,e.achievementNotes,e.songId].join(' ').toLocaleLowerCase();return !q||blob.includes(q);}).sort((a,b)=>String(b.inductedAt||'').localeCompare(String(a.inductedAt||'')));
+    if(!list.length)return '';
+    return `<section class="category"><div class="category-title"><h2>${CATEGORY_INFO[key].name}</h2><span class="category-count">${list.length} songs · ${CATEGORY_INFO[key].description}</span></div><div class="cards">${list.map(cardHTML).join('')}</div></section>`;
+  }).join('')||'<div class="empty">検索条件に一致する楽曲はありません。</div>';
+  const events=allHistory.filter(e=>{const s=songFor(e.songId);const text=[s.title,e.reason,e.songId,ACTION_LABEL[e.action],CATEGORY_INFO[e.fromCategory]?.name,CATEGORY_INFO[e.toCategory]?.name].join(' ').toLocaleLowerCase();return !q||text.includes(q);}).slice(0,80);
+  $('history').innerHTML=events.length?events.map(e=>{const s=songFor(e.songId);const title=s.title||e.songTitle||`Song ${e.songId}`;let movement='';if(e.fromCategory&&e.toCategory&&e.fromCategory!==e.toCategory)movement=`${CATEGORY_INFO[e.fromCategory]?.name||e.fromCategory} → ${CATEGORY_INFO[e.toCategory]?.name||e.toCategory}`;else if(e.toCategory)movement=CATEGORY_INFO[e.toCategory]?.name||e.toCategory;return `<div class="event"><div class="event-date">${dateText(e.at)}</div><div class="event-main"><div class="event-title">${esc(title)} · ${ACTION_LABEL[e.action]||e.action||'更新'}</div>${movement?`<div class="hint">${esc(movement)}</div>`:''}${e.reason?`<div class="event-note">${esc(e.reason)}</div>`:''}</div></div>`;}).join(''):'<div class="empty">履歴はまだありません。</div>';
+}
+async function init(){
+ try{
+  const [hofRes,songRes]=await Promise.all([fetch('./data/hall_of_fame.json?v='+Date.now().toString(),{cache:'no-store'}),fetch('./data/music_chart/songs.json',{cache:'default'})]);
+  if(!hofRes.ok)throw new Error(`Hall of Fame JSON HTTP ${hofRes.status}`);if(!songRes.ok)throw new Error(`songs.json HTTP ${songRes.status}`);
+  const hof=await hofRes.json();songs=await songRes.json()||{};allEntries=Array.isArray(hof.entries)?hof.entries:[];allHistory=Array.isArray(hof.history)?hof.history:[];
+  allHistory.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+  $('updatedAt').textContent=hof.updatedAt?`最終公開更新: ${new Date(hof.updatedAt).toLocaleString('ja-JP')}`:'公開データ未更新';$('footerStatus').textContent=`Schema v${hof.schemaVersion||1}`;
+  $('loadMessage').classList.add('hidden');$('content').classList.remove('hidden');render();
+ }catch(error){$('loadMessage').classList.add('hidden');$('loadError').classList.remove('hidden');$('loadError').textContent='アーカイブの読み込みに失敗しました。\n'+error.message;}
+}
+$('search').addEventListener('input',render);init();
+</script>
+</body>
+</html>
