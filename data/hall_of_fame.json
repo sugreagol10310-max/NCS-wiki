@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": null,
+  "categories": [
+    {"id": "super", "name": "超殿堂"},
+    {"id": "hall", "name": "殿堂"},
+    {"id": "near", "name": "準殿堂"},
+    {"id": "important", "name": "重要曲"}
+  ],
+  "entries": [],
+  "history": []
+}
