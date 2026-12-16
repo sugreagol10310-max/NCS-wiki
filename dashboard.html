@@ -65,12 +65,24 @@ input[type=range]{width:min(600px,70vw)}
 .btn-copy:active{transform:scale(0.95)}
 .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:#ffffff10;color:var(--muted);margin-left:6px}
 
-/* 追加日リスト用スタイル */
+/* 追加日リスト：リスト / YouTube風グリッド */
+.added-date-controls { display:flex; gap:6px; }
+.added-date-view-btn { padding:7px 11px; font-size:12px; }
+.added-date-view-btn[aria-pressed="true"] { background:#263447; border-color:var(--accent); color:var(--accent); }
+#addedDatesList.added-date-list { display:flex; flex-direction:column; gap:10px; }
 .added-date-item { display:flex; align-items:center; gap:14px; background:#ffffff05; padding:10px 12px; border-radius:12px; border:1px solid var(--line); }
 .added-date-thumb { width:80px; height:45px; object-fit:cover; border-radius:6px; background:#1a202c; flex-shrink:0; }
 .added-date-main { flex:1; min-width:0; }
 .added-date-title { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .added-date-meta { font-size:12px; color:var(--muted); margin-top:4px; }
+#addedDatesList.added-date-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 14px; }
+.added-date-grid .added-date-item { display:block; min-width:0; padding:0; overflow:hidden; background:transparent; border:1px solid transparent; }
+.added-date-grid .added-date-thumb { display:block; width:100%; height:auto; aspect-ratio:16 / 9; object-fit:cover; border-radius:10px; }
+.added-date-grid .added-date-main { padding:9px 2px 3px; }
+.added-date-grid .added-date-title { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.45; min-height:2.9em; }
+.added-date-grid .added-date-meta { line-height:1.5; }
+@media(max-width:900px){ #addedDatesList.added-date-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px){ #addedDatesList.added-date-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 10px; } }
 
 /* TOP10用強調スタイル */
 .top10-row { background: rgba(125, 211, 252, 0.05); font-size: 15px; }
@@ -144,10 +156,16 @@ input[type=range]{width:min(600px,70vw)}
 <section>
   <div class="section-title">
     <h2>📅 楽曲追加日リスト</h2>
-    <span class="hint">追加日順</span>
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <span class="hint">追加日順</span>
+      <div class="added-date-controls" role="group" aria-label="表示形式">
+        <button type="button" class="added-date-view-btn" id="addedDateListView" aria-pressed="true">☰ リスト</button>
+        <button type="button" class="added-date-view-btn" id="addedDateGridView" aria-pressed="false">▦ グリッド</button>
+      </div>
+    </div>
   </div>
   <div class="card" style="max-height: 550px; overflow-y: auto;">
-    <div id="addedDatesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="addedDatesList" class="added-date-list"></div>
   </div>
 </section>
 
@@ -910,10 +928,21 @@ function renderChampions(){
 }
 
 /* 6. 追加日リストの処理 */
+let addedDatesView = "list";
+
+function setAddedDatesView(view) {
+  addedDatesView = view === "grid" ? "grid" : "list";
+  const container = $("addedDatesList");
+  container.classList.toggle("added-date-grid", addedDatesView === "grid");
+  container.classList.toggle("added-date-list", addedDatesView === "list");
+  $("addedDateListView").setAttribute("aria-pressed", String(addedDatesView === "list"));
+  $("addedDateGridView").setAttribute("aria-pressed", String(addedDatesView === "grid"));
+}
+
 function renderAddedDates() {
   const list = getSongList();
-  
   const songAddedMap = {};
+
   for(const d of mergedDates) {
     const dayData = mergedHistory[d];
     if(!dayData) continue;
@@ -935,6 +964,7 @@ function renderAddedDates() {
   });
 
   const container = $("addedDatesList");
+  setAddedDatesView(addedDatesView);
   if(!items.length) {
     container.innerHTML = '<div class="empty">データがありません。</div>';
     return;
@@ -943,14 +973,19 @@ function renderAddedDates() {
   container.innerHTML = items.map((item, index) => {
     const rank = String(index + 1).padStart(3, '0');
     const thumbUrl = getThumbnail(item.song);
+    const generation = item.song.generation !== undefined && item.song.generation !== null
+      ? `Gen ${esc(item.song.generation)}`
+      : "Gen 未設定";
 
     return `
       <div class="added-date-item">
-        <img src="${thumbUrl}" alt="Thumbnail" class="added-date-thumb" onerror="this.src='data:image/svg+xml;base64,...'">
+        <img src="${thumbUrl}" alt="Thumbnail" class="added-date-thumb"
+          onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%231a202c%22/%3E%3C/svg%3E'">
         <div class="added-date-main">
           <div class="added-date-title">
             #${rank} <a class="song-link" href="./index.html?id=${encodeURIComponent(item.id)}">${esc(item.title)}</a>
           </div>
+          <div class="added-date-meta">${generation} · ${num(item.song.playCount)} plays</div>
           <div class="added-date-meta">追加日: ${esc(item.addedDate)}</div>
         </div>
       </div>
@@ -1138,6 +1173,8 @@ async function load(){
     $("message").className="error";$("message").textContent="データの読み込みに失敗しました。\n"+e.message;
   }
 }
+$("addedDateListView").onclick=()=>setAddedDatesView("list");
+$("addedDateGridView").onclick=()=>setAddedDatesView("grid");
 $("reload").onclick=load;
 load();
 </script>
