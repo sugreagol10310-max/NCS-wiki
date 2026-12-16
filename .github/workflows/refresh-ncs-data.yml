@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [refresh-ncs-data]
+  schedule:
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: write
