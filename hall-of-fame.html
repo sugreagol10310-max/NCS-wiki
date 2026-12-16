@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="ja">
 <head>
@@ -5,70 +6,439 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NCS Hall of Fame</title>
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--panel2:#171c25;--text:#eef2f7;--muted:#9ba6b5;--line:#29313d;--accent:#7dd3fc;--accent2:#a78bfa;--good:#86efac;--warn:#fbbf24;--danger:#fb7185;--radius:18px}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit}
-header{padding:27px 24px 20px;border-bottom:1px solid var(--line);background:rgba(9,11,16,.92);backdrop-filter:blur(14px)}.header-inner,main{max-width:1180px;margin:0 auto}.header-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,36px);margin:0}.sub{color:var(--muted);font-size:13px;margin-top:7px}.nav{display:flex;gap:9px;flex-wrap:wrap}.nav a,.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px;font:inherit;font-size:13px;cursor:pointer}.nav a:hover,.btn:hover{border-color:#536071;background:#202734}main{padding:24px}.hero{background:linear-gradient(135deg,rgba(125,211,252,.09),rgba(167,139,250,.07));border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:20px}.hero p{color:#c5cfdb;line-height:1.7;margin:8px 0 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}.stat{background:#ffffff05;border:1px solid #ffffff0c;border-radius:13px;padding:13px}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:24px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.search{flex:1;min-width:220px;background:#0f141c;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px 14px;font:inherit}.section{margin-top:26px}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:20px;margin:0}.hint{font-size:12px;color:var(--muted)}.category{margin-top:24px}.category-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}.category-title h2{font-size:19px}.category-count{font-size:12px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.song-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a202c}.song-content{padding:15px;display:flex;flex-direction:column;gap:9px;flex:1}.song-title{font-size:16px;font-weight:800;line-height:1.45}.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}.reason{font-size:13px;line-height:1.65;color:#d6deea;white-space:pre-wrap}.achievement{font-size:12px;line-height:1.6;color:#c5cde0;background:#ffffff06;border:1px solid #ffffff0c;border-radius:10px;padding:9px;white-space:pre-wrap}.metrics{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:auto;padding-top:3px}.detail-link{align-self:flex-start;margin-top:4px;color:var(--accent);font-size:12px;text-decoration:none}.detail-link:hover{text-decoration:underline}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.timeline{display:grid;gap:10px}.event{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:13px 15px;background:#ffffff04;border:1px solid var(--line);border-radius:12px}.event-date{color:var(--muted);font-size:12px}.event-main{font-size:13px;line-height:1.6}.event-title{font-weight:750}.event-note{color:var(--muted);margin-top:3px;white-space:pre-wrap}.footer{margin-top:28px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.hidden{display:none!important}.error{color:#fecdd3;background:#2a1118;border:1px solid #57202c;padding:13px;border-radius:12px;white-space:pre-wrap}
-@media(max-width:700px){main{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.event{grid-template-columns:1fr;gap:4px}.header-inner{align-items:flex-start}.nav{width:100%}}
+:root{
+  color-scheme:dark;
+  --bg:#090b10;--panel:#11151d;--panel2:#171c25;
+  --text:#eef2f7;--muted:#9ba6b5;--line:#29313d;
+  --accent:#7dd3fc;--radius:14px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+a{color:inherit}
+header{
+  padding:24px;border-bottom:1px solid var(--line);
+  background:rgba(9,11,16,.94)
+}
+.header-inner,main{max-width:1100px;margin:0 auto}
+.header-inner{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap
+}
+h1{font-size:clamp(25px,4vw,34px);margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:6px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{
+  text-decoration:none;padding:9px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel2);font-size:13px
+}
+main{padding:22px}
+.hero{
+  background:linear-gradient(135deg,#7dd3fc12,#a78bfa12);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:21px;margin-bottom:20px
+}
+.hero h2{margin:0;font-size:20px}
+.hero p{color:#c5cfdb;line-height:1.7;font-size:13px;margin:8px 0 0}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;margin-top:17px
+}
+.stat{background:#ffffff06;border:1px solid #ffffff12;border-radius:11px;padding:12px}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:23px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+.search{
+  flex:1;min-width:220px;background:#0f141c;border:1px solid var(--line);
+  color:var(--text);border-radius:10px;padding:11px 13px;font:inherit
+}
+.hint{font-size:12px;color:var(--muted)}
+.song-list{display:grid;gap:7px}
+.song-row{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;overflow:hidden
+}
+.song-row.hof-super{border:2px solid #d6ad55;background:linear-gradient(100deg,#d6ad5515,var(--panel) 45%)}
+.song-row.hof-hall{border:2px solid #aab5c5;background:linear-gradient(100deg,#aab5c512,var(--panel) 45%)}
+.song-row.hof-near{border:2px solid #c58d64;background:linear-gradient(100deg,#c58d6412,var(--panel) 45%)}
+.song-row.hof-important{border:2px solid #78a9d8;background:linear-gradient(100deg,#78a9d812,var(--panel) 45%)}
+.song-row summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;
+  gap:12px;padding:10px 13px;min-height:54px
+}
+.song-row summary::-webkit-details-marker{display:none}
+.song-row summary:hover{background:#ffffff08}
+.song-number{
+  color:var(--muted);font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;min-width:48px
+}
+.song-title{font-size:14px;font-weight:650;line-height:1.4;flex:1}
+.song-row.hof-super .song-title{font-weight:850}
+.song-row.hof-hall .song-title{font-weight:800}
+.song-row.hof-near .song-title{font-weight:750}
+.song-row.hof-important .song-title{font-weight:750}
+.song-tag{
+  font-size:10px;font-weight:750;white-space:nowrap;
+  padding:4px 7px;border-radius:6px;background:#ffffff0b;
+  color:var(--muted)
+}
+.hof-super .song-tag{color:#f4d58a;background:#d6ad5520}
+.hof-hall .song-tag{color:#d5deeb;background:#aab5c520}
+.hof-near .song-tag{color:#e5b28c;background:#c58d6420}
+.hof-important .song-tag{color:#a9d5ff;background:#78a9d820}
+.normal-tag{opacity:.45}
+.row-date{font-size:11px;color:var(--muted);white-space:nowrap}
+.expand-icon{font-size:12px;color:var(--muted);transition:transform .15s}
+details[open] .expand-icon{transform:rotate(180deg)}
+.song-detail{
+  border-top:1px solid var(--line);padding:13px 15px 15px;
+  display:flex;gap:14px;align-items:flex-start
+}
+.song-thumb{
+  width:128px;aspect-ratio:16/9;object-fit:cover;
+  border-radius:8px;background:#202734;flex-shrink:0
+}
+.detail-body{min-width:0;flex:1}
+.detail-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.detail-reason{font-size:13px;line-height:1.7;white-space:pre-wrap;color:#d6deea}
+.detail-metrics{font-size:12px;color:var(--muted);margin-top:9px}
+.detail-link{display:inline-block;color:var(--accent);font-size:12px;text-decoration:none;margin-top:9px}
+.detail-link:hover{text-decoration:underline}
+.empty{
+  padding:24px;text-align:center;color:var(--muted);
+  border:1px dashed var(--line);border-radius:12px
+}
+.section{margin-top:30px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.section-head h2{font-size:19px;margin:0}
+.timeline{display:grid;gap:8px}
+.event{
+  display:grid;grid-template-columns:105px 1fr;gap:12px;
+  padding:12px 14px;background:#ffffff04;border:1px solid var(--line);border-radius:10px
+}
+.event-date{font-size:12px;color:var(--muted)}
+.event-main{font-size:13px;line-height:1.6}
+.event-title{font-weight:750}
+.event-note{font-size:12px;color:var(--muted);margin-top:3px;white-space:pre-wrap}
+.footer{
+  margin-top:28px;padding-top:14px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+.error{color:#fecdd3;background:#2a1118;border:1px solid #57202c;padding:13px;border-radius:10px;white-space:pre-wrap}
+.hidden{display:none!important}
+@media(max-width:650px){
+  main{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row-date{display:none}.song-row summary{gap:8px;padding:10px}
+  .song-number{min-width:43px}.song-title{font-size:13px}
+  .song-detail{gap:10px}.song-thumb{width:90px}
+  .event{grid-template-columns:1fr;gap:3px}
+}
+@media(max-width:400px){.song-thumb{width:72px}}
 </style>
 </head>
 <body>
-<header><div class="header-inner"><div><h1>🏛️ NCS Hall of Fame</h1><div class="sub">An archive of songs that shaped NCS listening history.</div></div><nav class="nav"><a href="./dashboard.html">← Dashboard</a><a href="./hall-of-fame-admin.html">管理画面</a></nav></div></header>
-<main>
-  <section class="hero"><h2>殿堂入りした楽曲たち</h2><p>NCSの歴史における実績、象徴性、個人的な重要性を記録するアーカイブ。順位表とは異なり、曲ごとの功績と選定の経緯を残していく。</p><div class="stats"><div class="stat"><div class="stat-label">掲載曲数</div><div class="stat-value" id="totalCount">—</div></div><div class="stat"><div class="stat-label">超殿堂</div><div class="stat-value" id="superCount">—</div></div><div class="stat"><div class="stat-label">殿堂</div><div class="stat-value" id="hallCount">—</div></div><div class="stat"><div class="stat-label">選定・変更記録</div><div class="stat-value" id="eventCount">—</div></div></div></section>
-  <div id="loadMessage" class="hint">アーカイブを読み込んでいます…</div>
-  <div id="loadError" class="error hidden"></div>
-  <div id="content" class="hidden">
-    <div class="toolbar"><input id="search" class="search" type="search" placeholder="曲名・選定理由・功績を検索"><span class="hint" id="updatedAt">—</span></div>
-    <div id="categories"></div>
-    <section class="section"><div class="section-head"><h2>📜 Selection History</h2><span class="hint">選定・昇格・降格・変更・除外の記録</span></div><div id="history" class="timeline"></div></section>
-    <div class="footer"><span>Public archive · Data is published from Firebase snapshots.</span><span id="footerStatus">—</span></div>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🏛️ NCS Hall of Fame</h1>
+      <div class="sub">An archive of songs that shaped NCS listening history.</div>
+    </div>
+    <nav class="nav">
+      <a href="./dashboard.html">← Dashboard</a>
+      <a href="./hall-of-fame-admin.html">管理画面</a>
+    </nav>
   </div>
+</header>
+
+<main>
+<section class="hero">
+  <h2>楽曲追加史とHall of Fame</h2>
+  <p>
+    NCS Wikiに登録された全楽曲を追加順に掲載。
+    特別な歴史的意義を持つ楽曲は、Hall of Fameのカテゴリーに応じた枠で表示する。
+  </p>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">登録楽曲数</div><div class="stat-value" id="totalCount">—</div></div>
+    <div class="stat"><div class="stat-label">超殿堂</div><div class="stat-value" id="superCount">—</div></div>
+    <div class="stat"><div class="stat-label">殿堂</div><div class="stat-value" id="hallCount">—</div></div>
+    <div class="stat"><div class="stat-label">殿堂入り総数</div><div class="stat-value" id="hofCount">—</div></div>
+  </div>
+</section>
+
+<div id="loadMessage" class="hint">アーカイブを読み込んでいます…</div>
+<div id="loadError" class="error hidden"></div>
+
+<div id="content" class="hidden">
+  <div class="toolbar">
+    <input id="search" class="search" type="search" placeholder="曲名・アーティスト・レビューを検索">
+    <span class="hint" id="listCount">—</span>
+  </div>
+
+  <div id="songList" class="song-list"></div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>📜 Selection History</h2>
+      <span class="hint">殿堂入り・昇格・降格・変更・除外の記録</span>
+    </div>
+    <div id="history" class="timeline"></div>
+  </section>
+
+  <div class="footer">
+    <span>Public archive · Static JSON snapshot</span>
+    <span id="footerStatus">—</span>
+  </div>
+</div>
 </main>
+
 <script>
-const CATEGORY_ORDER=['super','hall','near','important'];
 const CATEGORY_INFO={
-  super:{name:'超殿堂',description:'NCS史において特別な位置を占める楽曲'},
-  hall:{name:'殿堂',description:'長期的・歴史的に高い重要性を持つ楽曲'},
-  near:{name:'準殿堂',description:'殿堂級の評価・実績を持つ楽曲'},
-  important:{name:'重要曲',description:'特定の時代や出来事を象徴する楽曲'}
+  super:{name:'超殿堂',className:'hof-super'},
+  hall:{name:'殿堂',className:'hof-hall'},
+  near:{name:'準殿堂',className:'hof-near'},
+  important:{name:'重要曲',className:'hof-important'}
 };
-const ACTION_LABEL={induct:'殿堂入り',promote:'昇格',demote:'降格',edit:'情報更新',remove:'殿堂から除外',restore:'アーカイブ復帰'};
+const ACTION_LABEL={
+  induct:'殿堂入り',promote:'昇格',demote:'降格',
+  edit:'情報更新',remove:'殿堂から除外',restore:'アーカイブ復帰'
+};
 const $=id=>document.getElementById(id);
-const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[ch]));
 const fmt=value=>Number(value||0).toLocaleString('ja-JP');
-const dateText=value=>{if(!value)return '日付未設定';const d=new Date(value.length===10?value+'T00:00:00':value);return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});};
-let allEntries=[],allHistory=[],songs={};
-function songFor(id){return songs?.[id]||songs?.[String(id)]||{};}
-function cardHTML(entry){
-  const song=songFor(entry.songId);const title=song.title||entry.songTitle||`Unknown song (${entry.songId})`;
-  const ytid=song.youtubeId||song.youtubeID||'';const image=ytid?`https://i.ytimg.com/vi/${encodeURIComponent(ytid)}/mqdefault.jpg`:'';
-  const generation=song.generation!==undefined?`Gen ${esc(song.generation)}`:'';const year=song.year?esc(song.year):'';
-  const metrics=[];if(song.playCount!==undefined)metrics.push(`▶ ${fmt(song.playCount)} plays`);if(song.totalWatchTime!==undefined)metrics.push(`◷ ${fmt(Math.round(Number(song.totalWatchTime)/60))} min`);
-  return `<article class="song-card">${image?`<img class="thumb" src="${image}" alt="" loading="lazy">`:`<div class="thumb"></div>`}<div class="song-content"><div class="song-title">${esc(title)}</div><div class="meta"><span>${CATEGORY_INFO[entry.category]?.name||'未分類'}</span>${year?`<span>${year}</span>`:''}${generation?`<span>${generation}</span>`:''}<span>選定日: ${dateText(entry.inductedAt)}</span></div>${entry.reason?`<div class="reason">${esc(entry.reason)}</div>`:''}${entry.achievementNotes?`<div class="achievement"><strong>記録・功績</strong><br>${esc(entry.achievementNotes)}</div>`:''}<div class="metrics">${metrics.map(esc).join('　')}</div><a class="detail-link" href="./index.html?id=${encodeURIComponent(entry.songId)}">曲の詳細を見る ↗</a></div></article>`;
+const dateText=value=>{
+  if(!value)return '日付未設定';
+  const d=new Date(value.length===10?value+'T00:00:00':value);
+  return Number.isNaN(d.getTime())?esc(value):
+    d.toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});
+};
+
+let songs={};
+let allSongs=[];
+let allHistory=[];
+let entriesBySong={};
+let addedDateBySong={};
+
+function songFor(id){return songs[String(id)]||{};}
+
+function buildHistory(raw){
+  const out={};
+  if(!raw)return out;
+  for(const [date,day] of Object.entries(raw)){
+    if(!day||!day.songs)continue;
+    out[date]={};
+    for(const [id,s] of Object.entries(day.songs||{})){
+      if(!s)continue;
+      out[date][id]={
+        playCount:Number.isFinite(Number(s.playCount))?Number(s.playCount):null,
+        totalWatchTime:Number.isFinite(Number(s.totalWatchTime))?Number(s.totalWatchTime):null,
+        order:Number.isFinite(Number(s.order))?Number(s.order):null
+      };
+    }
+  }
+  return out;
 }
-function render(){
+
+/* Dashboardと同じ追加日の計算 */
+function calculateAddedDates(rawAnalytics,rawDaily){
+  const combinedRaw={...(rawAnalytics||{}),...(rawDaily||{})};
+  const mergedHistory=buildHistory(combinedRaw);
+  const mergedDates=Object.keys(mergedHistory).sort();
+
+  const addedMap={};
+  for(const date of mergedDates){
+    const dayData=mergedHistory[date]||{};
+    for(const id of Object.keys(dayData)){
+      const data=dayData[id];
+      if(!addedMap[id]&&(data.playCount!==null&&data.playCount>0 ||
+                         data.order!==null&&data.order!==undefined)){
+        addedMap[id]=date;
+      }
+    }
+  }
+  return addedMap;
+}
+
+function thumbnail(song){
+  const id=song.youtubeId||song.youtubeID||'';
+  return id?`https://img.youtube.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`:'';
+}
+
+function detailHTML(song,entry){
+  const image=thumbnail(song);
+  const metrics=[];
+  if(song.playCount!==undefined)metrics.push(`▶ ${fmt(song.playCount)} plays`);
+  if(song.totalWatchTime!==undefined){
+    metrics.push(`◷ ${fmt(Math.round(Number(song.totalWatchTime)/60))} min`);
+  }
+  const category=entry?CATEGORY_INFO[entry.category]?.name||'殿堂入り':'';
+  const year=song.year?esc(song.year):'';
+  const gen=song.generation!==undefined?`Gen ${esc(song.generation)}`:'';
+
+  return `<div class="song-detail">
+    ${image?`<img class="song-thumb" src="${image}" alt="" loading="lazy">`:''}
+    <div class="detail-body">
+      <div class="detail-meta">
+        ${category?`<span>${category}</span>`:''}
+        ${year?`<span>${year}</span>`:''}
+        ${gen?`<span>${gen}</span>`:''}
+        ${entry?.inductedAt?`<span>選定日: ${dateText(entry.inductedAt)}</span>`:''}
+      </div>
+      ${entry?.reason?`<div class="detail-reason">${esc(entry.reason)}</div>`:''}
+      ${metrics.length?`<div class="detail-metrics">${metrics.map(esc).join('　')}</div>`:''}
+      <a class="detail-link" href="./index.html?id=${encodeURIComponent(song.id)}">曲の詳細を見る ↗</a>
+    </div>
+  </div>`;
+}
+
+function renderSongs(){
   const q=$('search').value.trim().toLocaleLowerCase();
-  const active=allEntries.filter(e=>e.status!=='removed');
-  $('totalCount').textContent=fmt(active.length);$('superCount').textContent=fmt(active.filter(e=>e.category==='super').length);$('hallCount').textContent=fmt(active.filter(e=>e.category==='hall').length);$('eventCount').textContent=fmt(allHistory.length);
-  $('categories').innerHTML=CATEGORY_ORDER.map(key=>{
-    const list=active.filter(e=>e.category===key).filter(e=>{const s=songFor(e.songId);const blob=[s.title,e.reason,e.achievementNotes,e.songId].join(' ').toLocaleLowerCase();return !q||blob.includes(q);}).sort((a,b)=>String(b.inductedAt||'').localeCompare(String(a.inductedAt||'')));
-    if(!list.length)return '';
-    return `<section class="category"><div class="category-title"><h2>${CATEGORY_INFO[key].name}</h2><span class="category-count">${list.length} songs · ${CATEGORY_INFO[key].description}</span></div><div class="cards">${list.map(cardHTML).join('')}</div></section>`;
-  }).join('')||'<div class="empty">検索条件に一致する楽曲はありません。</div>';
-  const events=allHistory.filter(e=>{const s=songFor(e.songId);const text=[s.title,e.reason,e.songId,ACTION_LABEL[e.action],CATEGORY_INFO[e.fromCategory]?.name,CATEGORY_INFO[e.toCategory]?.name].join(' ').toLocaleLowerCase();return !q||text.includes(q);}).slice(0,80);
-  $('history').innerHTML=events.length?events.map(e=>{const s=songFor(e.songId);const title=s.title||e.songTitle||`Song ${e.songId}`;let movement='';if(e.fromCategory&&e.toCategory&&e.fromCategory!==e.toCategory)movement=`${CATEGORY_INFO[e.fromCategory]?.name||e.fromCategory} → ${CATEGORY_INFO[e.toCategory]?.name||e.toCategory}`;else if(e.toCategory)movement=CATEGORY_INFO[e.toCategory]?.name||e.toCategory;return `<div class="event"><div class="event-date">${dateText(e.at)}</div><div class="event-main"><div class="event-title">${esc(title)} · ${ACTION_LABEL[e.action]||e.action||'更新'}</div>${movement?`<div class="hint">${esc(movement)}</div>`:''}${e.reason?`<div class="event-note">${esc(e.reason)}</div>`:''}</div></div>`;}).join(''):'<div class="empty">履歴はまだありません。</div>';
+
+  const filtered=allSongs.filter(song=>{
+    const entry=entriesBySong[String(song.id)];
+    const text=[
+      song.title,entry?.reason,song.id,
+      entry?CATEGORY_INFO[entry.category]?.name:''
+    ].join(' ').toLocaleLowerCase();
+    return !q||text.includes(q);
+  });
+
+  $('listCount').textContent=`${fmt(filtered.length)} / ${fmt(allSongs.length)} songs`;
+
+  $('songList').innerHTML=filtered.length?filtered.map((song)=>{
+    const id=String(song.id);
+    const entry=entriesBySong[id];
+    const category=entry?CATEGORY_INFO[entry.category]:null;
+    const addedDate=addedDateBySong[id]||'追加日不明';
+    const rank=String(song.rank).padStart(3,'0');
+    const title=song.title||`Unknown song (${id})`;
+
+    return `<details class="song-row ${category?.className||''}">
+      <summary>
+        <span class="song-number">#${rank}</span>
+        <span class="song-title">${esc(title)}</span>
+        ${category
+          ?`<span class="song-tag">${category.name}</span>`
+          :`<span class="song-tag normal-tag">通常曲</span>`}
+        <span class="row-date">${esc(addedDate)}</span>
+        <span class="expand-icon">▼</span>
+      </summary>
+      ${detailHTML(song,entry)}
+    </details>`;
+  }).join(''):'<div class="empty">検索条件に一致する楽曲はありません。</div>';
 }
+
+function renderHistory(){
+  const q=$('search').value.trim().toLocaleLowerCase();
+  const events=allHistory.filter(e=>{
+    const song=songFor(e.songId);
+    const text=[
+      song.title,e.reason,e.songId,ACTION_LABEL[e.action],
+      CATEGORY_INFO[e.fromCategory]?.name,
+      CATEGORY_INFO[e.toCategory]?.name
+    ].join(' ').toLocaleLowerCase();
+    return !q||text.includes(q);
+  }).slice(0,100);
+
+  $('history').innerHTML=events.length?events.map(e=>{
+    const song=songFor(e.songId);
+    const title=song.title||e.songTitle||`Song ${e.songId}`;
+    let movement='';
+    if(e.fromCategory&&e.toCategory&&e.fromCategory!==e.toCategory){
+      movement=`${CATEGORY_INFO[e.fromCategory]?.name||e.fromCategory} → ${CATEGORY_INFO[e.toCategory]?.name||e.toCategory}`;
+    }else if(e.toCategory){
+      movement=CATEGORY_INFO[e.toCategory]?.name||e.toCategory;
+    }
+    return `<div class="event">
+      <div class="event-date">${dateText(e.at)}</div>
+      <div class="event-main">
+        <div class="event-title">${esc(title)} · ${esc(ACTION_LABEL[e.action]||e.action||'更新')}</div>
+        ${movement?`<div class="hint">${esc(movement)}</div>`:''}
+        ${e.reason?`<div class="event-note">${esc(e.reason)}</div>`:''}
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">履歴はまだありません。</div>';
+}
+
+function render(){
+  renderSongs();
+  renderHistory();
+}
+
 async function init(){
- try{
-  const [hofRes,songRes]=await Promise.all([fetch('./data/hall_of_fame.json?v='+Date.now().toString(),{cache:'no-store'}),fetch('./data/music_chart/songs.json',{cache:'default'})]);
-  if(!hofRes.ok)throw new Error(`Hall of Fame JSON HTTP ${hofRes.status}`);if(!songRes.ok)throw new Error(`songs.json HTTP ${songRes.status}`);
-  const hof=await hofRes.json();songs=await songRes.json()||{};allEntries=Array.isArray(hof.entries)?hof.entries:[];allHistory=Array.isArray(hof.history)?hof.history:[];
-  allHistory.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
-  $('updatedAt').textContent=hof.updatedAt?`最終公開更新: ${new Date(hof.updatedAt).toLocaleString('ja-JP')}`:'公開データ未更新';$('footerStatus').textContent=`Schema v${hof.schemaVersion||1}`;
-  $('loadMessage').classList.add('hidden');$('content').classList.remove('hidden');render();
- }catch(error){$('loadMessage').classList.add('hidden');$('loadError').classList.remove('hidden');$('loadError').textContent='アーカイブの読み込みに失敗しました。\n'+error.message;}
+  try{
+    const [hofRes,songRes,dailyRes,analyticsRes]=await Promise.all([
+      fetch('./data/hall_of_fame.json?v='+Date.now(),{cache:'no-store'}),
+      fetch('./data/music_chart/songs.json',{cache:'default'}),
+      fetch('./data/music_chart/daily_history.json',{cache:'default'}),
+      fetch('./data/music_chart/analytics_history.json',{cache:'default'})
+    ]);
+
+    for(const [name,res] of [
+      ['Hall of Fame JSON',hofRes],['songs.json',songRes],
+      ['daily_history.json',dailyRes],['analytics_history.json',analyticsRes]
+    ]){
+      if(!res.ok)throw new Error(`${name} HTTP ${res.status}`);
+    }
+
+    const [hof,rawSongs,rawDaily,rawAnalytics]=await Promise.all([
+      hofRes.json(),songRes.json(),dailyRes.json(),analyticsRes.json()
+    ]);
+
+    songs=rawSongs||{};
+    allHistory=Array.isArray(hof.history)?hof.history:[];
+    allHistory.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+
+    entriesBySong={};
+    for(const entry of (Array.isArray(hof.entries)?hof.entries:[])){
+      if(entry.status!=='removed'){
+        entriesBySong[String(entry.songId)]=entry;
+      }
+    }
+
+    addedDateBySong=calculateAddedDates(rawAnalytics,rawDaily);
+
+    /* Dashboardと同じく、追加日→曲名順 */
+    allSongs=Object.entries(songs).map(([id,s])=>({
+      id:String(s.id||id),...s
+    })).filter(song=>song.id);
+
+    allSongs.sort((a,b)=>{
+      const dateA=addedDateBySong[a.id]||'9999-99-99';
+      const dateB=addedDateBySong[b.id]||'9999-99-99';
+      return dateA.localeCompare(dateB)||
+        String(a.title||'').localeCompare(String(b.title||''),'ja');
+    });
+
+    allSongs.forEach((song,index)=>song.rank=index+1);
+
+    const activeEntries=Object.values(entriesBySong);
+    $('totalCount').textContent=fmt(allSongs.length);
+    $('superCount').textContent=fmt(activeEntries.filter(e=>e.category==='super').length);
+    $('hallCount').textContent=fmt(activeEntries.filter(e=>e.category==='hall').length);
+    $('hofCount').textContent=fmt(activeEntries.length);
+
+    $('footerStatus').textContent=
+      `Schema v${hof.schemaVersion||1} · Updated ${hof.updatedAt?new Date(hof.updatedAt).toLocaleString('ja-JP'):'—'}`;
+
+    $('loadMessage').classList.add('hidden');
+    $('content').classList.remove('hidden');
+    render();
+
+  }catch(error){
+    $('loadMessage').classList.add('hidden');
+    $('loadError').classList.remove('hidden');
+    $('loadError').textContent='アーカイブの読み込みに失敗しました。\n'+error.message;
+  }
 }
-$('search').addEventListener('input',render);init();
+
+$('search').addEventListener('input',render);
+init();
 </script>
 </body>
 </html>
+```
