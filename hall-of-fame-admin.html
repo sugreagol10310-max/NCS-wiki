@@ -1,96 +1,873 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NCS Hall of Fame — Admin</title>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--panel2:#171c25;--text:#eef2f7;--muted:#9ba6b5;--line:#29313d;--accent:#7dd3fc;--accent2:#a78bfa;--good:#86efac;--warn:#fbbf24;--danger:#fb7185;--radius:16px}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{border-bottom:1px solid var(--line);padding:22px 24px;background:rgba(9,11,16,.94)}.head{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}main{max-width:1160px;margin:auto;padding:22px}.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}h2{font-size:18px;margin:0 0 14px}.login{max-width:460px;margin:45px auto}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#0d121a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px}textarea{min-height:90px;resize:vertical;line-height:1.55}button,.linkbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px}button:hover,.linkbtn:hover{border-color:#536071;background:#202734}button.primary{background:#d9f3ff;color:#081018;border-color:transparent;font-weight:800}button.danger{color:#fecdd3;border-color:#743342;background:#2b151c}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px}.search-results,.entry-list{display:grid;gap:7px;max-height:350px;overflow:auto;margin-top:10px}.result,.entry-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;background:#ffffff05;border:1px solid #ffffff10;border-radius:10px}.result img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.result-main{min-width:0;flex:1}.result-title{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{color:var(--muted);font-size:11px}.pill{font-size:10px;border-radius:99px;padding:3px 8px;background:#ffffff12;color:#d9e3ef;white-space:nowrap}.pill.active{color:var(--good)}.pill.removed{color:var(--danger)}.note{color:var(--muted);font-size:12px;line-height:1.6}.status{padding:11px 13px;border-radius:10px;background:#ffffff06;color:var(--muted);font-size:12px;white-space:pre-wrap;margin:12px 0}.status.ok{color:var(--good)}.status.error{color:#fecdd3;background:#2a1118}.hidden{display:none!important}.top-links{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:800px){main{padding:14px}.grid{grid-template-columns:1fr}}
+:root{
+ --bg:#090b10;--panel:#11151d;--panel2:#171c25;
+ --text:#eef2f7;--muted:#9ba6b5;--line:#29313d;
+ --accent:#7dd3fc;--good:#86efac;--warn:#fbbf24;
+ --danger:#fb7185;--radius:16px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);
+ color:var(--text);font-family:Inter,system-ui,sans-serif
+}
+header{
+ border-bottom:1px solid var(--line);padding:22px 24px;
+ background:rgba(9,11,16,.94)
+}
+.head{
+ max-width:1200px;margin:auto;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+h1{font-size:25px;margin:0}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:14px;margin:0 0 10px}
+.sub,.muted,.note{color:var(--muted)}
+.sub{font-size:12px;margin-top:5px}
+main{max-width:1200px;margin:auto;padding:22px}
+.panel{
+ background:linear-gradient(180deg,var(--panel2),var(--panel));
+ border:1px solid var(--line);border-radius:var(--radius);
+ padding:18px;margin-bottom:16px
+}
+.login{max-width:460px;margin:45px auto}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted)}
+input,select,textarea,button{font:inherit}
+input,select,textarea{
+ width:100%;background:#0d121a;border:1px solid var(--line);
+ border-radius:10px;color:var(--text);padding:11px 12px
+}
+textarea{min-height:75px;resize:vertical;line-height:1.55}
+button,.linkbtn{
+ border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);padding:9px 13px;border-radius:10px;
+ cursor:pointer;text-decoration:none;display:inline-flex;
+ align-items:center;justify-content:center;font-size:13px
+}
+button:hover,.linkbtn:hover{border-color:#536071;background:#202734}
+button.primary{background:#d9f3ff;color:#081018;border-color:transparent;font-weight:800}
+button.danger{color:#fecdd3;border-color:#743342;background:#2b151c}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions,.top-links,.mode-switch{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:16px}
+.search-results,.entry-list,.bulk-selected{display:grid;gap:7px;max-height:420px;overflow:auto;margin-top:10px}
+.result,.entry-row{
+ display:flex;align-items:center;gap:10px;width:100%;
+ text-align:left;padding:10px;background:#ffffff05;
+ border:1px solid #ffffff10;border-radius:10px
+}
+.result img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}
+.result-main{min-width:0;flex:1}
+.result-title{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{font-size:11px}
+.note{font-size:12px;line-height:1.65}
+.pill{font-size:10px;border-radius:99px;padding:3px 8px;background:#ffffff12;color:#d9e3ef;white-space:nowrap}
+.pill.active{color:var(--good)}
+.pill.removed{color:var(--danger)}
+.status{padding:11px 13px;border-radius:10px;background:#ffffff06;color:var(--muted);font-size:12px;white-space:pre-wrap;margin:12px 0}
+.status.ok{color:var(--good)}
+.status.error{color:#fecdd3;background:#2a1118}
+.hidden{display:none!important}
+.mode-switch button.selected{background:#d9f3ff;color:#081018;font-weight:800}
+.count-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.count-card{padding:13px;background:#ffffff06;border:1px solid var(--line);border-radius:12px}
+.count-card strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.count-card span{font-size:11px;color:var(--muted)}
+.count-card.super{border-color:#9b793b}
+.count-card.hall{border-color:#687b9c}
+.count-card.near{border-color:#986d4e}
+.count-card.important{border-color:#386d9b}
+.bulk-check{width:18px;height:18px;flex:0 0 auto;accent-color:#7dd3fc}
+.bulk-item{display:flex;align-items:center;gap:10px;padding:9px;background:#ffffff05;border:1px solid #ffffff10;border-radius:9px}
+.bulk-item span{min-width:0;flex:1}
+.bulk-item button{padding:5px 8px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){
+ main{padding:14px}.grid{grid-template-columns:1fr}
+ .count-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<header><div class="head"><div><h1>🛠️ NCS Hall of Fame — Admin</h1><div class="sub">Owner-only management · Firebase Realtime Database</div></div><div class="top-links"><a class="linkbtn" href="./hall-of-fame.html">公開ページ</a><a class="linkbtn" href="./dashboard.html">Dashboard</a></div></div></header>
-<main>
-<section id="loginPanel" class="panel login"><h2>🔐 Owner Login</h2><p class="note">NCS Playerと同じFirebase Authenticationアカウントでログインしてください。</p><form id="loginForm"><div class="field"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" id="loginButton" type="submit">ログイン</button></form><div id="loginStatus" class="status">ログイン状態を確認しています…</div></section>
-<section id="deniedPanel" class="panel login hidden"><h2>アクセス権がありません</h2><p class="note">この画面はNCS Playerのオーナーアカウント専用です。</p><div id="deniedEmail" class="status"></div><button id="switchAccount">ログアウトしてアカウントを切り替える</button></section>
-<div id="app" class="hidden">
- <section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><strong id="accountLabel">Owner</strong><div class="muted">現在の管理データをFirebaseから読み込みます。</div></div><div class="top-links"><a class="linkbtn" target="_blank" rel="noopener" href="https://github.com/sugreagol10310-max/NCS-wiki/actions/workflows/publish-hall-of-fame.yml">公開JSONを手動更新 ↗</a><button id="reloadButton">再読み込み</button><button id="logoutButton">ログアウト</button></div></div><div id="appStatus" class="status">初期化中…</div></section>
- <div class="grid">
-  <section class="panel"><h2>① 楽曲を検索・選択</h2><div class="field"><label for="songSearch">曲名・ID</label><input id="songSearch" type="search" placeholder="Nova, Horizon, ..."></div><div id="searchResults" class="search-results"><div class="note">曲データを読み込んでいます…</div></div><div class="field"><label for="registeredFilter">登録済み楽曲</label><select id="registeredFilter"><option value="all">すべて表示</option><option value="active">掲載中のみ</option><option value="removed">除外済みのみ</option></select></div><div id="entryList" class="entry-list"></div></section>
-  <section class="panel"><h2>② 殿堂情報を編集</h2><div id="selectedSong" class="status">左側から楽曲を選択してください。</div><div class="field"><label for="category">現在のカテゴリ</label><select id="category"><option value="super">超殿堂</option><option value="hall">殿堂</option><option value="near">準殿堂</option><option value="important">重要曲</option></select></div><div class="field"><label for="inductedAt">選定日</label><input id="inductedAt" type="date"></div><div class="field"><label for="reason">選定理由</label><textarea id="reason" placeholder="この曲を殿堂に選定した理由・歴史的な位置づけ"></textarea></div><div class="field"><label for="achievementNotes">記録・功績（任意）</label><textarea id="achievementNotes" placeholder="Official NCS King、世代TOP、視聴回数、象徴的な出来事など"></textarea></div><div class="field"><label for="changeReason">今回の変更理由（履歴に記録）</label><input id="changeReason" type="text" placeholder="昇格理由、情報修正の理由など"></div><div class="actions"><button id="saveButton" class="primary" disabled>保存・履歴に記録</button><button id="removeButton" class="danger" disabled>殿堂から除外</button><button id="clearButton">選択解除</button></div><p class="note">カテゴリ変更・選定理由の修正・除外はすべて履歴に残ります。除外しても過去の記録は削除されません。</p></section>
+
+<header>
+ <div class="head">
+  <div>
+   <h1>🛠️ NCS Hall of Fame — Admin</h1>
+   <div class="sub">Owner-only management · Firebase Realtime Database</div>
+  </div>
+  <div class="top-links">
+   <a class="linkbtn" href="./hall-of-fame.html">公開ページ</a>
+   <a class="linkbtn" href="./dashboard.html">Dashboard</a>
+  </div>
  </div>
- <section class="panel"><h2>📜 直近の変更履歴</h2><div id="historyList" class="entry-list"></div></section>
+</header>
+
+<main>
+<section id="loginPanel" class="panel login">
+ <h2>🔐 Owner Login</h2>
+ <p class="note">NCS Playerと同じFirebase Authenticationアカウントでログインしてください。</p>
+ <form id="loginForm">
+  <div class="field">
+   <label for="email">メールアドレス</label>
+   <input id="email" type="email" autocomplete="username" required>
+  </div>
+  <div class="field">
+   <label for="password">パスワード</label>
+   <input id="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="primary" id="loginButton" type="submit">ログイン</button>
+ </form>
+ <div id="loginStatus" class="status">ログイン状態を確認しています…</div>
+</section>
+
+<section id="deniedPanel" class="panel login hidden">
+ <h2>アクセス権がありません</h2>
+ <p class="note">この画面はNCS Playerのオーナーアカウント専用です。</p>
+ <div id="deniedEmail" class="status"></div>
+ <button id="switchAccount">ログアウトしてアカウントを切り替える</button>
+</section>
+
+<div id="app" class="hidden">
+
+ <section class="panel">
+  <div class="section-head">
+   <div>
+    <strong id="accountLabel">Owner</strong>
+    <div class="muted">Firebase Realtime Databaseから管理データを読み込みます。</div>
+   </div>
+   <div class="top-links">
+    <a class="linkbtn" target="_blank" rel="noopener" href="https://github.com/sugreagol10310-max/NCS-wiki/actions/workflows/publish-hall-of-fame.yml">公開JSONを手動更新 ↗</a>
+    <button id="reloadButton">再読み込み</button>
+    <button id="logoutButton">ログアウト</button>
+   </div>
+  </div>
+  <div id="appStatus" class="status">初期化中…</div>
+ </section>
+
+ <section class="panel">
+  <h2>📊 カテゴリー別登録数</h2>
+  <div class="count-grid">
+   <div class="count-card super"><strong id="countSuper">0</strong><span>超殿堂 · 初期目安5曲</span></div>
+   <div class="count-card hall"><strong id="countHall">0</strong><span>殿堂 · 初期目安10曲</span></div>
+   <div class="count-card near"><strong id="countNear">0</strong><span>準殿堂 · 初期目安20曲</span></div>
+   <div class="count-card important"><strong id="countImportant">0</strong><span>重要曲 · 初期目安40曲</span></div>
+  </div>
+  <p class="note">初期目安は登録上限ではありません。今後の追加・昇格により自由に増やせます。</p>
+ </section>
+
+ <section class="panel">
+  <h2>① 登録方法</h2>
+  <div class="mode-switch">
+   <button id="individualMode" class="selected">個別登録・編集</button>
+   <button id="bulkMode">一括登録・編集</button>
+  </div>
+ </section>
+
+ <div id="individualPanel">
+  <div class="grid">
+   <section class="panel">
+    <h2>楽曲を検索・選択</h2>
+    <div class="field">
+     <label for="songSearch">曲名・ID</label>
+     <input id="songSearch" type="search" placeholder="Nova, Horizon, ...">
+    </div>
+    <div id="searchResults" class="search-results">
+     <div class="note">曲データを読み込んでいます…</div>
+    </div>
+    <div class="field">
+     <label for="registeredFilter">登録済み楽曲</label>
+     <select id="registeredFilter">
+      <option value="all">すべて表示</option>
+      <option value="active">掲載中のみ</option>
+      <option value="removed">除外済みのみ</option>
+     </select>
+    </div>
+    <div id="entryList" class="entry-list"></div>
+   </section>
+
+   <section class="panel">
+    <h2>楽曲情報を編集</h2>
+    <div id="selectedSong" class="status">左側から楽曲を選択してください。</div>
+    <div class="field">
+     <label for="category">カテゴリー</label>
+     <select id="category">
+      <option value="super">超殿堂</option>
+      <option value="hall">殿堂</option>
+      <option value="near">準殿堂</option>
+      <option value="important">重要曲</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="inductedAt">選定日</label>
+     <input id="inductedAt" type="date">
+    </div>
+    <div class="field">
+     <label for="reason">選定理由（任意）</label>
+     <textarea id="reason" placeholder="必要なら自由に記入。空欄でも問題ありません。"></textarea>
+    </div>
+    <div class="actions">
+     <button id="saveButton" class="primary" disabled>保存・履歴に記録</button>
+     <button id="removeButton" class="danger" disabled>殿堂から除外</button>
+     <button id="clearButton">選択解除</button>
+    </div>
+    <p class="note">選定理由は任意です。昇格・降格・除外の理由入力は不要です。操作内容は自動で履歴に記録されます。</p>
+   </section>
+  </div>
+ </div>
+
+ <div id="bulkPanel" class="hidden">
+  <div class="grid">
+   <section class="panel">
+    <h2>一括登録する楽曲を選択</h2>
+    <div class="field">
+     <label for="bulkSearch">曲名・IDで検索</label>
+     <input id="bulkSearch" type="search" placeholder="曲名やIDを入力">
+    </div>
+    <div class="actions">
+     <button id="selectVisibleButton">表示中をすべて選択</button>
+     <button id="clearVisibleButton">表示中の選択を解除</button>
+    </div>
+    <div id="bulkResults" class="search-results"></div>
+   </section>
+
+   <section class="panel">
+    <h2>選択中の楽曲</h2>
+    <div class="section-head">
+     <strong><span id="bulkSelectedCount">0</span> 曲を選択中</strong>
+     <button id="clearBulkButton">すべて解除</button>
+    </div>
+    <div id="bulkSelected" class="bulk-selected">
+     <div class="note">左側から楽曲を選択してください。</div>
+    </div>
+    <div class="field">
+     <label for="bulkCategory">一括設定カテゴリー</label>
+     <select id="bulkCategory">
+      <option value="super">超殿堂</option>
+      <option value="hall">殿堂</option>
+      <option value="near">準殿堂</option>
+      <option value="important" selected>重要曲</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="bulkDate">選定日</label>
+     <input id="bulkDate" type="date">
+    </div>
+    <div class="field">
+     <label for="bulkReason">選定理由（任意・全曲共通）</label>
+     <textarea id="bulkReason" placeholder="必要なら入力。空欄でも問題ありません。"></textarea>
+    </div>
+    <button id="bulkSaveButton" class="primary" disabled>選択した楽曲を一括保存</button>
+    <p class="note">既存登録曲を含む場合、カテゴリー変更は昇格・降格として記録されます。除外済みの曲は復帰扱いになります。</p>
+   </section>
+  </div>
+ </div>
+
+ <section class="panel">
+  <h2>📜 直近の変更履歴</h2>
+  <div id="historyList" class="entry-list"></div>
+ </section>
+
 </div>
 </main>
+
 <script>
-const firebaseConfig={apiKey:'AIzaSyCNrw2H5gjO7Ai_eOJxuwe6UzeG06l_MFQ',authDomain:'ncs-music-e2d05.firebaseapp.com',databaseURL:'https://ncs-music-e2d05-default-rtdb.firebaseio.com',projectId:'ncs-music-e2d05',storageBucket:'ncs-music-e2d05.firebasestorage.app',messagingSenderId:'211698967527',appId:'1:211698967527:web:3d856f269a6d445fda1342'};
+const firebaseConfig={
+ apiKey:'AIzaSyCNrw2H5gjO7Ai_eOJxuwe6UzeG06l_MFQ',
+ authDomain:'ncs-music-e2d05.firebaseapp.com',
+ databaseURL:'https://ncs-music-e2d05-default-rtdb.firebaseio.com',
+ projectId:'ncs-music-e2d05',
+ storageBucket:'ncs-music-e2d05.firebasestorage.app',
+ messagingSenderId:'211698967527',
+ appId:'1:211698967527:web:3d856f269a6d445fda1342'
+};
+
 const OWNER_UID='fO9nnb45uofljcEn99QgFw3e3352';
 const CATEGORY_ORDER=['super','hall','near','important'];
-const CATEGORY_NAME={super:'超殿堂',hall:'殿堂',near:'準殿堂',important:'重要曲'};
-const ACTION_NAME={induct:'殿堂入り',promote:'昇格',demote:'降格',edit:'情報更新',remove:'除外',restore:'復帰'};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth();const db=firebase.database();
-const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null,songs=[],songMap={},hof={entries:{},history:{}},selectedSongId=null;
-function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function setStatus(message,type=''){const el=$('appStatus');el.textContent=message;el.className='status '+type;}
-function entryMap(){return hof.entries||{};}function historyRows(){return Object.entries(hof.history||{}).map(([id,e])=>({id,...e})).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));}
-function songTitle(id){return songMap[id]?.title||`Song ${id}`;}
-function setAuthenticated(user){currentUser=user;}
+const CATEGORY_NAME={
+ super:'超殿堂',hall:'殿堂',near:'準殿堂',important:'重要曲'
+};
+const ACTION_NAME={
+ induct:'殿堂入り',promote:'昇格',demote:'降格',
+ edit:'情報更新',remove:'除外',restore:'復帰'
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+let currentUser=null;
+let songs=[];
+let songMap={};
+let hof={entries:{},history:{}};
+let selectedSongId=null;
+let bulkSelected=new Set();
+
+function localDate(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function setStatus(message,type=''){
+ const el=$('appStatus');
+ el.textContent=message;
+ el.className='status '+type;
+}
+
+function entryMap(){return hof.entries||{};}
+
+function historyRows(){
+ return Object.entries(hof.history||{})
+  .map(([id,e])=>({id,...e}))
+  .sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+}
+
+function songTitle(id){
+ return songMap[id]?.title||`Song ${id}`;
+}
+
+function setAuthenticated(user){
+ currentUser=user;
+}
+
+function categoryCounts(){
+ const counts={super:0,hall:0,near:0,important:0};
+ for(const e of Object.values(entryMap())){
+  if(e.status==='removed')continue;
+  if(counts[e.category]!==undefined)counts[e.category]++;
+ }
+ return counts;
+}
+
+function renderCounts(){
+ const c=categoryCounts();
+ $('countSuper').textContent=c.super;
+ $('countHall').textContent=c.hall;
+ $('countNear').textContent=c.near;
+ $('countImportant').textContent=c.important;
+}
+
 async function loadAdminData(){
  setStatus('Firebaseと楽曲データを読み込んでいます…');
  try{
-  const [songResponse,snapshot]=await Promise.all([fetch('./data/music_chart/songs.json',{cache:'default'}),db.ref('hall_of_fame').once('value')]);
+  const [songResponse,snapshot]=await Promise.all([
+   fetch('./data/music_chart/songs.json',{cache:'no-store'}),
+   db.ref('hall_of_fame').once('value')
+  ]);
+
   if(!songResponse.ok)throw new Error(`songs.json HTTP ${songResponse.status}`);
-  const rawSongs=await songResponse.json();songs=Object.entries(rawSongs||{}).map(([key,s])=>({id:String(s.id||key),...s})).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ja'));
-  songMap=Object.fromEntries(songs.map(s=>[s.id,s]));hof=snapshot.val()||{entries:{},history:{}};hof.entries=hof.entries||{};hof.history=hof.history||{};
-  $('accountLabel').textContent=currentUser?.email||'Owner account';renderSearch();renderEntries();renderHistory();setStatus(`読み込み完了：楽曲 ${songs.length.toLocaleString()}曲 / 殿堂データ ${Object.keys(hof.entries).length}件`,'ok');
- }catch(error){setStatus('読み込み失敗：'+error.message,'error');}
+
+  const rawSongs=await songResponse.json();
+
+  songs=Object.entries(rawSongs||{})
+   .map(([key,s])=>({...s,id:String(s.id||key)}))
+   .sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ja'));
+
+  songMap=Object.fromEntries(songs.map(s=>[s.id,s]));
+
+  hof=snapshot.val()||{entries:{},history:{}};
+  hof.entries=hof.entries||{};
+  hof.history=hof.history||{};
+
+  $('accountLabel').textContent=currentUser?.email||'Owner account';
+
+  renderSearch();
+  renderEntries();
+  renderHistory();
+  renderCounts();
+  renderBulkSearch();
+  renderBulkSelected();
+
+  setStatus(
+   `読み込み完了：楽曲 ${songs.length.toLocaleString()}曲 / 登録データ ${Object.keys(hof.entries).length}件`,
+   'ok'
+  );
+ }catch(error){
+  setStatus('読み込み失敗：'+error.message,'error');
+ }
 }
+
 function renderSearch(){
- const q=$('songSearch').value.trim().toLocaleLowerCase();const results=songs.filter(s=>!q||`${s.title||''} ${s.id}`.toLocaleLowerCase().includes(q)).slice(0,30);
- $('searchResults').innerHTML=results.length?results.map(s=>{const y=s.youtubeId||'';return `<button type="button" class="result" data-song-id="${esc(s.id)}">${y?`<img src="https://i.ytimg.com/vi/${encodeURIComponent(y)}/default.jpg" alt="">`:''}<span class="result-main"><span class="result-title">${esc(s.title||s.id)}</span><br><span class="muted">ID: ${esc(s.id)} · ${esc(s.year||'Year unknown')}</span></span></button>`;}).join(''):'<div class="note">該当する曲がありません。</div>';
+ const q=$('songSearch').value.trim().toLocaleLowerCase();
+ const results=songs.filter(s=>
+  !q||`${s.title||''} ${s.id}`.toLocaleLowerCase().includes(q)
+ ).slice(0,30);
+
+ $('searchResults').innerHTML=results.length
+ ?results.map(s=>{
+  const y=s.youtubeId||s.youtubeID||'';
+  return `<button type="button" class="result" data-song-id="${esc(s.id)}">
+   ${y?`<img src="https://i.ytimg.com/vi/${encodeURIComponent(y)}/default.jpg" alt="">`:''}
+   <span class="result-main">
+    <span class="result-title">${esc(s.title||s.id)}</span><br>
+    <span class="muted">ID: ${esc(s.id)} · ${esc(s.year||'Year unknown')}</span>
+   </span>
+  </button>`;
+ }).join('')
+ :'<div class="note">該当する曲がありません。</div>';
 }
+
 function renderEntries(){
- const filter=$('registeredFilter').value;const list=Object.entries(entryMap()).map(([id,e])=>({id,...e})).filter(e=>filter==='all'||(filter==='removed'?e.status==='removed':e.status!=='removed')).sort((a,b)=>(CATEGORY_ORDER.indexOf(a.category)-CATEGORY_ORDER.indexOf(b.category))||String(b.inductedAt||'').localeCompare(String(a.inductedAt||'')));
- $('entryList').innerHTML=list.length?list.map(e=>`<button type="button" class="entry-row" data-song-id="${esc(e.id)}"><span class="result-main"><span class="result-title">${esc(songTitle(e.id))}</span><br><span class="muted">${CATEGORY_NAME[e.category]||'未分類'} · ${esc(e.inductedAt||'日付未設定')}</span></span><span class="pill ${e.status==='removed'?'removed':'active'}">${e.status==='removed'?'除外済み':'掲載中'}</span></button>`).join(''):'<div class="note">登録済みの楽曲はありません。</div>';
+ const filter=$('registeredFilter').value;
+
+ const list=Object.entries(entryMap())
+  .map(([id,e])=>({id,...e}))
+  .filter(e=>filter==='all'||
+   (filter==='removed'?e.status==='removed':e.status!=='removed'))
+  .sort((a,b)=>
+   CATEGORY_ORDER.indexOf(a.category)-CATEGORY_ORDER.indexOf(b.category)||
+   String(b.inductedAt||'').localeCompare(String(a.inductedAt||''))
+  );
+
+ $('entryList').innerHTML=list.length
+ ?list.map(e=>`
+  <button type="button" class="entry-row" data-song-id="${esc(e.id)}">
+   <span class="result-main">
+    <span class="result-title">${esc(songTitle(e.id))}</span><br>
+    <span class="muted">${CATEGORY_NAME[e.category]||'未分類'} · ${esc(e.inductedAt||'日付未設定')}</span>
+   </span>
+   <span class="pill ${e.status==='removed'?'removed':'active'}">
+    ${e.status==='removed'?'除外済み':'掲載中'}
+   </span>
+  </button>
+ `).join('')
+ :'<div class="note">登録済みの楽曲はありません。</div>';
 }
-function renderHistory(){const rows=historyRows().slice(0,30);$('historyList').innerHTML=rows.length?rows.map(e=>`<div class="entry-row"><span class="result-main"><span class="result-title">${esc(songTitle(e.songId))} · ${ACTION_NAME[e.action]||e.action}</span><br><span class="muted">${esc(e.at||'')} · ${esc(e.reason||'')}</span></span></div>`).join(''):'<div class="note">履歴はまだありません。</div>';}
-function selectSong(id){selectedSongId=String(id);const s=songMap[selectedSongId]||{};const e=entryMap()[selectedSongId]||null;$('selectedSong').textContent=`${s.title||selectedSongId} · ID: ${selectedSongId}${e?` · ${e.status==='removed'?'除外済み':'登録済み'}`:' · 未登録'}`;$('category').value=e?.category||'important';$('inductedAt').value=e?.inductedAt||localDate();$('reason').value=e?.reason||'';$('achievementNotes').value=e?.achievementNotes||'';$('changeReason').value='';$('saveButton').disabled=false;$('removeButton').disabled=!e||e.status==='removed';}
-function clearSelection(){selectedSongId=null;$('selectedSong').textContent='左側から楽曲を選択してください。';$('reason').value='';$('achievementNotes').value='';$('changeReason').value='';$('inductedAt').value=localDate();$('category').value='important';$('saveButton').disabled=true;$('removeButton').disabled=true;}
-async function commitChange({action,entry,reasonText}){
- if(!currentUser||currentUser.uid!==OWNER_UID)throw new Error('オーナー認証を確認できません。');
- const now=new Date().toISOString();const eventKey=db.ref('hall_of_fame/history').push().key;if(!eventKey)throw new Error('履歴IDを生成できません。');
- const event={songId:selectedSongId,action,fromCategory:entry.fromCategory||null,toCategory:entry.toCategory||null,reason:reasonText||'',at:now,by:'owner'};
- const updates={};updates[`entries/${selectedSongId}`]=entry.value;updates[`history/${eventKey}`]=event;
+
+function renderHistory(){
+ const rows=historyRows().slice(0,40);
+
+ $('historyList').innerHTML=rows.length
+ ?rows.map(e=>{
+  const transition=e.fromCategory&&e.toCategory
+   ?`${CATEGORY_NAME[e.fromCategory]||e.fromCategory} → ${CATEGORY_NAME[e.toCategory]||e.toCategory}`
+   :e.toCategory?CATEGORY_NAME[e.toCategory]||e.toCategory:'';
+
+  return `<div class="entry-row">
+   <span class="result-main">
+    <span class="result-title">${esc(songTitle(e.songId))} · ${esc(ACTION_NAME[e.action]||e.action||'変更')}</span><br>
+    <span class="muted">${esc(e.at||'')}${transition?' · '+esc(transition):''}</span>
+   </span>
+  </div>`;
+ }).join('')
+ :'<div class="note">履歴はまだありません。</div>';
+}
+
+function selectSong(id){
+ selectedSongId=String(id);
+ const s=songMap[selectedSongId]||{};
+ const e=entryMap()[selectedSongId]||null;
+
+ $('selectedSong').textContent=
+  `${s.title||selectedSongId} · ID: ${selectedSongId}`+
+  (e?` · ${e.status==='removed'?'除外済み':'登録済み'}`:' · 未登録');
+
+ $('category').value=e?.category||'important';
+ $('inductedAt').value=e?.inductedAt||localDate();
+ $('reason').value=e?.reason||'';
+
+ $('saveButton').disabled=false;
+ $('removeButton').disabled=!e||e.status==='removed';
+}
+
+function clearSelection(){
+ selectedSongId=null;
+ $('selectedSong').textContent='左側から楽曲を選択してください。';
+ $('reason').value='';
+ $('inductedAt').value=localDate();
+ $('category').value='important';
+ $('saveButton').disabled=true;
+ $('removeButton').disabled=true;
+}
+
+function determineAction(old,category){
+ if(!old)return 'induct';
+ if(old.status==='removed')return 'restore';
+ if(old.category!==category){
+  return CATEGORY_ORDER.indexOf(category)<CATEGORY_ORDER.indexOf(old.category)
+   ?'promote':'demote';
+ }
+ return 'edit';
+}
+
+function makeEntry(songId,category,inductedAt,reason,old,now){
+ const value={
+  songId,
+  category,
+  status:'active',
+  inductedAt,
+  createdAt:old?.createdAt||now,
+  updatedAt:now
+ };
+
+ if(reason)value.reason=reason;
+
+ return value;
+}
+
+function makeHistoryEvent(songId,action,old,category,now){
+ return {
+  songId,
+  action,
+  fromCategory:old?.category||null,
+  toCategory:action==='remove'?null:category,
+  at:now,
+  by:'owner'
+ };
+}
+
+async function commitUpdates(updates){
+ if(!currentUser||currentUser.uid!==OWNER_UID){
+  throw new Error('オーナー認証を確認できません。');
+ }
  await db.ref('hall_of_fame').update(updates);
- hof.entries[selectedSongId]=entry.value;hof.history[eventKey]=event;renderEntries();renderHistory();
 }
+
+function refreshAfterSave(){
+ renderEntries();
+ renderHistory();
+ renderCounts();
+}
+
 $('saveButton').addEventListener('click',async()=>{
- if(!selectedSongId)return;const old=entryMap()[selectedSongId]||null;const category=$('category').value;const inductedAt=$('inductedAt').value;const reason=$('reason').value.trim();const achievementNotes=$('achievementNotes').value.trim();const changeReason=$('changeReason').value.trim();
- if(!CATEGORY_ORDER.includes(category)){setStatus('カテゴリが不正です。','error');return;}if(!inductedAt){setStatus('選定日を入力してください。','error');return;}if(!reason){setStatus('選定理由を入力してください。','error');return;}
- let action='induct';if(old){if(old.status==='removed')action='restore';else if(old.category!==category)action=CATEGORY_ORDER.indexOf(category)<CATEGORY_ORDER.indexOf(old.category)?'promote':'demote';else action='edit';}
- if((action==='promote'||action==='demote')&&!changeReason){setStatus('昇格・降格の変更理由を入力してください。','error');return;}
- const now=new Date().toISOString();const value={songId:selectedSongId,category,status:'active',inductedAt,reason,achievementNotes,createdAt:old?.createdAt||now,updatedAt:now};
- const historyReason=action==='induct'?reason:(changeReason||'殿堂情報を更新');$('saveButton').disabled=true;
- try{await commitChange({action,entry:{value,fromCategory:old?.category||null,toCategory:category},reasonText:historyReason});$('changeReason').value='';$('removeButton').disabled=false;setStatus(`${songTitle(selectedSongId)} を保存し、${ACTION_NAME[action]}を履歴に記録しました。`,'ok');}
- catch(error){setStatus('保存に失敗しました：'+error.message,'error');}
- finally{$('saveButton').disabled=false;}
+ if(!selectedSongId)return;
+
+ const old=entryMap()[selectedSongId]||null;
+ const category=$('category').value;
+ const inductedAt=$('inductedAt').value;
+ const reason=$('reason').value.trim();
+
+ if(!CATEGORY_ORDER.includes(category)){
+  setStatus('カテゴリーが不正です。','error');return;
+ }
+ if(!inductedAt){
+  setStatus('選定日を入力してください。','error');return;
+ }
+
+ const action=determineAction(old,category);
+ const now=new Date().toISOString();
+ const value=makeEntry(selectedSongId,category,inductedAt,reason,old,now);
+ const eventKey=db.ref('hall_of_fame/history').push().key;
+
+ if(!eventKey){
+  setStatus('履歴IDを生成できません。','error');return;
+ }
+
+ const event=makeHistoryEvent(selectedSongId,action,old,category,now);
+ const updates={};
+ updates[`entries/${selectedSongId}`]=value;
+ updates[`history/${eventKey}`]=event;
+
+ $('saveButton').disabled=true;
+
+ try{
+  await commitUpdates(updates);
+  hof.entries[selectedSongId]=value;
+  hof.history[eventKey]=event;
+  refreshAfterSave();
+  $('removeButton').disabled=false;
+  setStatus(`${songTitle(selectedSongId)} を保存しました。履歴にも記録しました。`,'ok');
+ }catch(error){
+  setStatus('保存に失敗しました：'+error.message,'error');
+ }finally{
+  $('saveButton').disabled=false;
+ }
 });
+
 $('removeButton').addEventListener('click',async()=>{
- if(!selectedSongId)return;const old=entryMap()[selectedSongId];if(!old||old.status==='removed')return;const removalReason=$('changeReason').value.trim();if(!removalReason){setStatus('除外理由を「今回の変更理由」に入力してください。','error');return;}if(!confirm(`${songTitle(selectedSongId)} を公開アーカイブから除外します。履歴は残ります。よろしいですか？`))return;
- $('removeButton').disabled=true;const now=new Date().toISOString();const value={...old,status:'removed',removedAt:now,updatedAt:now};
- try{await commitChange({action:'remove',entry:{value,fromCategory:old.category,toCategory:null},reasonText:removalReason});setStatus(`${songTitle(selectedSongId)} を除外しました。履歴は保持されています。`,'ok');$('removeButton').disabled=true;}
- catch(error){setStatus('除外に失敗しました：'+error.message,'error');$('removeButton').disabled=false;}
+ if(!selectedSongId)return;
+
+ const old=entryMap()[selectedSongId];
+ if(!old||old.status==='removed')return;
+
+ if(!confirm(`${songTitle(selectedSongId)} を公開アーカイブから除外します。履歴は残ります。よろしいですか？`))return;
+
+ $('removeButton').disabled=true;
+
+ const now=new Date().toISOString();
+ const value={...old,status:'removed',removedAt:now,updatedAt:now};
+ const eventKey=db.ref('hall_of_fame/history').push().key;
+
+ if(!eventKey){
+  setStatus('履歴IDを生成できません。','error');
+  $('removeButton').disabled=false;
+  return;
+ }
+
+ const event=makeHistoryEvent(selectedSongId,'remove',old,null,now);
+ const updates={};
+ updates[`entries/${selectedSongId}`]=value;
+ updates[`history/${eventKey}`]=event;
+
+ try{
+  await commitUpdates(updates);
+  hof.entries[selectedSongId]=value;
+  hof.history[eventKey]=event;
+  refreshAfterSave();
+  $('removeButton').disabled=true;
+  setStatus(`${songTitle(selectedSongId)} を除外しました。履歴は保持されています。`,'ok');
+ }catch(error){
+  setStatus('除外に失敗しました：'+error.message,'error');
+  $('removeButton').disabled=false;
+ }
 });
-$('searchResults').addEventListener('click',e=>{const b=e.target.closest('[data-song-id]');if(b)selectSong(b.dataset.songId);});$('entryList').addEventListener('click',e=>{const b=e.target.closest('[data-song-id]');if(b)selectSong(b.dataset.songId);});$('songSearch').addEventListener('input',renderSearch);$('registeredFilter').addEventListener('change',renderEntries);$('clearButton').addEventListener('click',clearSelection);$('reloadButton').addEventListener('click',loadAdminData);
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('loginStatus').textContent='ログインしています…';try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);$('password').value='';}catch(error){$('loginStatus').textContent='ログイン失敗：'+error.message;}finally{$('loginButton').disabled=false;}});
-$('switchAccount').addEventListener('click',()=>auth.signOut());$('logoutButton').addEventListener('click',()=>auth.signOut());
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>auth.onAuthStateChanged(async user=>{
- if(user&&user.uid===OWNER_UID){setAuthenticated(user);$('loginPanel').classList.add('hidden');$('deniedPanel').classList.add('hidden');$('app').classList.remove('hidden');await loadAdminData();}
- else{setAuthenticated(null);$('app').classList.add('hidden');if(user){$('loginPanel').classList.add('hidden');$('deniedPanel').classList.remove('hidden');$('deniedEmail').textContent=`ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;}else{$('deniedPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginStatus').textContent='NCS Playerのオーナーアカウントでログインしてください。';}}
-},error=>{$('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message;})).catch(error=>{$('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message;});
+
+function renderBulkSearch(){
+ const q=$('bulkSearch').value.trim().toLocaleLowerCase();
+
+ const results=songs.filter(s=>
+  !q||`${s.title||''} ${s.id}`.toLocaleLowerCase().includes(q)
+ ).slice(0,100);
+
+ $('bulkResults').innerHTML=results.length
+ ?results.map(s=>{
+  const checked=bulkSelected.has(s.id);
+  const e=entryMap()[s.id];
+  const state=e?(e.status==='removed'?'除外済み':'登録済み'):'未登録';
+  return `<label class="bulk-item">
+   <input class="bulk-check" type="checkbox" data-bulk-id="${esc(s.id)}" ${checked?'checked':''}>
+   <span>
+    <span class="result-title">${esc(s.title||s.id)}</span><br>
+    <span class="muted">ID: ${esc(s.id)} · ${state}</span>
+   </span>
+  </label>`;
+ }).join('')
+ :'<div class="note">該当する曲がありません。</div>';
+}
+
+function renderBulkSelected(){
+ const ids=[...bulkSelected];
+
+ $('bulkSelectedCount').textContent=ids.length;
+ $('bulkSaveButton').disabled=ids.length===0;
+
+ $('bulkSelected').innerHTML=ids.length
+ ?ids.map(id=>`
+  <div class="bulk-item">
+   <span>
+    <span class="result-title">${esc(songTitle(id))}</span><br>
+    <span class="muted">${esc(id)}</span>
+   </span>
+   <button type="button" data-remove-bulk="${esc(id)}">解除</button>
+  </div>
+ `).join('')
+ :'<div class="note">左側から楽曲を選択してください。</div>';
+}
+
+$('bulkResults').addEventListener('change',e=>{
+ const input=e.target.closest('[data-bulk-id]');
+ if(!input)return;
+
+ const id=input.dataset.bulkId;
+ if(input.checked)bulkSelected.add(id);
+ else bulkSelected.delete(id);
+
+ renderBulkSelected();
+});
+
+$('bulkSelected').addEventListener('click',e=>{
+ const button=e.target.closest('[data-remove-bulk]');
+ if(!button)return;
+
+ bulkSelected.delete(button.dataset.removeBulk);
+ renderBulkSearch();
+ renderBulkSelected();
+});
+
+$('selectVisibleButton').addEventListener('click',()=>{
+ document.querySelectorAll('#bulkResults [data-bulk-id]').forEach(input=>{
+  bulkSelected.add(input.dataset.bulkId);
+ });
+ renderBulkSearch();
+ renderBulkSelected();
+});
+
+$('clearVisibleButton').addEventListener('click',()=>{
+ document.querySelectorAll('#bulkResults [data-bulk-id]').forEach(input=>{
+  bulkSelected.delete(input.dataset.bulkId);
+ });
+ renderBulkSearch();
+ renderBulkSelected();
+});
+
+$('clearBulkButton').addEventListener('click',()=>{
+ bulkSelected.clear();
+ renderBulkSearch();
+ renderBulkSelected();
+});
+
+$('bulkSearch').addEventListener('input',renderBulkSearch);
+
+$('bulkSaveButton').addEventListener('click',async()=>{
+ const ids=[...bulkSelected];
+ if(!ids.length)return;
+
+ const category=$('bulkCategory').value;
+ const inductedAt=$('bulkDate').value;
+ const reason=$('bulkReason').value.trim();
+
+ if(!CATEGORY_ORDER.includes(category)){
+  setStatus('カテゴリーが不正です。','error');return;
+ }
+ if(!inductedAt){
+  setStatus('選定日を入力してください。','error');return;
+ }
+
+ const summary=ids.slice(0,8).map(songTitle).join('、');
+ const extra=ids.length>8?` ほか${ids.length-8}曲`:'';
+
+ if(!confirm(
+  `${ids.length}曲を「${CATEGORY_NAME[category]}」として保存します。\n`+
+  `${summary}${extra}\n\n続行しますか？`
+ ))return;
+
+ $('bulkSaveButton').disabled=true;
+ setStatus(`${ids.length}曲を保存しています…`);
+
+ try{
+  if(!currentUser||currentUser.uid!==OWNER_UID){
+   throw new Error('オーナー認証を確認できません。');
+  }
+
+  const now=new Date().toISOString();
+  const updates={};
+  const newEntries={};
+  const newEvents={};
+
+  for(const id of ids){
+   const old=entryMap()[id]||null;
+   const action=determineAction(old,category);
+   const value=makeEntry(id,category,inductedAt,reason,old,now);
+   const event=makeHistoryEvent(id,action,old,category,now);
+   const eventKey=db.ref('hall_of_fame/history').push().key;
+
+   if(!eventKey)throw new Error('履歴IDの生成に失敗しました。');
+
+   updates[`entries/${id}`]=value;
+   updates[`history/${eventKey}`]=event;
+
+   newEntries[id]=value;
+   newEvents[eventKey]=event;
+  }
+
+  await commitUpdates(updates);
+
+  Object.assign(hof.entries,newEntries);
+  Object.assign(hof.history,newEvents);
+
+  refreshAfterSave();
+
+  bulkSelected.clear();
+  renderBulkSearch();
+  renderBulkSelected();
+
+  $('bulkReason').value='';
+
+  setStatus(`${ids.length}曲を一括保存しました。各楽曲の履歴も記録済みです。`,'ok');
+
+ }catch(error){
+  setStatus('一括保存に失敗しました：'+error.message,'error');
+ }finally{
+  $('bulkSaveButton').disabled=bulkSelected.size===0;
+ }
+});
+
+function setMode(mode){
+ const individual=mode==='individual';
+
+ $('individualPanel').classList.toggle('hidden',!individual);
+ $('bulkPanel').classList.toggle('hidden',individual);
+
+ $('individualMode').classList.toggle('selected',individual);
+ $('bulkMode').classList.toggle('selected',!individual);
+}
+
+$('individualMode').addEventListener('click',()=>setMode('individual'));
+$('bulkMode').addEventListener('click',()=>setMode('bulk'));
+
+$('searchResults').addEventListener('click',e=>{
+ const b=e.target.closest('[data-song-id]');
+ if(b)selectSong(b.dataset.songId);
+});
+
+$('entryList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-song-id]');
+ if(b)selectSong(b.dataset.songId);
+});
+
+$('songSearch').addEventListener('input',renderSearch);
+$('registeredFilter').addEventListener('change',renderEntries);
+$('clearButton').addEventListener('click',clearSelection);
+$('reloadButton').addEventListener('click',loadAdminData);
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ $('loginButton').disabled=true;
+ $('loginStatus').textContent='ログインしています…';
+
+ try{
+  await auth.signInWithEmailAndPassword(
+   $('email').value.trim(),
+   $('password').value
+  );
+  $('password').value='';
+ }catch(error){
+  $('loginStatus').textContent='ログイン失敗：'+error.message;
+ }finally{
+  $('loginButton').disabled=false;
+ }
+});
+
+$('switchAccount').addEventListener('click',()=>auth.signOut());
+$('logoutButton').addEventListener('click',()=>auth.signOut());
+
+$('bulkDate').value=localDate();
+$('inductedAt').value=localDate();
+
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+.then(()=>auth.onAuthStateChanged(async user=>{
+ if(user&&user.uid===OWNER_UID){
+  setAuthenticated(user);
+  $('loginPanel').classList.add('hidden');
+  $('deniedPanel').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await loadAdminData();
+ }else{
+  setAuthenticated(null);
+  $('app').classList.add('hidden');
+
+  if(user){
+   $('loginPanel').classList.add('hidden');
+   $('deniedPanel').classList.remove('hidden');
+   $('deniedEmail').textContent=
+    `ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;
+  }else{
+   $('deniedPanel').classList.add('hidden');
+   $('loginPanel').classList.remove('hidden');
+   $('loginStatus').textContent=
+    'NCS Playerのオーナーアカウントでログインしてください。';
+  }
+ }
+},error=>{
+ $('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message;
+}))
+.catch(error=>{
+ $('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message;
+});
 </script>
 </body>
 </html>
