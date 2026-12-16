@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T20:56:28.785Z",
+  "updatedAt": "2026-12-16T23:10:45.055Z",
   "categories": [
     {
       "id": "super",
@@ -501,7 +501,7 @@
       "inductedAt": "2026-12-16",
       "songId": "1785416351951",
       "status": "active",
-      "updatedAt": "2026-12-16T14:37:48.180Z"
+      "updatedAt": "2026-12-16T23:08:49.087Z"
     },
     {
       "id": "1785419847312",
@@ -727,14 +727,13 @@
     },
     {
       "id": "1785417115342",
-      "achievementNotes": "",
       "category": "important",
       "createdAt": "2026-12-15T13:49:50.514Z",
       "inductedAt": "2026-12-15",
       "reason": "有史以前にKingだった可能性が高いと目されている曲の1つ。\n最初はワブルベースをヒカキンみたいなボイパだと思ってた人。",
       "songId": "1785417115342",
       "status": "active",
-      "updatedAt": "2026-12-15T13:49:50.514Z"
+      "updatedAt": "2026-12-16T23:10:02.875Z"
     },
     {
       "id": "1786601857443",
@@ -743,9 +742,10 @@
       "createdAt": "2026-12-15T14:00:42.206Z",
       "inductedAt": "2026-12-15",
       "reason": "Gen1末期 - Gen2初期にかけて全盛期を迎えた曲.",
+      "removedAt": "2026-12-16T23:09:51.570Z",
       "songId": "1786601857443",
-      "status": "active",
-      "updatedAt": "2026-12-15T14:00:42.206Z"
+      "status": "removed",
+      "updatedAt": "2026-12-16T23:09:51.570Z"
     },
     {
       "id": "1786602274148",
@@ -753,9 +753,10 @@
       "createdAt": "2026-12-15T13:56:01.867Z",
       "inductedAt": "2026-12-15",
       "reason": "Pillと同じような、5月上旬を代表する曲といえばこの曲だろう。新鮮味がなくなると順位が一気に降下する現象の初例といえるだろう。5/3には3位だったこの曲は2週間後には既にTOP30から姿を消している。とはいえ、このような急激な順位降下もあってか、結構強烈な思い出があり、曲として聴いた回数はそれほど多くないが記録しておくに値すると評価した。",
+      "removedAt": "2026-12-16T23:09:27.392Z",
       "songId": "1786602274148",
-      "status": "active",
-      "updatedAt": "2026-12-16T13:56:33.496Z"
+      "status": "removed",
+      "updatedAt": "2026-12-16T23:09:27.392Z"
     },
     {
       "id": "1786602454419",
@@ -764,9 +765,10 @@
       "createdAt": "2026-12-15T13:59:46.198Z",
       "inductedAt": "2026-12-15",
       "reason": "視聴回数こそあまりないのにも関わらず、5月上旬だな～という雰囲気を出してくる曲がHowlingである。当時の私は視聴回数主義者で、視聴回数が少ないものはどうせあまり良くないのだろう、と思い込んでいたのだ。そんなときに飛び込んできた10M台の神曲である。",
+      "removedAt": "2026-12-16T23:09:48.821Z",
       "songId": "1786602454419",
-      "status": "active",
-      "updatedAt": "2026-12-15T13:59:46.198Z"
+      "status": "removed",
+      "updatedAt": "2026-12-16T23:09:48.821Z"
     },
     {
       "id": "1786603256261",
@@ -780,6 +782,64 @@
     }
   ],
   "history": [
+    {
+      "id": "-P906f6seNTo3O1bIELL",
+      "action": "restore",
+      "at": "2026-12-16T23:10:02.875Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785417115342",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P906dU67EZo1lUobNUj",
+      "action": "remove",
+      "at": "2026-12-16T23:09:56.170Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785417115342"
+    },
+    {
+      "id": "-P906cMFOlAc7vA-c2gI",
+      "action": "remove",
+      "at": "2026-12-16T23:09:51.570Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786601857443"
+    },
+    {
+      "id": "-P906bgHOws7o6n_h6EV",
+      "action": "remove",
+      "at": "2026-12-16T23:09:48.821Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786602454419"
+    },
+    {
+      "id": "-P906XSTqJGN5CqBXuhP",
+      "action": "remove",
+      "at": "2026-12-16T23:09:27.392Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786602274148"
+    },
+    {
+      "id": "-P906O5wHZ7aKwgJrUcG",
+      "action": "restore",
+      "at": "2026-12-16T23:08:49.087Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785416351951",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P906JhmynJouiSPbcPJ",
+      "action": "remove",
+      "at": "2026-12-16T23:08:31.093Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785416351951"
+    },
     {
       "id": "-P8zHqanvP2jFahVI9O7",
       "action": "induct",
