@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T13:04:58.077Z",
+  "updatedAt": "2026-12-16T13:57:46.655Z",
   "categories": [
     {
       "id": "super",
@@ -211,92 +211,234 @@
       "updatedAt": "2026-12-16T12:49:16.836Z"
     },
     {
-      "id": "1785407481577",
-      "achievementNotes": "",
+      "id": "1785407225157",
       "category": "near",
-      "createdAt": "2026-12-15T13:40:50.773Z",
-      "inductedAt": "2026-12-15",
-      "reason": "超最古参の曲にしてはNCS Wikiで再生数を稼いだ曲である。12月直前になって再ブレイクを果たしており、第0世代の曲といえど、第10世代における人気曲の1つと言えるだろう。",
-      "songId": "1785407481577",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785407225157",
       "status": "active",
-      "updatedAt": "2026-12-15T13:46:02.006Z"
+      "updatedAt": "2026-12-16T13:42:33.714Z"
     },
     {
-      "id": "1785414005619",
-      "achievementNotes": "",
+      "id": "1785407441301",
       "category": "near",
-      "createdAt": "2026-12-15T13:46:35.036Z",
-      "inductedAt": "2026-12-15",
-      "reason": "NCSを客観的に語るうえでも外せないこの曲は、少なからず私にも影響を与えている。この曲もInvincibleと同様、有史以前から考えればほぼ確実に100回再生を超えている曲である。",
-      "songId": "1785414005619",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785407441301",
       "status": "active",
-      "updatedAt": "2026-12-15T13:46:35.036Z"
+      "updatedAt": "2026-12-16T13:42:33.714Z"
     },
     {
-      "id": "1785414296256",
-      "achievementNotes": "",
+      "id": "1785407680904",
       "category": "near",
-      "createdAt": "2026-12-15T13:57:14.332Z",
-      "inductedAt": "2026-12-15",
-      "reason": "こちらも第3世代を代表する曲の1つである。ゴールデンウィークの箱根旅行中に1位に立った曲であり、Invincibleを思い出すものの、Dropの爆発力といったものを兼ね備えた、まさに進化した曲になっている。第一期2020年代掘削によりランクインした曲でもある（他にはHowlingなど）。私の弟も気に入った曲の1つでもある。Invincible pt.2はこちらもDefeat The Nightほどではないがすぐに順位が降下してしまい、その後高い順位には姿を現さないものの、たまに聴くといい曲だ、と感じられる曲である。",
-      "songId": "1785414296256",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785407680904",
       "status": "active",
-      "updatedAt": "2026-12-15T13:57:14.332Z"
+      "updatedAt": "2026-12-16T13:42:33.714Z"
+    },
+    {
+      "id": "1785407938717",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785407938717",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:42:33.714Z"
+    },
+    {
+      "id": "1785414526934",
+      "category": "near",
+      "createdAt": "2026-12-15T13:42:54.598Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785414526934",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:42:33.714Z"
+    },
+    {
+      "id": "1785414875877",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "NCSの黒 CircleというレアなCircleで最流行した曲の1つである。5月に盛期を迎えてからというものあまり伸びずに停止している曲でもある。むしろ、9月以降で言うならDead of Nightに軍配が上がるところだろう。",
+      "songId": "1785414875877",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:53:49.336Z"
+    },
+    {
+      "id": "1785414997459",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。\n俺の友達のM君から教えてもらった曲であり、これが100回まで到達するとは思ってもみなかったのだが...\nInvisibleとほぼ同期の超古参NOT NCS組である。",
+      "songId": "1785414997459",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:48:14.934Z"
+    },
+    {
+      "id": "1785415138061",
+      "category": "near",
+      "createdAt": "2026-12-15T13:55:14.653Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。Future Bass / 緑NCSサークルの最流行曲としての面も持っている。",
+      "songId": "1785415138061",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:48:44.183Z"
+    },
+    {
+      "id": "1785415188783",
+      "category": "near",
+      "createdAt": "2026-12-16T13:51:39.866Z",
+      "inductedAt": "2026-12-16",
+      "reason": "70回ほどの視聴回数しか持ち合わせていないものの、Future House系統では最流行曲であり、また紫色NCSサークルを持つ曲としても最流行である。",
+      "songId": "1785415188783",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:51:39.866Z"
+    },
+    {
+      "id": "1785415213262",
+      "category": "near",
+      "createdAt": "2026-12-15T14:02:47.332Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785415213262",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:42:33.714Z"
+    },
+    {
+      "id": "1785415542010",
+      "category": "near",
+      "createdAt": "2026-12-15T14:01:28.806Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。",
+      "songId": "1785415542010",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:42:33.714Z"
+    },
+    {
+      "id": "1786605537728",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。\nGen6が強すぎて世代TOP5にさえ入れていないが、それでもNCS全体でTOP20付近にまで到達している猛者である。Your Poisonとのシナジーを形成している（なぜかは不明、まじで連続して聴き続けた結果）。",
+      "songId": "1786605537728",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:46:28.318Z"
+    },
+    {
+      "id": "1786605777583",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である150回を達成した数少ない曲の1つであり、その実力は本物である。\nまた、HorizonがDrumstepであるにも関わらず青色のCircleになっているため、赤色のNCSの最流行曲でもある。Gen6が強すぎて世代内5位に落ち着いているが、それでも150回を超える猛者である。",
+      "songId": "1786605777583",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:43:49.444Z"
+    },
+    {
+      "id": "1786606149351",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。Vertigoとのシナジーを形成している（なぜかは不明、まじで連続して聴き続けた結果）。",
+      "songId": "1786606149351",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:46:39.494Z"
+    },
+    {
+      "id": "1786843137545",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "Monstercatの中でも特に流行した曲の1つであり、200回を目前に捉えている。\nまた、NCS勢を抑えてDnBという枠でみても最流行曲である。",
+      "songId": "1786843137545",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:40:06.952Z"
+    },
+    {
+      "id": "1787137370797",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "Monstercatの中でも特に流行した曲の1つであり、100回を超えている。",
+      "songId": "1787137370797",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:39:28.058Z"
+    },
+    {
+      "id": "1788873758399",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "NCSの黒 CircleというレアなCircleで最流行した曲の1つである。この曲が好きでもないはずだったのに鼻歌として学校でも出てしまうほど頭に残り続けてしまったため、シリーズ曲であるDead of Night VIPとともによく聴いている曲である。",
+      "songId": "1788873758399",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:55:01.220Z"
+    },
+    {
+      "id": "1789546834677",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。\nMelodic DubstepはThe LightやComing Home, 23など上位勢にまだいるにも関わらず、なぜかシアンサークルはこの曲がTOP1である。",
+      "songId": "1789546834677",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:45:17.122Z"
+    },
+    {
+      "id": "1790337745286",
+      "category": "near",
+      "createdAt": "2026-12-16T11:51:56.398Z",
+      "inductedAt": "2026-12-16",
+      "reason": "視聴回数に関連する最も重要な記録である100回を達成した数少ない曲の1つであり、その実力は本物である。\nHappy Hardcoreの草分け的存在であり、このジャンルはGen8の1つの特徴的な側面となった。",
+      "songId": "1790337745286",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:47:16.916Z"
+    },
+    {
+      "id": "1790338143190",
+      "category": "near",
+      "createdAt": "2026-12-16T13:50:25.763Z",
+      "inductedAt": "2026-12-16",
+      "reason": "Dubstepの中でも私の中で伸びにくいBrostep系統であるが、そのような中でも中々伸びた曲がSelf Destructである。\n視聴回数こそ60回と控えめだが、10月の英語発表直前に私を鼓舞するために聴いた思い出が強く残る。",
+      "songId": "1790338143190",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:50:25.763Z"
+    },
+    {
+      "id": "1790422917545",
+      "category": "near",
+      "createdAt": "2026-12-16T13:55:33.353Z",
+      "inductedAt": "2026-12-16",
+      "reason": "Dead of Nightの兄弟曲として発見され、見事にハマった曲である。OGとは別の魅力があり、どちらも捨てがたいものがある。",
+      "songId": "1790422917545",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:55:33.353Z"
     },
     {
       "id": "1785415471220",
-      "achievementNotes": "",
       "category": "near",
       "createdAt": "2026-12-15T14:06:04.353Z",
       "inductedAt": "2026-12-15",
       "reason": "Orange色という、NCSではレアな色をつけた曲としては自分の中では突出した人気を誇る曲。J-Popみのある歌モノ感によって、結構懐かしい雰囲気をまとっている。",
       "songId": "1785415471220",
       "status": "active",
-      "updatedAt": "2026-12-15T14:06:04.353Z"
+      "updatedAt": "2026-12-16T13:52:19.523Z"
     },
     {
-      "id": "1785416640623",
-      "achievementNotes": "",
+      "id": "1786602709841",
       "category": "near",
-      "createdAt": "2026-12-15T13:53:54.713Z",
+      "createdAt": "2026-12-15T14:04:29.901Z",
       "inductedAt": "2026-12-15",
-      "reason": "第2世代の中心はまさにDirty Palmであり、OblivionやFreakshowが上位を占めたが、今回はより順位が高く、記録にはないだけで1位になった可能性もあるOblivionを殿堂入りとした。結局その後カムバックしたことはないものの、今でも当時の熱中度を思い出すことがあるほど強烈な印象のある曲である。",
-      "songId": "1785416640623",
+      "reason": "Royaltyの流れで発掘した曲であり、見事に俺の中で流行したが、一気に飽きてしまい、その結果視聴回数TOP8から完全に停止したもはやタイムカプセル状態と化している。なお、未だにこの曲を視聴回数で破るTrapはないというのだから驚きだ（Future BassであればPillなどが存在）。",
+      "songId": "1786602709841",
       "status": "active",
-      "updatedAt": "2026-12-15T13:53:54.713Z"
-    },
-    {
-      "id": "1785416742874",
-      "achievementNotes": "",
-      "category": "near",
-      "createdAt": "2026-12-15T13:53:31.189Z",
-      "inductedAt": "2026-12-15",
-      "reason": "6月ごろまでForeverの後ろにはTropic Loveがいることが多くまさに運命共同体かのように動いていた曲である。6月という、公式記録から見れば相当初期に離脱した曲のため公式記録では40回視聴であるものの、Foreverの非公式記録に近い視聴回数を誇っているであろうことを考えると、少なくとも60回～70回に達していると考えてもおかしくない曲である。",
-      "songId": "1785416742874",
-      "status": "active",
-      "updatedAt": "2026-12-15T13:53:31.189Z"
-    },
-    {
-      "id": "1786602274148",
-      "achievementNotes": "",
-      "category": "near",
-      "createdAt": "2026-12-15T13:56:01.867Z",
-      "inductedAt": "2026-12-15",
-      "reason": "Pillと同じような、5月上旬を代表する曲といえばこの曲だろう。新鮮味がなくなると順位が一気に降下する現象の初例といえるだろう。5/3には3位だったこの曲は2週間後には既にTOP30から姿を消している。とはいえ、このような急激な順位降下もあってか、結構強烈な思い出があり、曲として聴いた回数はそれほど多くないが記録しておくに値すると評価した。",
-      "songId": "1786602274148",
-      "status": "active",
-      "updatedAt": "2026-12-15T13:56:01.867Z"
-    },
-    {
-      "id": "1786603256261",
-      "achievementNotes": "",
-      "category": "near",
-      "createdAt": "2026-12-15T13:49:03.282Z",
-      "inductedAt": "2026-12-15",
-      "reason": "有史以前にKingだった可能性が高いと目されている曲の1つ。\nGoogle Takeoutによると少なくとも30回は再生されていたようであり、Google Takeoutの視聴回数に実際と2倍～3倍くらいの差が出てもおかしくないことを念頭に入れると、この曲は本来50回～100回の視聴回数を持っててもおかしくない曲、ということになる。隠れたスター、といえるだろう。",
-      "songId": "1786603256261",
-      "status": "active",
-      "updatedAt": "2026-12-15T13:49:03.282Z"
+      "updatedAt": "2026-12-16T13:52:04.965Z"
     },
     {
       "id": "1785407081629",
@@ -304,42 +446,6 @@
       "createdAt": "2026-12-16T11:51:56.398Z",
       "inductedAt": "2026-12-16",
       "songId": "1785407081629",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1785407225157",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785407225157",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1785407441301",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785407441301",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1785407680904",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785407680904",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1785407938717",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785407938717",
       "status": "active",
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
@@ -362,29 +468,11 @@
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
     {
-      "id": "1785414875877",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785414875877",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
       "id": "1785414961247",
       "category": "important",
       "createdAt": "2026-12-16T11:51:56.398Z",
       "inductedAt": "2026-12-16",
       "songId": "1785414961247",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1785414997459",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1785414997459",
       "status": "active",
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
@@ -403,51 +491,6 @@
       "createdAt": "2026-12-16T11:51:56.398Z",
       "inductedAt": "2026-12-16",
       "songId": "1785415391831",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1786605537728",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1786605537728",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1786605777583",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1786605777583",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1786606149351",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1786606149351",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1786843137545",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1786843137545",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1787137370797",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1787137370797",
       "status": "active",
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
@@ -479,33 +522,6 @@
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
     {
-      "id": "1788873758399",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1788873758399",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1789546834677",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1789546834677",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
-      "id": "1790337745286",
-      "category": "important",
-      "createdAt": "2026-12-16T11:51:56.398Z",
-      "inductedAt": "2026-12-16",
-      "songId": "1790337745286",
-      "status": "active",
-      "updatedAt": "2026-12-16T11:51:56.398Z"
-    },
-    {
       "id": "1790769305515",
       "category": "important",
       "createdAt": "2026-12-16T11:51:56.398Z",
@@ -524,44 +540,34 @@
       "updatedAt": "2026-12-16T11:51:56.398Z"
     },
     {
-      "id": "1785414526934",
+      "id": "1785407481577",
       "category": "important",
-      "createdAt": "2026-12-15T13:42:54.598Z",
+      "createdAt": "2026-12-15T13:40:50.773Z",
       "inductedAt": "2026-12-15",
-      "reason": "昔から知っていた曲の1つであり、InvincibleやBlankと同じく、超古参曲にしてはNCS Wikiで視聴回数を稼いでいる曲である。1位の経験がないながらも100回を超える視聴回数を持つ。5月 - 7月にかけて上位に長くとどまり続けた点で、息の長い曲として生き続けた曲だろう。",
-      "songId": "1785414526934",
+      "reason": "超最古参の曲にしてはNCS Wikiで再生数を稼いだ曲である。12月直前になって再ブレイクを果たしており、第0世代の曲といえど、第10世代における人気曲の1つと言えるだろう。",
+      "songId": "1785407481577",
       "status": "active",
-      "updatedAt": "2026-12-16T12:45:29.084Z"
+      "updatedAt": "2026-12-16T13:56:08.252Z"
     },
     {
-      "id": "1785415138061",
+      "id": "1785414005619",
       "category": "important",
-      "createdAt": "2026-12-15T13:55:14.653Z",
+      "createdAt": "2026-12-15T13:46:35.036Z",
       "inductedAt": "2026-12-15",
-      "reason": "5月上旬を代表する曲といえば1番最初に名前が上がる曲がこれである。この曲をきっかけにFuture Bass / Trapの良さを理解した、と言ってもいいだろう。ゴールデンウイークに貪るように聴いていた思い出は結構強烈に残っているものがある。視聴回数はFuture Bassに限れば1位になる。王にいた期間は3日とそこそこながらも、十分すぎるほどの影響を与えた曲といえるだろう。",
-      "songId": "1785415138061",
+      "reason": "NCSを客観的に語るうえでも外せないこの曲は、少なからず私にも影響を与えている。この曲もInvincibleと同様、有史以前から考えればほぼ確実に100回再生を超えている曲である。",
+      "songId": "1785414005619",
       "status": "active",
-      "updatedAt": "2026-12-16T12:45:33.064Z"
+      "updatedAt": "2026-12-16T13:56:16.724Z"
     },
     {
-      "id": "1785415213262",
+      "id": "1785414296256",
       "category": "important",
-      "createdAt": "2026-12-15T14:02:47.332Z",
+      "createdAt": "2026-12-15T13:57:14.332Z",
       "inductedAt": "2026-12-15",
-      "reason": "NCS公式から削除されていない最古の曲（2026年9月現在）であり、Dropの長い重低音が特徴の曲である。私はこの重低音にハマり、23の次に2位になった曲である。結局視聴回数100回数が少ないも達成することになった。",
-      "songId": "1785415213262",
+      "reason": "こちらも第3世代を代表する曲の1つである。ゴールデンウィークの箱根旅行中に1位に立った曲であり、Invincibleを思い出すものの、Dropの爆発力といったものを兼ね備えた、まさに進化した曲になっている。第一期2020年代掘削によりランクインした曲でもある（他にはHowlingなど）。私の弟も気に入った曲の1つでもある。Invincible pt.2はこちらもDefeat The Nightほどではないがすぐに順位が降下してしまい、その後高い順位には姿を現さないものの、たまに聴くといい曲だ、と感じられる曲である。",
+      "songId": "1785414296256",
       "status": "active",
-      "updatedAt": "2026-12-16T12:45:39.227Z"
-    },
-    {
-      "id": "1785415542010",
-      "category": "important",
-      "createdAt": "2026-12-15T14:01:28.806Z",
-      "inductedAt": "2026-12-15",
-      "reason": "Novaが強すぎて1位になれなかったが、恐らく別時代であれば1位を取れたであろう曲である。最初聴いた時のDropの衝撃は今でも強く覚えている。友達を亡くしたショックを歌う音楽だったので、サビもすごい悲しい感じなのだろうか、と想像していたところ、想定以上に明るい、希望に溢れたメロディーが流れ出し、音圧もすごくて、驚いた記憶がある。この爆発するかのようなDropが俺にハマり、Novaに次ぐ2位をつけた。視聴回数100回も達成している。Dubstepの中でもDubstep感がない曲である。（Where We Startedのように）\n\tところで、私は正直、スマホの着信音に近い何かを感じるのだが、それは私だけだろうか。",
-      "songId": "1785415542010",
-      "status": "active",
-      "updatedAt": "2026-12-16T12:45:42.149Z"
+      "updatedAt": "2026-12-16T13:56:45.087Z"
     },
     {
       "id": "1785415611122",
@@ -619,6 +625,26 @@
       "updatedAt": "2026-12-15T14:05:04.018Z"
     },
     {
+      "id": "1785416640623",
+      "category": "important",
+      "createdAt": "2026-12-15T13:53:54.713Z",
+      "inductedAt": "2026-12-15",
+      "reason": "第2世代の中心はまさにDirty Palmであり、OblivionやFreakshowが上位を占めたが、今回はより順位が高く、記録にはないだけで1位になった可能性もあるOblivionを殿堂入りとした。結局その後カムバックしたことはないものの、今でも当時の熱中度を思い出すことがあるほど強烈な印象のある曲である。",
+      "songId": "1785416640623",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:56:26.525Z"
+    },
+    {
+      "id": "1785416742874",
+      "category": "important",
+      "createdAt": "2026-12-15T13:53:31.189Z",
+      "inductedAt": "2026-12-15",
+      "reason": "6月ごろまでForeverの後ろにはTropic Loveがいることが多くまさに運命共同体かのように動いていた曲である。6月という、公式記録から見れば相当初期に離脱した曲のため公式記録では40回視聴であるものの、Foreverの非公式記録に近い視聴回数を誇っているであろうことを考えると、少なくとも60回～70回に達していると考えてもおかしくない曲である。",
+      "songId": "1785416742874",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:56:41.590Z"
+    },
+    {
       "id": "1785417115342",
       "achievementNotes": "",
       "category": "important",
@@ -641,6 +667,16 @@
       "updatedAt": "2026-12-15T14:00:42.206Z"
     },
     {
+      "id": "1786602274148",
+      "category": "important",
+      "createdAt": "2026-12-15T13:56:01.867Z",
+      "inductedAt": "2026-12-15",
+      "reason": "Pillと同じような、5月上旬を代表する曲といえばこの曲だろう。新鮮味がなくなると順位が一気に降下する現象の初例といえるだろう。5/3には3位だったこの曲は2週間後には既にTOP30から姿を消している。とはいえ、このような急激な順位降下もあってか、結構強烈な思い出があり、曲として聴いた回数はそれほど多くないが記録しておくに値すると評価した。",
+      "songId": "1786602274148",
+      "status": "active",
+      "updatedAt": "2026-12-16T13:56:33.496Z"
+    },
+    {
       "id": "1786602454419",
       "achievementNotes": "",
       "category": "important",
@@ -652,18 +688,374 @@
       "updatedAt": "2026-12-15T13:59:46.198Z"
     },
     {
-      "id": "1786602709841",
-      "achievementNotes": "",
+      "id": "1786603256261",
       "category": "important",
-      "createdAt": "2026-12-15T14:04:29.901Z",
+      "createdAt": "2026-12-15T13:49:03.282Z",
       "inductedAt": "2026-12-15",
-      "reason": "Royaltyの流れで発掘した曲であり、見事に俺の中で流行したが、一気に飽きてしまい、その結果視聴回数TOP8から完全に停止したもはやタイムカプセル状態と化している。なお、未だにこの曲を視聴回数で破るTrapはないというのだから驚きだ（Future BassであればPillなどが存在）。",
-      "songId": "1786602709841",
+      "reason": "有史以前にKingだった可能性が高いと目されている曲の1つ。\nGoogle Takeoutによると少なくとも30回は再生されていたようであり、Google Takeoutの視聴回数に実際と2倍～3倍くらいの差が出てもおかしくないことを念頭に入れると、この曲は本来50回～100回の視聴回数を持っててもおかしくない曲、ということになる。隠れたスター、といえるだろう。",
+      "songId": "1786603256261",
       "status": "active",
-      "updatedAt": "2026-12-15T14:04:29.901Z"
+      "updatedAt": "2026-12-16T13:56:53.490Z"
     }
   ],
   "history": [
+    {
+      "id": "-P8z83KoDGZigXUSWMBB",
+      "action": "demote",
+      "at": "2026-12-16T13:56:53.490Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786603256261",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z81HWaQa8rPu1AOsF",
+      "action": "demote",
+      "at": "2026-12-16T13:56:45.087Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785414296256",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z80QshpWTqXGdPi6Z",
+      "action": "demote",
+      "at": "2026-12-16T13:56:41.590Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785416742874",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z7zSPt80gpR3qGCGy",
+      "action": "demote",
+      "at": "2026-12-16T13:56:33.496Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786602274148",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z7xkUmL-OY1Lyn385",
+      "action": "demote",
+      "at": "2026-12-16T13:56:26.525Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785416640623",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z7vMLGv6cLGByQRy7",
+      "action": "demote",
+      "at": "2026-12-16T13:56:16.724Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785414005619",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z7tHy5xU16mORtSIz",
+      "action": "demote",
+      "at": "2026-12-16T13:56:08.252Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785407481577",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P8z7klf1RuvWBnJNDdi",
+      "action": "induct",
+      "at": "2026-12-16T13:55:33.353Z",
+      "by": "owner",
+      "songId": "1790422917545",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z7cvaCx0XYtIE-5y-",
+      "action": "promote",
+      "at": "2026-12-16T13:55:01.220Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1788873758399",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z7MNQP5sOcgK8uC9o",
+      "action": "edit",
+      "at": "2026-12-16T13:53:49.336Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785414875877",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z7MA8B0at8GytksBY",
+      "action": "promote",
+      "at": "2026-12-16T13:53:48.486Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785414875877",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z70S4ZKkyTCtBqWQN",
+      "action": "edit",
+      "at": "2026-12-16T13:52:19.523Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785415471220",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z6xtbEhqzFPalwa_0",
+      "action": "promote",
+      "at": "2026-12-16T13:52:04.965Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786602709841",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z6rlSPyQEl9sxVXKz",
+      "action": "induct",
+      "at": "2026-12-16T13:51:39.866Z",
+      "by": "owner",
+      "songId": "1785415188783",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z6_f_ED1CCcJizr4P",
+      "action": "induct",
+      "at": "2026-12-16T13:50:25.763Z",
+      "by": "owner",
+      "songId": "1790338143190",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z6BsPOfkbnsDXhA5S",
+      "action": "edit",
+      "at": "2026-12-16T13:48:44.183Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785415138061",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z64jN7HkicVSZGC-N",
+      "action": "edit",
+      "at": "2026-12-16T13:48:14.934Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1785414997459",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z5rZqp8UxXvw2u1-g",
+      "action": "edit",
+      "at": "2026-12-16T13:47:16.916Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1790337745286",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z5iR71oRruAnT1cYF",
+      "action": "edit",
+      "at": "2026-12-16T13:46:39.494Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786606149351",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z5fhVwrqnU4TrUIQS",
+      "action": "edit",
+      "at": "2026-12-16T13:46:28.318Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786605537728",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z5Y9JSCqKRVj-96jN",
+      "action": "edit",
+      "at": "2026-12-16T13:45:53.298Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786605537728",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z5PK3C_2yrkW11Ew2",
+      "action": "edit",
+      "at": "2026-12-16T13:45:17.122Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1789546834677",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z53v5kwkyIBRHux9R",
+      "action": "edit",
+      "at": "2026-12-16T13:43:49.444Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786605777583",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQoQmep65fAoEfg",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786605777583",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j4",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785407225157",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j5",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785415213262",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j6",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785415542010",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j7",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785407938717",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j8",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1789546834677",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20j9",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786605537728",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jA",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1790337745286",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jB",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785414526934",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jC",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785407441301",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jD",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786606149351",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jE",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785407680904",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jF",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785414997459",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4mQpp-E9p6sz20jG",
+      "action": "promote",
+      "at": "2026-12-16T13:42:33.714Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785415138061",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z4DaeaUlY8tXPYLX_",
+      "action": "edit",
+      "at": "2026-12-16T13:40:06.952Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1786843137545",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z445w7343aclwe5tP",
+      "action": "promote",
+      "at": "2026-12-16T13:39:28.058Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1786843137545",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P8z445xas83iNaY7kfw",
+      "action": "promote",
+      "at": "2026-12-16T13:39:28.058Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1787137370797",
+      "toCategory": "near"
+    },
     {
       "id": "-P8yx27DztPkACmeOqNi",
       "action": "induct",
