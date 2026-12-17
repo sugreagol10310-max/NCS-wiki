@@ -6,7 +6,7 @@ on:
   repository_dispatch:
     types: [refresh-ncs-data]
   schedule:
-    - cron: '36 */6 * * *'
+    - cron: '1 */6 * * *'
 
 permissions:
   contents: write
@@ -18,9 +18,12 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -36,7 +39,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add data/music_chart/*.json
+
           if git diff --cached --quiet; then
             echo "No snapshot changes."
           else
