@@ -6,7 +6,7 @@ on:
   repository_dispatch:
     types: [refresh-ncs-data]
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '36 */6 * * *'
 
 permissions:
   contents: write
