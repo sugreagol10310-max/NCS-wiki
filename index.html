@@ -308,6 +308,7 @@
       <button class="nav-tab" data-view="artists" id="tabArtists">アーティスト一覧</button>
       <button class="nav-tab" data-view="genres" id="tabGenres">ジャンル一覧</button>
       <button class="nav-tab" data-view="years" id="tabYears">リリース年一覧</button>
+      <button class="nav-tab" data-view="generations" id="tabGenerations">世代別一覧</button>
     </div>
 
     <!-- 検索パネル -->
@@ -1657,6 +1658,7 @@
         if (viewName === "artists") renderArtistsIndex();
         else if (viewName === "genres") renderGenresIndex();
         else if (viewName === "years") renderYearsIndex();
+        else if (viewName === "generations") renderGenerationsIndex();
       }
     }
 
@@ -2246,6 +2248,198 @@
       renderSortedYearSongs("play");
       $("yearSortSelect").addEventListener("change", (e) => {
         renderSortedYearSongs(e.target.value);
+      });
+    }
+
+
+    // 4. 世代別ページの実装
+    function renderGenerationsIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const generationMap = {};
+      for (const [sId, song] of Object.entries(allSongs)) {
+        const rawGeneration = song.generation;
+        const key = rawGeneration !== undefined && rawGeneration !== null && rawGeneration !== ""
+          ? String(rawGeneration)
+          : "未設定";
+        if (!generationMap[key]) generationMap[key] = [];
+        generationMap[key].push({ id: sId, ...song });
+      }
+
+      const generationSummary = Object.entries(generationMap).map(([name, songs]) => {
+        let totalPlays = 0;
+        let totalWatchTime = 0;
+        let mostPopularSong = songs[0];
+        let maxPlays = -1;
+
+        songs.forEach(s => {
+          const plays = Number(s.playCount || 0);
+          totalPlays += plays;
+          totalWatchTime += Number(s.totalWatchTime || 0);
+          if (plays > maxPlays) {
+            maxPlays = plays;
+            mostPopularSong = s;
+          }
+        });
+
+        return { name, songCount: songs.length, totalPlays, totalWatchTime, mostPopularSong, songs };
+      }).sort((a, b) => {
+        if (a.name === "未設定") return 1;
+        if (b.name === "未設定") return -1;
+        const an = Number(a.name);
+        const bn = Number(b.name);
+        if (Number.isFinite(an) && Number.isFinite(bn)) return bn - an;
+        return a.name.localeCompare(b.name, "ja");
+      });
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>世代別一覧 (全 ${generationSummary.length} 世代)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      generationSummary.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = g.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+        const generationLabel = g.name === "未設定" ? "世代未設定" : `第 ${escapeHtml(g.name)} 世代`;
+
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${generationLabel}</div>
+          <div class="card-sub">登録曲数: ${formatNumber(g.songCount)}曲 / 総再生: ${formatNumber(g.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => renderGenerationDetail(g));
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderGenerationDetail(generationObj) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← 世代別一覧に戻る";
+      backBtn.addEventListener("click", () => renderGenerationsIndex());
+      listView.appendChild(backBtn);
+
+      const ytId = generationObj.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+      const generationLabel = generationObj.name === "未設定"
+        ? "世代未設定"
+        : `第 ${generationObj.name} 世代`;
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
+          <div class="hero-copy">
+            <div class="eyebrow">Generation Page</div>
+            <h1>${escapeHtml(generationLabel)}</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(generationObj.songCount)}曲 / 全体の視聴回数: ${formatNumber(generationObj.totalPlays)}回</div>
+          </div>
+        </div>
+        <div class="hero-grid">
+          <div class="stat"><div class="label">Total Plays</div><div class="value">${formatNumber(generationObj.totalPlays)}</div></div>
+          <div class="stat"><div class="label">Total Listening Time</div><div class="value">${formatSeconds(generationObj.totalWatchTime)}</div></div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      const contentSec = document.createElement("div");
+      contentSec.className = "section-card";
+      contentSec.style.marginTop = "22px";
+      contentSec.innerHTML = `
+        <div class="sort-bar">
+          <h2>${escapeHtml(generationLabel)}の曲一覧</h2>
+          <div>
+            <label class="label" style="margin-right:6px;">並び替え:</label>
+            <select id="generationSortSelect" class="sort-select">
+              <option value="play">視聴回数ランキング</option>
+              <option value="time">視聴時間ランキング</option>
+              <option value="weekly">直近1週間ランキング</option>
+              <option value="monthly">直近1ヶ月ランキング</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-results" style="max-height:none;" id="generationSongsList"></div>
+      `;
+      listView.appendChild(contentSec);
+
+      const dates = Object.keys(allHistoryDaily || {}).sort();
+      const latestObj = dates.length ? (allHistoryDaily[dates[dates.length - 1]]?.songs || {}) : {};
+      const getBaselineDate = (daysAgo) => {
+        if (!dates.length) return null;
+        const latestD = new Date(dates[dates.length - 1] + "T00:00:00Z");
+        const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+        let best = dates[0];
+        for (const d of dates) {
+          if (d <= targetD.toISOString().split("T")[0]) best = d;
+        }
+        return best;
+      };
+      const wObj = dates.length ? (allHistoryDaily[getBaselineDate(7)]?.songs || {}) : {};
+      const mObj = dates.length ? (allHistoryDaily[getBaselineDate(30)]?.songs || {}) : {};
+
+      const renderSortedGenerationSongs = (mode) => {
+        const listContainer = $("generationSongsList");
+        listContainer.replaceChildren();
+
+        const songsCopy = [...generationObj.songs];
+        if (mode === "play") {
+          songsCopy.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        } else if (mode === "time") {
+          songsCopy.sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+        } else if (mode === "weekly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (wObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (wObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        } else if (mode === "monthly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (mObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (mObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        }
+
+        songsCopy.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result";
+          const yId = s.youtubeId;
+          btn.innerHTML = `
+            <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${encodeURIComponent(yId)}/mqdefault.jpg` : ""}" alt="" />
+            <div class="search-result-main">
+              <div class="search-result-title">#${idx + 1} ${escapeHtml(s.title)}</div>
+              <div class="search-result-sub">再生: ${formatNumber(s.playCount)}回 / 時間: ${formatSeconds(s.totalWatchTime)}</div>
+            </div>
+            <div class="search-result-rank">詳細を見る →</div>
+          `;
+          btn.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("id", s.id);
+            history.pushState({}, "", url);
+            switchView("song");
+            loadSong(s.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          listContainer.appendChild(btn);
+        });
+      };
+
+      renderSortedGenerationSongs("play");
+      $("generationSortSelect").addEventListener("change", (e) => {
+        renderSortedGenerationSongs(e.target.value);
       });
     }
 
