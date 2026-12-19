@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T04:43:13.359Z",
+  "updatedAt": "2026-12-19T09:38:39.510Z",
   "categories": [
     {
       "id": "super",
@@ -209,6 +209,16 @@
       "songId": "1786604524673",
       "status": "active",
       "updatedAt": "2026-12-16T12:49:16.836Z"
+    },
+    {
+      "id": "1789393370796",
+      "category": "near",
+      "createdAt": "2026-12-19T09:36:04.064Z",
+      "inductedAt": "2026-12-19",
+      "reason": "カラオケで（！？）ってなった俺が追加してしまったJ-Pop",
+      "songId": "1789393370796",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:36:11.781Z"
     },
     {
       "id": "1785407225157",
@@ -439,6 +449,134 @@
       "songId": "1786602709841",
       "status": "active",
       "updatedAt": "2026-12-16T13:52:04.965Z"
+    },
+    {
+      "id": "1785407304407",
+      "category": "important",
+      "createdAt": "2026-12-19T09:33:39.165Z",
+      "inductedAt": "2026-12-19",
+      "reason": "案外Gen5を象徴している？",
+      "songId": "1785407304407",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:33:39.165Z"
+    },
+    {
+      "id": "1785414807069",
+      "category": "important",
+      "createdAt": "2026-12-19T09:32:27.486Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1785414807069",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:32:27.486Z"
+    },
+    {
+      "id": "1785417063486",
+      "category": "important",
+      "createdAt": "2026-12-19T09:31:42.702Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1785417063486",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:31:42.702Z"
+    },
+    {
+      "id": "1786604406495",
+      "category": "important",
+      "createdAt": "2026-12-19T09:33:16.562Z",
+      "inductedAt": "2026-12-19",
+      "reason": "Electro-Lightの個人的な最流行曲。",
+      "songId": "1786604406495",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:33:16.562Z"
+    },
+    {
+      "id": "1786604429657",
+      "category": "important",
+      "createdAt": "2026-12-19T09:34:19.186Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1786604429657",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:34:19.186Z"
+    },
+    {
+      "id": "1786604840854",
+      "category": "important",
+      "createdAt": "2026-12-19T09:35:09.292Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1786604840854",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:35:09.292Z"
+    },
+    {
+      "id": "1786604997026",
+      "category": "important",
+      "createdAt": "2026-12-19T09:34:23.802Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1786604997026",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:34:23.802Z"
+    },
+    {
+      "id": "1786605616508",
+      "category": "important",
+      "createdAt": "2026-12-19T09:34:51.520Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1786605616508",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:34:51.520Z"
+    },
+    {
+      "id": "1786606197771",
+      "category": "important",
+      "createdAt": "2026-12-19T09:34:46.274Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1786606197771",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:34:46.274Z"
+    },
+    {
+      "id": "1788873705400",
+      "category": "important",
+      "createdAt": "2026-12-19T09:35:32.737Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1788873705400",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:35:32.737Z"
+    },
+    {
+      "id": "1790066686826",
+      "category": "important",
+      "createdAt": "2026-12-19T09:36:24.727Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1790066686826",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:36:24.727Z"
+    },
+    {
+      "id": "1790769255514",
+      "category": "important",
+      "createdAt": "2026-12-19T09:36:47.089Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1790769255514",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:36:47.089Z"
+    },
+    {
+      "id": "1791553447046",
+      "category": "important",
+      "createdAt": "2026-12-19T09:36:51.693Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1791553447046",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:36:51.693Z"
+    },
+    {
+      "id": "1791691234863",
+      "category": "important",
+      "createdAt": "2026-12-19T09:37:04.297Z",
+      "inductedAt": "2026-12-19",
+      "songId": "1791691234863",
+      "status": "active",
+      "updatedAt": "2026-12-19T09:37:04.297Z"
     },
     {
       "id": "1785407081629",
@@ -733,7 +871,7 @@
       "reason": "有史以前にKingだった可能性が高いと目されている曲の1つ。\n最初はワブルベースをヒカキンみたいなボイパだと思ってた人。",
       "songId": "1785417115342",
       "status": "active",
-      "updatedAt": "2026-12-16T23:10:02.875Z"
+      "updatedAt": "2026-12-19T09:31:38.067Z"
     },
     {
       "id": "1786601857443",
@@ -782,6 +920,152 @@
     }
   ],
   "history": [
+    {
+      "id": "-P9CeMji95NlF5basuuP",
+      "action": "induct",
+      "at": "2026-12-19T09:37:04.297Z",
+      "by": "owner",
+      "songId": "1791691234863",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CeJemT8b-6UENb8Ld",
+      "action": "induct",
+      "at": "2026-12-19T09:36:51.693Z",
+      "by": "owner",
+      "songId": "1791553447046",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CeIXqYqagpUtiJOBM",
+      "action": "induct",
+      "at": "2026-12-19T09:36:47.089Z",
+      "by": "owner",
+      "songId": "1790769255514",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CeD4RY9WUm5W11x1r",
+      "action": "induct",
+      "at": "2026-12-19T09:36:24.727Z",
+      "by": "owner",
+      "songId": "1790066686826",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9Ce9v9dhitUawe8eM5",
+      "action": "edit",
+      "at": "2026-12-19T09:36:11.781Z",
+      "by": "owner",
+      "fromCategory": "near",
+      "songId": "1789393370796",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P9Ce81_Q7r5Qgc4NUoG",
+      "action": "induct",
+      "at": "2026-12-19T09:36:04.064Z",
+      "by": "owner",
+      "songId": "1789393370796",
+      "toCategory": "near"
+    },
+    {
+      "id": "-P9Ce0O5xq-FyCOV4uc_",
+      "action": "induct",
+      "at": "2026-12-19T09:35:32.737Z",
+      "by": "owner",
+      "songId": "1788873705400",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdveliNd-pkRF2dTO",
+      "action": "induct",
+      "at": "2026-12-19T09:35:09.292Z",
+      "by": "owner",
+      "songId": "1786604840854",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdrK4DSWEZoy4U7V6",
+      "action": "induct",
+      "at": "2026-12-19T09:34:51.520Z",
+      "by": "owner",
+      "songId": "1786605616508",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9Cdq268L4PCs-V4vy9",
+      "action": "induct",
+      "at": "2026-12-19T09:34:46.274Z",
+      "by": "owner",
+      "songId": "1786606197771",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdkYzAt7UD9sxQYKA",
+      "action": "induct",
+      "at": "2026-12-19T09:34:23.802Z",
+      "by": "owner",
+      "songId": "1786604997026",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdjQr9Gb8PRy4hFHt",
+      "action": "induct",
+      "at": "2026-12-19T09:34:19.186Z",
+      "by": "owner",
+      "songId": "1786604429657",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9Cd_eXlOKUI3eErQcZ",
+      "action": "induct",
+      "at": "2026-12-19T09:33:39.165Z",
+      "by": "owner",
+      "songId": "1785407304407",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdV8M_uRZfnPUYE33",
+      "action": "induct",
+      "at": "2026-12-19T09:33:16.562Z",
+      "by": "owner",
+      "songId": "1786604406495",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CdJ9YcGuk9xy3BY8h",
+      "action": "induct",
+      "at": "2026-12-19T09:32:27.486Z",
+      "by": "owner",
+      "songId": "1785414807069",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9Cd8DnwHWUWC1r20GP",
+      "action": "induct",
+      "at": "2026-12-19T09:31:42.702Z",
+      "by": "owner",
+      "songId": "1785417063486",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9Cd75NkYv6Ugejknv6",
+      "action": "restore",
+      "at": "2026-12-19T09:31:38.067Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785417115342",
+      "toCategory": "important"
+    },
+    {
+      "id": "-P9CcytEhsi70rsMSrVe",
+      "action": "remove",
+      "at": "2026-12-19T09:31:00.361Z",
+      "by": "owner",
+      "fromCategory": "important",
+      "songId": "1785417115342"
+    },
     {
       "id": "-P906f6seNTo3O1bIELL",
       "action": "restore",
