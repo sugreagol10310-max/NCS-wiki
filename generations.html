@@ -60,8 +60,8 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function encodeGenKey(id){return String(id).replace(/^(GN\\d+)\\.(\\d+)$/,'$1_$2');}
-function decodeGenKey(key){return String(key).replace(/^(GN\\d+)_(\\d+)$/,'$1.$2');}
+function encodeGenKey(id){return String(id).replace(/^(GN\d+)\.(\d+)$/,'$1_$2');}
+function decodeGenKey(key){return String(key).replace(/^(GN\d+)_(\d+)$/,'$1.$2');}
 function generationLabel(id){const d=generations[id];return d?`${id}${d.name?' · '+d.name:''}`:id||'未設定';}
 
 const GO_MAP={'1':'GN0','2':'GN1','3':'GN1','4':'GN2','5':'GN2','6':'GN3','7':'GN3','8':'GN4.1','9':'GN4.2','10':'GN4.3'};
