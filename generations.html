@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCS Wiki — Generations</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root{--bg:#090b10;--panel:#11151d;--panel2:#171c25;--text:#eef2f7;--muted:#9ba6b5;--line:#29313d;--accent:#7dd3fc;--good:#86efac;--warn:#fbbf24;--danger:#fb7185;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);color:var(--text);font-family:Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:20px 24px;background:#090b10ed}.head{max-width:1250px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 9px}.sub,.muted,.note{color:var(--muted)}.sub{font-size:12px;margin-top:5px}
+main{max-width:1250px;margin:auto;padding:20px}.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:15px}
+.login{max-width:460px;margin:45px auto}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:var(--muted)}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#0d121a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 11px}textarea{min-height:75px;resize:vertical}
+button,.linkbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+button:hover,.linkbtn:hover{border-color:#536071;background:#202734}button.primary{background:#d9f3ff;color:#081018;border-color:transparent;font-weight:800}button.danger{color:#fecdd3;border-color:#743342;background:#2b151c}button:disabled{opacity:.45;cursor:not-allowed}
+.actions,.links,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#ffffff07;border:1px solid var(--line);border-radius:11px;padding:12px}.stat strong{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+.status{padding:11px 12px;border-radius:10px;background:#ffffff08;color:var(--muted);font-size:12px;white-space:pre-wrap;margin:11px 0}.status.ok{color:var(--good)}.status.error{color:#fecdd3;background:#2a1118}
+.note{font-size:12px;line-height:1.6}.hidden{display:none!important}.tab.selected{background:#d9f3ff;color:#081018;font-weight:800}
+.list{display:grid;gap:7px;max-height:470px;overflow:auto}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#ffffff06;border:1px solid #ffffff12;border-radius:10px}.item-main{min-width:0;flex:1}.item-title{font-size:13px;font-weight:750}.tiny{font-size:11px;color:var(--muted)}.pill{font-size:10px;border-radius:99px;padding:3px 8px;background:#ffffff12;white-space:nowrap}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.check{width:18px;height:18px;accent-color:var(--accent)}
+@media(max-width:800px){main{padding:12px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>🧭 NCS Wiki — Generations</h1><div class="sub">Generation taxonomy · migration · listening analysis</div></div><div class="links"><a class="linkbtn" href="./index.html">Song Wiki</a><a class="linkbtn" href="./dashboard.html">Dashboard</a></div></div></header>
+<main>
+<section id="loginPanel" class="panel login">
+<h2>🔐 Owner Login</h2><p class="note">NCS Playerと同じFirebase Authenticationアカウントでログインしてください。</p>
+<form id="loginForm"><div class="field"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" id="loginButton" type="submit">ログイン</button></form><div id="loginStatus" class="status">ログイン状態を確認しています…</div>
+</section>
+<section id="deniedPanel" class="panel login hidden"><h2>アクセス権がありません</h2><p class="note">この画面はオーナーアカウント専用です。</p><div id="deniedEmail" class="status"></div><button id="switchAccount">ログアウトしてアカウントを切り替える</button></section>
+<div id="app" class="hidden">
+<section class="panel"><div class="row"><div><strong id="accountLabel">Owner</strong><div class="tiny">Firebase Realtime Database · music_chart</div></div><div class="actions"><button id="reloadButton">再読み込み</button><button id="logoutButton">ログアウト</button></div></div><div id="appStatus" class="status">初期化中…</div><div class="stats"><div class="stat"><strong id="songCount">—</strong><span>楽曲数</span></div><div class="stat"><strong id="gnCount">—</strong><span>定義済みGN</span></div><div class="stat"><strong id="unassignedCount">—</strong><span>GN未設定</span></div><div class="stat"><strong id="candidateCount">—</strong><span>例外候補</span></div></div></section>
+<div class="tabs"><button class="tab selected" data-tab="overview">世代一覧</button><button class="tab" data-tab="editor">世代編集</button><button class="tab" data-tab="migration">GO → GN移行</button><button class="tab" data-tab="analysis">例外候補分析</button></div>
+<section id="tab-overview" class="panel"><h2>世代一覧</h2><p class="note">親GNと小世代は同じ階層に保存し、parentIdで関連付けます。親の期間は子世代の開始日から算出します。</p><div id="generationList" class="list"></div></section>
+<section id="tab-editor" class="panel hidden"><h2>世代の作成・編集</h2><div class="grid"><div><div class="field"><label>世代ID（例：GN4 / GN4.1）</label><input id="genId" placeholder="GN4.1"></div><div class="field"><label>種別</label><select id="genType"><option value="main">親GN</option><option value="sub">小世代 GN.x</option></select></div><div class="field"><label>親GN ID（小世代の場合）</label><input id="parentId" placeholder="GN4"></div><div class="field"><label>表示順</label><input id="genOrder" type="number" step="1" value="0"></div></div><div><div class="field"><label>名称（任意）</label><input id="genName" placeholder="Progressive House時代"></div><div class="field"><label>開始日（YYYY-MM-DD）</label><input id="startDate" type="date"></div><div class="field"><label>説明</label><textarea id="genDescription"></textarea></div><div class="field"><label>編集対象</label><select id="existingGen"><option value="">新規作成</option></select></div></div></div><div class="actions"><button class="primary" id="saveGenButton">世代を保存</button><button id="clearGenButton">入力クリア</button></div><p class="note">終了日は次の同階層世代の開始日の前日として自動算出されます。開始日を変更しても、楽曲のgnは自動変更せず、移行プレビューで確認してから反映します。</p></section>
+<section id="tab-migration" class="panel hidden"><h2>GO → GN 一括移行</h2><p class="note">旧generationフィールドは変更せず、新しいgnフィールドを追加します。Wiki側の参照先をgnへ切り替え、動作確認後に旧フィールドの扱いを別途判断します。</p><div class="row"><div class="field"><label>GO1～GO10の移行マッピング</label><div class="tiny">GO1→GN0 / GO2,3→GN1 / GO4,5→GN2 / GO6,7→GN3 / GO8→GN4.1 / GO9→GN4.2 / GO10→GN4.3</div></div><div class="field"><label>対象</label><select id="migrationScope"><option value="missing">gn未設定の曲のみ</option><option value="all">全曲（既存gnも上書き）</option></select></div></div><div class="actions"><button id="previewMigrationButton">移行プレビュー</button><button class="primary" id="applyMigrationButton" disabled>プレビュー内容をFirebaseに反映</button></div><div id="migrationPreview" class="status">プレビューはまだ作成されていません。</div></section>
+<section id="tab-analysis" class="panel hidden"><h2>例外候補分析</h2><p class="note">全楽曲を対象に、追加日以降の累積playCountスナップショットの差分から世代内再生数を推定します。履歴がない期間や比較不能な曲は判定保留にします。候補は自動変更されません。</p><div class="actions"><button class="primary" id="runAnalysisButton">全曲を分析</button><button id="exportAnalysisButton" disabled>CSV出力</button></div><div id="analysisStatus" class="status">分析未実行</div><div class="table-wrap"><table><thead><tr><th>曲名</th><th>追加日所属</th><th>平均最多</th><th>最多平均/日</th><th>所属平均/日</th><th>判定</th><th>操作</th></tr></thead><tbody id="analysisBody"><tr><td colspan="7">分析を実行してください。</td></tr></tbody></table></div></section>
+</div>
+</main>
+<script>
+const firebaseConfig={
+ apiKey:'AIzaSyCNrw2H5gjO7Ai_eOJxuwe6UzeG06l_MFQ',
+ authDomain:'ncs-music-e2d05.firebaseapp.com',
+ databaseURL:'https://ncs-music-e2d05-default-rtdb.firebaseio.com',
+ projectId:'ncs-music-e2d05',
+ storageBucket:'ncs-music-e2d05.firebasestorage.app',
+ messagingSenderId:'211698967527',
+ appId:'1:211698967527:web:3d856f269a6d445fda1342'
+};
+const OWNER_UID='fO9nnb45uofljcEn99QgFw3e3352';
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database();
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GO_MAP={'1':'GN0','2':'GN1','3':'GN1','4':'GN2','5':'GN2','6':'GN3','7':'GN3','8':'GN4.1','9':'GN4.2','10':'GN4.3'};
+let currentUser=null,songs={},dailyHistory={},analyticsHistory={},generations={},analysisRows=[],migrationPlan=null;
+function status(message,type=''){ $('appStatus').textContent=message;$('appStatus').className='status '+type; }
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function normalizeGo(v){if(v===null||v===undefined||v==='')return null;const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,2})$/i);return m?GO_MAP[String(Number(m[1]))]||null:null;}
+function songTitle(id){return songs[id]?.title||`Song ${id}`;}
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!Number.isNaN(Date.parse(s+'T00:00:00Z'));}
+function sortedDefs(){return Object.entries(generations).map(([id,v])=>({id,...v})).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||a.id.localeCompare(b.id,undefined,{numeric:true}));}
+function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('selected',b.dataset.tab===name));['overview','editor','migration','analysis'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+async function loadData(){
+ status('Firebaseから楽曲・履歴・世代定義を読み込んでいます…');
+ try{
+  const [s,d,a,g]=await Promise.all([
+   db.ref('music_chart/songs').once('value'),
+   db.ref('music_chart/daily_history').once('value'),
+   db.ref('music_chart/analytics_history').once('value'),
+   db.ref('music_chart/generations').once('value')
+  ]);
+  songs=s.val()||{};dailyHistory=d.val()||{};analyticsHistory=a.val()||{};generations=g.val()||{};
+  $('songCount').textContent=Object.keys(songs).length.toLocaleString();
+  $('gnCount').textContent=Object.keys(generations).length;
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
+  $('accountLabel').textContent=currentUser?.email||'Owner';
+  renderGenerationList();renderExistingOptions();
+  status(`読み込み完了：楽曲 ${Object.keys(songs).length.toLocaleString()}曲 / 世代定義 ${Object.keys(generations).length}件`,'ok');
+ }catch(e){status('読み込み失敗：'+e.message,'error');}
+}
+function getSubDefs(parentId){return sortedDefs().filter(x=>x.type==='sub'&&x.parentId===parentId&&validDate(x.startDate)).sort((a,b)=>a.startDate.localeCompare(b.startDate));}
+function calculatedEnd(def){
+ if(def.type!=='sub')return '子世代から算出';
+ const siblings=getSubDefs(def.parentId),i=siblings.findIndex(x=>x.id===def.id);
+ if(i<0)return '未設定';
+ return i<siblings.length-1?addDays(siblings[i+1].startDate,-1):'現在';
+}
+function addDays(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function renderGenerationList(){
+ const defs=sortedDefs();
+ $('generationList').innerHTML=defs.length?defs.map(d=>{
+  const end=calculatedEnd(d);
+  const children=defs.filter(x=>x.type==='sub'&&x.parentId===d.id);
+  return `<div class="item"><div class="item-main"><div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div><div class="tiny">${d.type==='main'?'親GN':'小世代'} · ${esc(d.description||'説明なし')} · ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:`子世代 ${children.length}件`}</div></div><button data-edit-gen="${esc(d.id)}">編集</button></div>`;
+ }).join(''):'<div class="note">世代定義はまだありません。世代編集から登録してください。</div>';
+ $('generationList').querySelectorAll('[data-edit-gen]').forEach(b=>b.addEventListener('click',()=>editGeneration(b.dataset.editGen)));
+}
+function renderExistingOptions(){
+ const old=$('existingGen').value;
+ $('existingGen').innerHTML='<option value="">新規作成</option>'+sortedDefs().map(d=>`<option value="${esc(d.id)}">${esc(d.id)} ${esc(d.name||'')}</option>`).join('');
+ if(generations[old])$('existingGen').value=old;
+}
+function editGeneration(id){
+ const d=generations[id];if(!d)return;
+ $('existingGen').value=id;$('genId').value=id;$('genType').value=d.type||'main';$('parentId').value=d.parentId||'';
+ $('genOrder').value=d.order??0;$('genName').value=d.name||'';$('startDate').value=d.startDate||'';$('genDescription').value=d.description||'';setTab('editor');
+}
+$('existingGen').addEventListener('change',()=>{const id=$('existingGen').value;if(id)editGeneration(id);else clearGenForm();});
+function clearGenForm(){['genId','parentId','genName','startDate','genDescription'].forEach(id=>$(id).value='');$('genType').value='main';$('genOrder').value=0;$('existingGen').value='';}
+$('clearGenButton').addEventListener('click',clearGenForm);
+$('genType').addEventListener('change',()=>{if($('genType').value==='main')$('parentId').value='';});
+$('saveGenButton').addEventListener('click',async()=>{
+ const id=$('genId').value.trim().toUpperCase(),type=$('genType').value,parentId=$('parentId').value.trim().toUpperCase(),startDate=$('startDate').value;
+ if(!/^GN\d+(?:\.\d+)?$/.test(id)){status('世代IDは GN4 / GN4.1 の形式で入力してください。','error');return;}
+ if(type==='sub'&&(!parentId||!generations[parentId]&&parentId!==id)){status('小世代の親GNを先に登録してください。','error');return;}
+ if(type==='sub'&&!validDate(startDate)){status('小世代には有効な開始日が必要です。','error');return;}
+ if(type==='main'&&id.includes('.')){status('親GNのIDに小数点は使用できません。','error');return;}
+ if(type==='sub'&&!id.includes('.')){status('小世代のIDは GN4.1 の形式にしてください。','error');return;}
+ const value={type,parentId:type==='sub'?parentId:null,order:Number($('genOrder').value)||0,name:$('genName').value.trim(),description:$('genDescription').value.trim()};
+ if(type==='sub')value.startDate=startDate;
+ const updates={};updates[`music_chart/generations/${id}`]=value;
+ try{await db.ref().update(updates);generations[id]=value;renderGenerationList();renderExistingOptions();$('existingGen').value=id;status(`${id} を保存しました。`,'ok');}
+ catch(e){status('世代保存失敗：'+e.message,'error');}
+});
+function buildMigration(){
+ const scope=$('migrationScope').value,rows=[];
+ for(const [id,s] of Object.entries(songs)){
+  const target=normalizeGo(s.generation);
+  if(!target)continue;
+  if(scope==='missing'&&s.gn)continue;
+  if(s.gn===target)continue;
+  rows.push({id,title:s.title||id,old:s.generation,existing:s.gn||null,target});
+ }
+ return rows;
+}
+$('previewMigrationButton').addEventListener('click',()=>{
+ migrationPlan=buildMigration();
+ const counts={};for(const r of migrationPlan)counts[r.target]=(counts[r.target]||0)+1;
+ $('migrationPreview').textContent=`変更予定：${migrationPlan.length}曲\n`+Object.entries(counts).sort().map(([k,v])=>`${k}: ${v}曲`).join('\n')+
+  (migrationPlan.length?`\n\n先頭の対象：\n${migrationPlan.slice(0,12).map(x=>`${x.title} (${x.old} → ${x.target})`).join('\n')}`:'\n変更対象はありません。');
+ $('applyMigrationButton').disabled=!migrationPlan.length;
+});
+$('applyMigrationButton').addEventListener('click',async()=>{
+ if(!migrationPlan?.length)return;
+ if(!confirm(`${migrationPlan.length}曲のgnを更新します。旧generationフィールドは保持されます。続行しますか？`))return;
+ $('applyMigrationButton').disabled=true;
+ try{
+  const updates={};for(const r of migrationPlan)updates[`music_chart/songs/${r.id}/gn`]=r.target;
+  await db.ref().update(updates);
+  for(const r of migrationPlan)songs[r.id].gn=r.target;
+  status(`${migrationPlan.length}曲のGN移行が完了しました。旧generationフィールドは保持しています。`,'ok');
+  migrationPlan=null;$('migrationPreview').textContent='移行完了。必要なら再読み込みして確認してください。';
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
+ }catch(e){status('移行失敗：'+e.message,'error');$('applyMigrationButton').disabled=false;}
+});
+function snapshotRows(songId){
+ const map=new Map();
+ for(const [date,day] of Object.entries(analyticsHistory||{})){const r=day?.songs?.[songId];if(r&&Number.isFinite(Number(r.playCount)))map.set(date,Number(r.playCount));}
+ for(const [date,day] of Object.entries(dailyHistory||{})){const r=day?.songs?.[songId];if(r&&Number.isFinite(Number(r.playCount)))map.set(date,Number(r.playCount));}
+ return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function addedDateFor(songId){const rows=snapshotRows(songId);return rows.length?rows[0][0]:null;}
+function getIntervals(){
+ const defs=sortedDefs().filter(d=>d.type==='sub'&&validDate(d.startDate));
+ const parents=sortedDefs().filter(d=>d.type==='main');
+ const out=[];
+ for(const p of parents){
+  const children=defs.filter(d=>d.parentId===p.id).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+  children.forEach((d,i)=>out.push({id:d.id,parentId:p.id,start:d.startDate,end:i<children.length-1?addDays(children[i+1].startDate,-1):null}));
+ }
+ return out.sort((a,b)=>a.start.localeCompare(b.start));
+}
+function intervalForDate(date,intervals){let found=null;for(const x of intervals)if(x.start<=date&&(!x.end||date<=x.end))found=x;return found;}
+function cumulativeAt(rows,date){let value=null;for(const [d,v] of rows){if(d<=date)value=v;else break;}return value;}
+function playsInInterval(rows,start,end,added){
+ const effectiveStart=added&&added>start?added:start;
+ if(end&&effectiveStart>end)return null;
+ const startBase=addDays(effectiveStart,-1);
+ const before=cumulativeAt(rows,startBase);
+ const through=end?cumulativeAt(rows,end):(rows.length?rows[rows.length-1][1]:null);
+ if(through===null)return null;
+ const plays=Math.max(0,through-(before??0));
+ const last=end||rows[rows.length-1]?.[0];
+ const days=Math.max(1,Math.floor((Date.parse(last+'T00:00:00Z')-Date.parse(effectiveStart+'T00:00:00Z'))/86400000)+1);
+ return {plays,days,rate:plays/days};
+}
+function analyzeAll(){
+ const intervals=getIntervals(),out=[];
+ for(const [id,song] of Object.entries(songs)){
+  const rows=snapshotRows(id),added=addedDateFor(id),assigned=song.gn||null;
+  if(!added||!intervals.length){out.push({id,title:song.title||id,assigned,top:null,reason:'判定保留：履歴または世代期間不足'});continue;}
+  const by=intervalForDate(added,intervals);
+  const measures=intervals.map(x=>({...x,...playsInInterval(rows,x.start,x.end,added)})).filter(x=>x.plays!==null);
+  if(!measures.length){out.push({id,title:song.title||id,assigned,top:null,reason:'判定保留：比較可能なスナップショット不足'});continue;}
+  measures.sort((a,b)=>b.rate-a.rate);
+  const top=measures[0],own=measures.find(x=>x.id===assigned)||null;
+  const mismatch=!!(by&&top.id!==by.id);
+  out.push({id,title:song.title||id,assigned:assigned||by?.id||null,by:by?.id||null,top:top.id,topRate:top.rate,ownRate:own?.rate??null,measures,reason:mismatch?'候補':'一致'});
+ }
+ return out;
+}
+function renderAnalysis(){
+ const candidates=analysisRows.filter(x=>x.reason==='候補');
+ $('candidateCount').textContent=candidates.length;
+ $('analysisBody').innerHTML=analysisRows.slice().sort((a,b)=>(a.reason==='候補'?-1:1)-(b.reason==='候補'?-1:1)||String(a.title).localeCompare(String(b.title))).map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.assigned||'未設定')}</td><td>${esc(x.top||'—')}</td><td>${x.topRate===undefined?'—':x.topRate.toFixed(3)}</td><td>${x.ownRate===undefined||x.ownRate===null?'—':x.ownRate.toFixed(3)}</td><td>${esc(x.reason)}</td><td>${x.reason==='候補'?`<button data-accept="${esc(x.id)}">推奨GNに変更</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="7">結果なし</td></tr>';
+ $('analysisBody').querySelectorAll('[data-accept]').forEach(b=>b.addEventListener('click',()=>applySuggested(b.dataset.accept)));
+}
+async function applySuggested(id){
+ const r=analysisRows.find(x=>x.id===id);if(!r?.top)return;
+ if(!confirm(`${r.title} のgnを ${r.top} に変更しますか？`))return;
+ try{
+  const now=new Date().toISOString(),key=db.ref('music_chart/generation_history').push().key;
+  const updates={};updates[`music_chart/songs/${id}/gn`]=r.top;
+  updates[`music_chart/generation_history/${key}`]={songId:id,from:r.assigned||null,to:r.top,reason:'exception_review',at:now,by:'owner'};
+  await db.ref().update(updates);songs[id].gn=r.top;r.assigned=r.top;r.reason='変更済み';renderAnalysis();status(`${r.title} を ${r.top} に変更しました。`,'ok');
+ }catch(e){status('GN変更失敗：'+e.message,'error');}
+}
+$('runAnalysisButton').addEventListener('click',()=>{
+ analysisRows=analyzeAll();renderAnalysis();$('analysisStatus').textContent=`分析完了：全${analysisRows.length}曲 / 例外候補 ${analysisRows.filter(x=>x.reason==='候補').length}曲 / 判定保留 ${analysisRows.filter(x=>x.reason.startsWith('判定保留')).length}曲`;$('exportAnalysisButton').disabled=!analysisRows.length;
+});
+$('exportAnalysisButton').addEventListener('click',()=>{
+ const header=['song_id','title','assigned_gn','addition_date_gn','top_average_gn','top_average_per_day','assigned_average_per_day','status'];
+ const rows=analysisRows.map(x=>[x.id,x.title,x.assigned||'',x.by||'',x.top||'',x.topRate??'',x.ownRate??'',x.reason]);
+ const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='generation-analysis.csv';a.click();URL.revokeObjectURL(a.href);
+});
+$('reloadButton').addEventListener('click',loadData);
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('loginStatus').textContent='ログインしています…';try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);$('password').value='';}catch(error){$('loginStatus').textContent='ログイン失敗：'+error.message;}finally{$('loginButton').disabled=false;}});
+$('switchAccount').addEventListener('click',()=>auth.signOut());$('logoutButton').addEventListener('click',()=>auth.signOut());
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>auth.onAuthStateChanged(async user=>{
+ if(user&&user.uid===OWNER_UID){currentUser=user;$('loginPanel').classList.add('hidden');$('deniedPanel').classList.add('hidden');$('app').classList.remove('hidden');await loadData();}
+ else{currentUser=null;$('app').classList.add('hidden');if(user){$('loginPanel').classList.add('hidden');$('deniedPanel').classList.remove('hidden');$('deniedEmail').textContent=`ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;}else{$('deniedPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginStatus').textContent='NCS Playerのオーナーアカウントでログインしてください。';}}
+},error=>$('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message)).catch(error=>$('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message);
+</script>
+</body>
+</html>
