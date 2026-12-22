@@ -37,8 +37,9 @@ button:hover,.linkbtn:hover{border-color:#536071;background:#202734}button.prima
 <section id="deniedPanel" class="panel login hidden"><h2>アクセス権がありません</h2><p class="note">この画面はオーナーアカウント専用です。</p><div id="deniedEmail" class="status"></div><button id="switchAccount">ログアウトしてアカウントを切り替える</button></section>
 <div id="app" class="hidden">
 <section class="panel"><div class="row"><div><strong id="accountLabel">Owner</strong><div class="tiny">Firebase Realtime Database · music_chart</div></div><div class="actions"><button id="reloadButton">再読み込み</button><button id="logoutButton">ログアウト</button></div></div><div id="appStatus" class="status">初期化中…</div><div class="stats"><div class="stat"><strong id="songCount">—</strong><span>楽曲数</span></div><div class="stat"><strong id="gnCount">—</strong><span>定義済みGN</span></div><div class="stat"><strong id="unassignedCount">—</strong><span>GN未設定</span></div><div class="stat"><strong id="candidateCount">—</strong><span>例外候補</span></div></div></section>
-<div class="tabs"><button class="tab selected" data-tab="overview">世代一覧</button><button class="tab" data-tab="editor">世代編集</button><button class="tab" data-tab="migration">GO → GN移行</button><button class="tab" data-tab="analysis">例外候補分析</button></div>
+<div class="tabs"><button class="tab selected" data-tab="overview">世代一覧</button><button class="tab" data-tab="songs">楽曲一覧</button><button class="tab" data-tab="editor">世代編集</button><button class="tab" data-tab="migration">GO → GN移行</button><button class="tab" data-tab="analysis">例外候補分析</button></div>
 <section id="tab-overview" class="panel"><h2>世代一覧</h2><p class="note">親GNと小世代は同じ階層に保存し、parentIdで関連付けます。親の期間は子世代の開始日から算出します。</p><div id="generationList" class="list"></div></section>
+<section id="tab-songs" class="panel hidden"><h2>世代別・楽曲一覧</h2><p class="note">各楽曲の現在の gn フィールドを表示します。世代ごとの曲数や未設定曲も確認できます。ここでは割り当てを書き換えません。</p><div class="grid"><div class="field"><label>世代で絞り込み</label><select id="songGenFilter"><option value="all">すべての世代</option><option value="__none">GN未設定</option></select></div><div class="field"><label>曲名・アーティスト・IDで検索</label><input id="songSearch" placeholder="曲名などを入力"></div></div><div id="songListSummary" class="status"></div><div class="table-wrap"><table><thead><tr><th>曲名</th><th>GN</th><th>旧GO</th><th>曲ID</th></tr></thead><tbody id="songListBody"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div></section>
 <section id="tab-editor" class="panel hidden"><h2>世代の作成・編集</h2><div class="grid"><div><div class="field"><label>世代ID（例：GN4 / GN4.1）</label><input id="genId" placeholder="GN4.1"></div><div class="field"><label>種別</label><select id="genType"><option value="main">親GN</option><option value="sub">小世代 GN.x</option></select></div><div class="field"><label>親GN ID（小世代の場合）</label><input id="parentId" placeholder="GN4"></div><div class="field"><label>表示順</label><input id="genOrder" type="number" step="1" value="0"></div></div><div><div class="field"><label>名称（任意）</label><input id="genName" placeholder="Progressive House時代"></div><div class="field"><label>開始日（YYYY-MM-DD）</label><input id="startDate" type="date"></div><div class="field"><label>説明</label><textarea id="genDescription"></textarea></div><div class="field"><label>編集対象</label><select id="existingGen"><option value="">新規作成</option></select></div></div></div><div class="actions"><button class="primary" id="saveGenButton">世代を保存</button><button id="clearGenButton">入力クリア</button></div><p class="note">終了日は次の同階層世代の開始日の前日として自動算出されます。開始日を変更しても、楽曲のgnは自動変更せず、移行プレビューで確認してから反映します。</p></section>
 <section id="tab-migration" class="panel hidden"><h2>GO → GN 一括移行</h2><p class="note">旧generationフィールドは変更せず、新しいgnフィールドを追加します。Wiki側の参照先をgnへ切り替え、動作確認後に旧フィールドの扱いを別途判断します。</p><div class="row"><div class="field"><label>GO1～GO10の移行マッピング</label><div class="tiny">GO1→GN0 / GO2,3→GN1 / GO4,5→GN2 / GO6,7→GN3 / GO8→GN4.1 / GO9→GN4.2 / GO10→GN4.3</div></div><div class="field"><label>対象</label><select id="migrationScope"><option value="missing">gn未設定の曲のみ</option><option value="all">全曲（既存gnも上書き）</option></select></div></div><div class="actions"><button id="previewMigrationButton">移行プレビュー</button><button class="primary" id="applyMigrationButton" disabled>プレビュー内容をFirebaseに反映</button></div><div id="migrationPreview" class="status">プレビューはまだ作成されていません。</div></section>
 <section id="tab-analysis" class="panel hidden"><h2>例外候補分析</h2><p class="note">全楽曲を対象に、追加日以降の累積playCountスナップショットの差分から世代内再生数を推定します。履歴がない期間や比較不能な曲は判定保留にします。候補は自動変更されません。</p><div class="actions"><button class="primary" id="runAnalysisButton">全曲を分析</button><button id="exportAnalysisButton" disabled>CSV出力</button></div><div id="analysisStatus" class="status">分析未実行</div><div class="table-wrap"><table><thead><tr><th>曲名</th><th>追加日所属</th><th>平均最多</th><th>最多平均/日</th><th>所属平均/日</th><th>判定</th><th>操作</th></tr></thead><tbody id="analysisBody"><tr><td colspan="7">分析を実行してください。</td></tr></tbody></table></div></section>
@@ -59,6 +60,10 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function encodeGenKey(id){return String(id).replace(/^(GN\\d+)\\.(\\d+)$/,'$1_$2');}
+function decodeGenKey(key){return String(key).replace(/^(GN\\d+)_(\\d+)$/,'$1.$2');}
+function generationLabel(id){const d=generations[id];return d?`${id}${d.name?' · '+d.name:''}`:id||'未設定';}
+
 const GO_MAP={'1':'GN0','2':'GN1','3':'GN1','4':'GN2','5':'GN2','6':'GN3','7':'GN3','8':'GN4.1','9':'GN4.2','10':'GN4.3'};
 let currentUser=null,songs={},dailyHistory={},analyticsHistory={},generations={},analysisRows=[],migrationPlan=null;
 function status(message,type=''){ $('appStatus').textContent=message;$('appStatus').className='status '+type; }
@@ -67,7 +72,7 @@ function normalizeGo(v){if(v===null||v===undefined||v==='')return null;const m=S
 function songTitle(id){return songs[id]?.title||`Song ${id}`;}
 function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!Number.isNaN(Date.parse(s+'T00:00:00Z'));}
 function sortedDefs(){return Object.entries(generations).map(([id,v])=>({id,...v})).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||a.id.localeCompare(b.id,undefined,{numeric:true}));}
-function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('selected',b.dataset.tab===name));['overview','editor','migration','analysis'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));}
+function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('selected',b.dataset.tab===name));['overview','songs','editor','migration','analysis'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 async function loadData(){
  status('Firebaseから楽曲・履歴・世代定義を読み込んでいます…');
@@ -78,12 +83,12 @@ async function loadData(){
    db.ref('music_chart/analytics_history').once('value'),
    db.ref('music_chart/generations').once('value')
   ]);
-  songs=s.val()||{};dailyHistory=d.val()||{};analyticsHistory=a.val()||{};generations=g.val()||{};
+  songs=s.val()||{};dailyHistory=d.val()||{};analyticsHistory=a.val()||{};generations=Object.fromEntries(Object.entries(g.val()||{}).map(([key,value])=>[decodeGenKey(key),value]));
   $('songCount').textContent=Object.keys(songs).length.toLocaleString();
   $('gnCount').textContent=Object.keys(generations).length;
-  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;renderSongList();renderGenerationList();
   $('accountLabel').textContent=currentUser?.email||'Owner';
-  renderGenerationList();renderExistingOptions();
+  renderGenerationList();renderExistingOptions();renderSongList();
   status(`読み込み完了：楽曲 ${Object.keys(songs).length.toLocaleString()}曲 / 世代定義 ${Object.keys(generations).length}件`,'ok');
  }catch(e){status('読み込み失敗：'+e.message,'error');}
 }
@@ -100,10 +105,25 @@ function renderGenerationList(){
  $('generationList').innerHTML=defs.length?defs.map(d=>{
   const end=calculatedEnd(d);
   const children=defs.filter(x=>x.type==='sub'&&x.parentId===d.id);
-  return `<div class="item"><div class="item-main"><div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div><div class="tiny">${d.type==='main'?'親GN':'小世代'} · ${esc(d.description||'説明なし')} · ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:`子世代 ${children.length}件`}</div></div><button data-edit-gen="${esc(d.id)}">編集</button></div>`;
+  const count=Object.values(songs).filter(song=>d.type==='sub'?song?.gn===d.id:children.some(c=>song?.gn===c.id)).length;
+  return `<div class="item"><div class="item-main"><div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div><div class="tiny">${d.type==='main'?'親GN':'小世代'} · ${esc(d.description||'説明なし')} · ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:`子世代 ${children.length}件`} · ${count}曲</div></div><button data-edit-gen="${esc(d.id)}">編集</button></div>`;
  }).join(''):'<div class="note">世代定義はまだありません。世代編集から登録してください。</div>';
  $('generationList').querySelectorAll('[data-edit-gen]').forEach(b=>b.addEventListener('click',()=>editGeneration(b.dataset.editGen)));
 }
+
+function renderSongList(){
+ const filter=$('songGenFilter'),old=filter.value;
+ filter.innerHTML='<option value="all">すべての世代</option><option value="__none">GN未設定</option>'+sortedDefs().filter(d=>d.type==='sub').map(d=>`<option value="${esc(d.id)}">${esc(generationLabel(d.id))}</option>`).join('');
+ if([...filter.options].some(o=>o.value===old))filter.value=old;
+ const q=$('songSearch').value.trim().toLowerCase(),f=filter.value;
+ const rows=Object.entries(songs).map(([id,song])=>({id,title:song?.title||id,artist:song?.artist||'',gn:song?.gn||'',go:song?.generation??''}))
+  .filter(x=>(f==='all'||(f==='__none'?!x.gn:x.gn===f))&&(!q||`${x.title} ${x.artist} ${x.id}`.toLowerCase().includes(q)))
+  .sort((a,b)=>(a.gn||'ZZZ').localeCompare(b.gn||'ZZZ',undefined,{numeric:true})||a.title.localeCompare(b.title));
+ $('songListSummary').textContent=`表示 ${rows.length.toLocaleString()}曲 / 全 ${Object.keys(songs).length.toLocaleString()}曲`;
+ $('songListBody').innerHTML=rows.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.gn||'未設定')}</td><td>${esc(x.go)}</td><td>${esc(x.id)}</td></tr>`).join('')||'<tr><td colspan="4">該当する曲はありません。</td></tr>';
+}
+$('songGenFilter').addEventListener('change',renderSongList);
+$('songSearch').addEventListener('input',renderSongList);
 function renderExistingOptions(){
  const old=$('existingGen').value;
  $('existingGen').innerHTML='<option value="">新規作成</option>'+sortedDefs().map(d=>`<option value="${esc(d.id)}">${esc(d.id)} ${esc(d.name||'')}</option>`).join('');
@@ -121,13 +141,13 @@ $('genType').addEventListener('change',()=>{if($('genType').value==='main')$('pa
 $('saveGenButton').addEventListener('click',async()=>{
  const id=$('genId').value.trim().toUpperCase(),type=$('genType').value,parentId=$('parentId').value.trim().toUpperCase(),startDate=$('startDate').value;
  if(!/^GN\d+(?:\.\d+)?$/.test(id)){status('世代IDは GN4 / GN4.1 の形式で入力してください。','error');return;}
- if(type==='sub'&&(!parentId||!generations[parentId]&&parentId!==id)){status('小世代の親GNを先に登録してください。','error');return;}
+ if(type==='sub'&&(!parentId||parentId===id||!generations[parentId]||generations[parentId].type!=='main')){status('小世代の親GNを先に登録してください。','error');return;}
  if(type==='sub'&&!validDate(startDate)){status('小世代には有効な開始日が必要です。','error');return;}
  if(type==='main'&&id.includes('.')){status('親GNのIDに小数点は使用できません。','error');return;}
  if(type==='sub'&&!id.includes('.')){status('小世代のIDは GN4.1 の形式にしてください。','error');return;}
  const value={type,parentId:type==='sub'?parentId:null,order:Number($('genOrder').value)||0,name:$('genName').value.trim(),description:$('genDescription').value.trim()};
  if(type==='sub')value.startDate=startDate;
- const updates={};updates[`music_chart/generations/${id}`]=value;
+ const updates={};updates[`music_chart/generations/${encodeGenKey(id)}`]=value;
  try{await db.ref().update(updates);generations[id]=value;renderGenerationList();renderExistingOptions();$('existingGen').value=id;status(`${id} を保存しました。`,'ok');}
  catch(e){status('世代保存失敗：'+e.message,'error');}
 });
@@ -221,7 +241,7 @@ async function applySuggested(id){
   const now=new Date().toISOString(),key=db.ref('music_chart/generation_history').push().key;
   const updates={};updates[`music_chart/songs/${id}/gn`]=r.top;
   updates[`music_chart/generation_history/${key}`]={songId:id,from:r.assigned||null,to:r.top,reason:'exception_review',at:now,by:'owner'};
-  await db.ref().update(updates);songs[id].gn=r.top;r.assigned=r.top;r.reason='変更済み';renderAnalysis();status(`${r.title} を ${r.top} に変更しました。`,'ok');
+  await db.ref().update(updates);songs[id].gn=r.top;r.assigned=r.top;r.reason='変更済み';renderAnalysis();renderSongList();renderGenerationList();status(`${r.title} を ${r.top} に変更しました。`,'ok');
  }catch(e){status('GN変更失敗：'+e.message,'error');}
 }
 $('runAnalysisButton').addEventListener('click',()=>{
