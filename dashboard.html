@@ -167,8 +167,8 @@ input[type=range]{width:min(600px,70vw)}
   </div>
 </section>
 <section>
-  <div class="section-title"><h2>👶 世代ごとの視聴回数 TOP5</h2><span class="hint">世代順 (0 → 1 → 2 ...) 各世代上位5曲</span></div>
-  <div class="card"><table class="small-table"><thead><tr><th>世代</th><th>上位曲名一覧 (TOP5)</th></tr></thead><tbody id="generationTop"></tbody></table></div>
+  <div class="section-title"><h2>👶 GNごとの視聴回数 TOP5</h2><span class="hint">GN順 (GN0.1 → GN1.1 → GN1.2 ...) 各GN上位5曲</span></div>
+  <div class="card"><table class="small-table"><thead><tr><th>GN</th><th>上位曲名一覧 (TOP5)</th></tr></thead><tbody id="generationTop"></tbody></table></div>
 </section>
 <section>
   <div class="section-title"><h2>🎸 ジャンル別 TOP3 ランキング</h2><span class="hint">一般ジャンル・公式ジャンル別 TOP3</span></div>
@@ -328,12 +328,19 @@ function renderOverview(){
   renderListeningDays();
 }
 function renderGenerationTop(){
-  const genMap={};getSongList().forEach(s=>{const g=s.generation!==undefined&&s.generation!==null?s.generation:"未設定";(genMap[g]??=[]).push(s);});
-  const keys=Object.keys(genMap).sort((a,b)=>a==="未設定"?1:b==="未設定"?-1:Number(a)-Number(b));
+  const genMap={};
+  getSongList().forEach(s=>{
+    const rawGn=s.gn;
+    const g=rawGn!==undefined&&rawGn!==null&&String(rawGn).trim()!==""?String(rawGn).trim():"未設定";
+    (genMap[g]??=[]).push(s);
+  });
+  const collator=new Intl.Collator("en",{numeric:true,sensitivity:"base"});
+  const keys=Object.keys(genMap).sort((a,b)=>a==="未設定"?1:b==="未設定"?-1:collator.compare(a,b));
   $("generationTop").innerHTML=keys.map(g=>{
     const topSongs=genMap[g].sort((a,b)=>Number(b.playCount||0)-Number(a.playCount||0)).slice(0,5);
     const songsHtml=topSongs.map((s,idx)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:${idx===topSongs.length-1?0:6}px;font-size:13px"><span style="font-weight:700;width:22px;color:var(--muted)">#${idx+1}</span><img src="${getThumbnail(s)}" style="width:36px;height:20px;object-fit:cover;border-radius:3px;background:#1a202c" alt="thumb"><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a class="song-link" href="./index.html?id=${encodeURIComponent(s.id)}">${esc(s.title||"Unknown")}</a></div><div style="font-variant-numeric:tabular-nums;font-size:12px;color:var(--good)">${num(s.playCount)} 回</div></div>`).join("");
-    return `<tr><td style="vertical-align:top;width:110px"><b>第 ${esc(g)} 世代</b></td><td style="padding:10px 6px">${songsHtml}</td></tr>`;
+    const label=g==="未設定"?"GN未設定":g;
+    return `<tr><td style="vertical-align:top;width:110px"><b>${esc(label)}</b></td><td style="padding:10px 6px">${songsHtml}</td></tr>`;
   }).join("");
 }
 function renderWeeklyAndMonthly(){
