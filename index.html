@@ -308,7 +308,8 @@
       <button class="nav-tab" data-view="artists" id="tabArtists">アーティスト一覧</button>
       <button class="nav-tab" data-view="genres" id="tabGenres">ジャンル一覧</button>
       <button class="nav-tab" data-view="years" id="tabYears">リリース年一覧</button>
-      <button class="nav-tab" data-view="generations" id="tabGenerations">世代別一覧</button>
+      <button class="nav-tab" data-view="generations" id="tabGenerations">GN別一覧</button>
+      <button class="nav-tab" data-view="addedMonths" id="tabAddedMonths">追加月別一覧</button>
     </div>
 
     <!-- 検索パネル -->
@@ -389,7 +390,7 @@
           </div>
           <div class="rank-card">
             <div class="rank-icon">👶</div>
-            <div class="label">世代ごとの視聴回数順位</div>
+            <div class="label">GNごとの視聴回数順位</div>
             <div class="rank-number" id="generationRank">—</div>
             <div class="rank-caption" id="generationRankCaption">—</div>
           </div>
@@ -494,7 +495,7 @@
           <h2>Basic Information</h2>
           <div class="meta-grid">
             <div class="meta-item"><div class="label">Year</div><div class="value" id="year">—</div></div>
-            <div class="meta-item"><div class="label">Generation</div><div class="value" id="generation">—</div></div>
+            <div class="meta-item"><div class="label">GN</div><div class="value" id="generation">—</div></div>
             <div class="meta-item"><div class="label">Added Date</div><div class="value" id="addedDate">—</div></div>
             <div class="meta-item"><div class="label">Duration</div><div class="value" id="duration">—</div></div>
             <div class="meta-item"><div class="label">Song ID</div><div class="value" id="songId">—</div></div>
@@ -711,14 +712,23 @@
 
       const genGroups = {};
       songList.forEach(s => {
-        const g = s.generation !== undefined && s.generation !== null ? s.generation : "未設定";
+        const rawGn = s.gn;
+        const g = rawGn !== undefined && rawGn !== null && String(rawGn).trim() !== ""
+          ? String(rawGn).trim()
+          : "未設定";
         if (!genGroups[g]) genGroups[g] = [];
         genGroups[g].push(s);
       });
       const generationRanks = {};
       Object.values(genGroups).forEach(group => {
         group.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
-        group.forEach((s, idx) => { generationRanks[s.id] = { rank: idx + 1, total: group.length, generation: s.generation }; });
+        group.forEach((s, idx) => {
+          generationRanks[s.id] = {
+            rank: idx + 1,
+            total: group.length,
+            gn: s.gn !== undefined && s.gn !== null ? String(s.gn) : null
+          };
+        });
       });
 
       const yearGroups = {};
@@ -1517,9 +1527,11 @@
       $("monthlyRank").textContent = monthlyRank ? `#${formatNumber(monthlyRank)}` : "—";
       $("monthlyRankCaption").textContent = monthlyRank ? "直近1ヶ月の増加順位" : "データなし";
 
-      const genVal = song.generation !== undefined ? song.generation : "未設定";
+      const genVal = song.gn !== undefined && song.gn !== null && String(song.gn).trim() !== ""
+        ? String(song.gn).trim()
+        : "GN未設定";
       $("generationRank").textContent = genRank ? `#${formatNumber(genRank.rank)}` : "—";
-      $("generationRankCaption").textContent = `第 ${genVal} 世代 (全${genRank?.total || 0}曲中)`;
+      $("generationRankCaption").textContent = `${genVal} (全${genRank?.total || 0}曲中)`;
 
       if (rankDiff !== undefined) {
         const sign = rankDiff > 0 ? "+" : "";
@@ -1562,7 +1574,9 @@
       });
 
       $("year").textContent = song.year ?? "—";
-      $("generation").textContent = song.generation !== undefined ? `第 ${song.generation} 世代` : "—";
+      $("generation").textContent = song.gn !== undefined && song.gn !== null && String(song.gn).trim() !== ""
+        ? String(song.gn).trim()
+        : "—";
       $("addedDate").textContent = getAddedDate(historyRows);
       $("duration").textContent = formatDuration(song.duration);
       $("songId").textContent = song.id ?? songId;
@@ -1659,6 +1673,7 @@
         else if (viewName === "genres") renderGenresIndex();
         else if (viewName === "years") renderYearsIndex();
         else if (viewName === "generations") renderGenerationsIndex();
+        else if (viewName === "addedMonths") renderAddedMonthsIndex();
       }
     }
 
@@ -2252,21 +2267,22 @@
     }
 
 
-    // 4. 世代別ページの実装
+    // 4. GN別ページの実装
     function renderGenerationsIndex() {
       const listView = $("listViewContainer");
       listView.replaceChildren();
 
       const generationMap = {};
       for (const [sId, song] of Object.entries(allSongs)) {
-        const rawGeneration = song.generation;
-        const key = rawGeneration !== undefined && rawGeneration !== null && rawGeneration !== ""
-          ? String(rawGeneration)
+        const rawGn = song.gn;
+        const key = rawGn !== undefined && rawGn !== null && String(rawGn).trim() !== ""
+          ? String(rawGn).trim()
           : "未設定";
         if (!generationMap[key]) generationMap[key] = [];
         generationMap[key].push({ id: sId, ...song });
       }
 
+      const gnCollator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
       const generationSummary = Object.entries(generationMap).map(([name, songs]) => {
         let totalPlays = 0;
         let totalWatchTime = 0;
@@ -2287,15 +2303,12 @@
       }).sort((a, b) => {
         if (a.name === "未設定") return 1;
         if (b.name === "未設定") return -1;
-        const an = Number(a.name);
-        const bn = Number(b.name);
-        if (Number.isFinite(an) && Number.isFinite(bn)) return bn - an;
-        return a.name.localeCompare(b.name, "ja");
+        return gnCollator.compare(a.name, b.name);
       });
 
       const header = document.createElement("div");
       header.className = "section-header-flex";
-      header.innerHTML = `<h2>世代別一覧 (全 ${generationSummary.length} 世代)</h2>`;
+      header.innerHTML = `<h2>GN別一覧 (全 ${generationSummary.length} GN)</h2>`;
       listView.appendChild(header);
 
       const grid = document.createElement("div");
@@ -2306,11 +2319,11 @@
         card.className = "card-item";
         const ytId = g.mostPopularSong?.youtubeId;
         const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
-        const generationLabel = g.name === "未設定" ? "世代未設定" : `第 ${escapeHtml(g.name)} 世代`;
+        const generationLabel = g.name === "未設定" ? "GN未設定" : g.name;
 
         card.innerHTML = `
           <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
-          <div class="card-title">${generationLabel}</div>
+          <div class="card-title">${escapeHtml(generationLabel)}</div>
           <div class="card-sub">登録曲数: ${formatNumber(g.songCount)}曲 / 総再生: ${formatNumber(g.totalPlays)}回</div>
         `;
         card.addEventListener("click", () => renderGenerationDetail(g));
@@ -2326,15 +2339,15 @@
       const backBtn = document.createElement("button");
       backBtn.className = "btn";
       backBtn.style.marginBottom = "16px";
-      backBtn.textContent = "← 世代別一覧に戻る";
+      backBtn.textContent = "← GN別一覧に戻る";
       backBtn.addEventListener("click", () => renderGenerationsIndex());
       listView.appendChild(backBtn);
 
       const ytId = generationObj.mostPopularSong?.youtubeId;
       const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
       const generationLabel = generationObj.name === "未設定"
-        ? "世代未設定"
-        : `第 ${generationObj.name} 世代`;
+        ? "GN未設定"
+        : generationObj.name;
 
       const hero = document.createElement("div");
       hero.className = "hero";
@@ -2342,7 +2355,7 @@
         <div class="hero-main">
           <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
           <div class="hero-copy">
-            <div class="eyebrow">Generation Page</div>
+            <div class="eyebrow">GN Page</div>
             <h1>${escapeHtml(generationLabel)}</h1>
             <div class="subtitle">登録曲数: ${formatNumber(generationObj.songCount)}曲 / 全体の視聴回数: ${formatNumber(generationObj.totalPlays)}回</div>
           </div>
@@ -2441,6 +2454,169 @@
       $("generationSortSelect").addEventListener("change", (e) => {
         renderSortedGenerationSongs(e.target.value);
       });
+    }
+
+    // 5. 追加月別ページの実装
+    function getSongAddedDateMap() {
+      const addedDateMap = {};
+      const mergedHistory = {
+        ...(allHistoryAnalytics || {}),
+        ...(allHistoryDaily || {})
+      };
+
+      for (const date of Object.keys(mergedHistory).sort()) {
+        const daySongs = mergedHistory[date]?.songs || {};
+        for (const [songId, record] of Object.entries(daySongs)) {
+          if (Object.prototype.hasOwnProperty.call(addedDateMap, songId)) continue;
+          if (!record || typeof record !== "object") continue;
+
+          const plays = Number(record.playCount);
+          const hasPlays = Number.isFinite(plays) && plays > 0;
+          const hasOrder = Number.isFinite(Number(record.order));
+          if (hasPlays || hasOrder) addedDateMap[songId] = date;
+        }
+      }
+      return addedDateMap;
+    }
+
+    function renderAddedMonthsIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const addedDateMap = getSongAddedDateMap();
+      const monthMap = {};
+      for (const [songId, song] of Object.entries(allSongs)) {
+        const addedDate = addedDateMap[songId] || "不明";
+        const match = addedDate.match(/^(\d{4})-(\d{2})-/);
+        const monthKey = match ? `${match[1]}-${match[2]}` : "不明";
+        if (!monthMap[monthKey]) monthMap[monthKey] = [];
+        monthMap[monthKey].push({ id: songId, ...song, addedDate });
+      }
+
+      const monthSummary = Object.entries(monthMap).map(([key, songs]) => {
+        const totalPlays = songs.reduce((sum, s) => sum + Number(s.playCount || 0), 0);
+        const totalWatchTime = songs.reduce((sum, s) => sum + Number(s.totalWatchTime || 0), 0);
+        const mostPopularSong = [...songs].sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0))[0];
+        const label = key === "不明" ? "追加日不明" : `${Number(key.slice(0, 4))}年${Number(key.slice(5, 7))}月追加`;
+        return { key, label, songs, songCount: songs.length, totalPlays, totalWatchTime, mostPopularSong };
+      }).sort((a, b) => {
+        if (a.key === "不明") return 1;
+        if (b.key === "不明") return -1;
+        return a.key.localeCompare(b.key);
+      });
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>追加月別一覧 (全 ${monthSummary.length} グループ)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+      monthSummary.forEach(month => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = month.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${escapeHtml(month.label)}</div>
+          <div class="card-sub">登録曲数: ${formatNumber(month.songCount)}曲 / 総再生: ${formatNumber(month.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => renderAddedMonthDetail(month));
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderAddedMonthDetail(monthObj) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← 追加月別一覧に戻る";
+      backBtn.addEventListener("click", renderAddedMonthsIndex);
+      listView.appendChild(backBtn);
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      const ytId = monthObj.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
+          <div class="hero-copy">
+            <div class="eyebrow">Added Month Page</div>
+            <h1>${escapeHtml(monthObj.label)}</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(monthObj.songCount)}曲 / 総再生回数: ${formatNumber(monthObj.totalPlays)}回</div>
+          </div>
+        </div>
+        <div class="hero-grid">
+          <div class="stat"><div class="label">Total Plays</div><div class="value">${formatNumber(monthObj.totalPlays)}</div></div>
+          <div class="stat"><div class="label">Total Listening Time</div><div class="value">${formatSeconds(monthObj.totalWatchTime)}</div></div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      const contentSec = document.createElement("div");
+      contentSec.className = "section-card";
+      contentSec.style.marginTop = "22px";
+      contentSec.innerHTML = `
+        <div class="sort-bar">
+          <h2>${escapeHtml(monthObj.label)}の曲一覧</h2>
+          <div>
+            <label class="label" style="margin-right:6px;">並び替え:</label>
+            <select id="addedMonthSortSelect" class="sort-select">
+              <option value="date">追加日順</option>
+              <option value="play">視聴回数ランキング</option>
+              <option value="time">視聴時間ランキング</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-results" style="max-height:none;" id="addedMonthSongsList"></div>
+      `;
+      listView.appendChild(contentSec);
+
+      const renderSortedMonthSongs = (mode) => {
+        const listContainer = $("addedMonthSongsList");
+        listContainer.replaceChildren();
+        const songsCopy = [...monthObj.songs];
+        if (mode === "play") {
+          songsCopy.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        } else if (mode === "time") {
+          songsCopy.sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+        } else {
+          songsCopy.sort((a, b) => a.addedDate.localeCompare(b.addedDate) || String(a.title || "").localeCompare(String(b.title || ""), "ja"));
+        }
+
+        songsCopy.forEach((song, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result";
+          const yId = song.youtubeId;
+          btn.innerHTML = `
+            <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${encodeURIComponent(yId)}/mqdefault.jpg` : ""}" alt="" />
+            <div class="search-result-main">
+              <div class="search-result-title">#${idx + 1} ${escapeHtml(song.title || "Unknown")}</div>
+              <div class="search-result-sub">追加日: ${escapeHtml(song.addedDate)} / 再生: ${formatNumber(song.playCount)}回 / 時間: ${formatSeconds(song.totalWatchTime)}</div>
+            </div>
+            <div class="search-result-rank">詳細を見る →</div>
+          `;
+          btn.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("id", song.id);
+            history.pushState({}, "", url);
+            switchView("song");
+            loadSong(song.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          listContainer.appendChild(btn);
+        });
+      };
+
+      renderSortedMonthSongs("date");
+      $("addedMonthSortSelect").addEventListener("change", (e) => renderSortedMonthSongs(e.target.value));
     }
 
     // イベントリスナー設定
