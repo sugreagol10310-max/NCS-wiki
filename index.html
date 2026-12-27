@@ -1,274 +1,2502 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NCS Wiki — Generations</title>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<style>
-:root{--bg:#090b10;--panel:#11151d;--panel2:#171c25;--text:#eef2f7;--muted:#9ba6b5;--line:#29313d;--accent:#7dd3fc;--good:#86efac;--warn:#fbbf24;--danger:#fb7185;--radius:16px}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080a0f,#0c1017);color:var(--text);font-family:Inter,system-ui,sans-serif}
-header{border-bottom:1px solid var(--line);padding:20px 24px;background:#090b10ed}.head{max-width:1250px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 9px}.sub,.muted,.note{color:var(--muted)}.sub{font-size:12px;margin-top:5px}
-main{max-width:1250px;margin:auto;padding:20px}.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:15px}
-.login{max-width:460px;margin:45px auto}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:var(--muted)}
-input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#0d121a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 11px}textarea{min-height:75px;resize:vertical}
-button,.linkbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
-button:hover,.linkbtn:hover{border-color:#536071;background:#202734}button.primary{background:#d9f3ff;color:#081018;border-color:transparent;font-weight:800}button.danger{color:#fecdd3;border-color:#743342;background:#2b151c}button:disabled{opacity:.45;cursor:not-allowed}
-.actions,.links,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.stat{background:#ffffff07;border:1px solid var(--line);border-radius:11px;padding:12px}.stat strong{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
-.status{padding:11px 12px;border-radius:10px;background:#ffffff08;color:var(--muted);font-size:12px;white-space:pre-wrap;margin:11px 0}.status.ok{color:var(--good)}.status.error{color:#fecdd3;background:#2a1118}
-.note{font-size:12px;line-height:1.6}.hidden{display:none!important}.tab.selected{background:#d9f3ff;color:#081018;font-weight:800}
-.list{display:grid;gap:7px;max-height:470px;overflow:auto}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#ffffff06;border:1px solid #ffffff12;border-radius:10px}.item-main{min-width:0;flex:1}.item-title{font-size:13px;font-weight:750}.tiny{font-size:11px;color:var(--muted)}.pill{font-size:10px;border-radius:99px;padding:3px 8px;background:#ffffff12;white-space:nowrap}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.check{width:18px;height:18px;accent-color:var(--accent)}
-@media(max-width:800px){main{padding:12px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NCS Wiki — Song Details</title>
+  
+  <!-- Chart.js & Zoom Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e14;
+      --panel: #121721;
+      --panel-2: #181e29;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --line: #293142;
+      --accent: #7dd3fc;
+      --accent-2: #a78bfa;
+      --danger: #fb7185;
+      --good: #86efac;
+      --shadow: 0 18px 60px rgba(0, 0, 0, .28);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(125, 211, 252, .12), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(167, 139, 250, .11), transparent 55%),
+        var(--bg);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 60px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .brand { font-weight: 800; letter-spacing: .02em; cursor: pointer; }
+    .status { font-size: 12px; color: var(--muted); }
+
+    /* 追加：ナビゲーションタブ */
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .nav-tab { padding: 8px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; font-weight: 700; cursor: pointer; color: var(--muted); }
+    .nav-tab.active { background: var(--accent); color: #081018; border-color: transparent; }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(18, 23, 33, .97), rgba(24, 30, 41, .93));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -100px;
+      top: -100px;
+      border-radius: 50%;
+      background: rgba(125, 211, 252, .08);
+      pointer-events: none;
+    }
+
+    .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    h1 { font-size: clamp(30px, 5vw, 54px); line-height: 1.05; margin: 0; letter-spacing: -.04em; }
+    .subtitle { margin-top: 12px; color: #c7ced9; font-size: 16px; }
+
+    .hero-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .value { font-size: 24px; font-weight: 750; margin-top: 4px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 11px; border-radius: 999px;
+      background: rgba(125, 211, 252, .09);
+      border: 1px solid rgba(125, 211, 252, .2);
+      color: #dff7ff; font-size: 13px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; border-radius: 12px; padding: 11px 15px;
+      border: 1px solid var(--line); background: var(--panel-2); font-weight: 700;
+      cursor: pointer; color: var(--text); font-size: 13px;
+    }
+    .btn:hover { border-color: #465168; }
+    .btn.primary { background: #e8f7ff; color: #081018; border-color: transparent; }
+
+    .section { margin-top: 22px; }
+    .section-card {
+      background: rgba(18, 23, 33, .85);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .section-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section h2 { margin: 0; font-size: 20px; }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .meta-item { padding: 14px; background: rgba(255,255,255,.025); border-radius: 14px; }
+    .meta-item .label { font-size: 11px; }
+    .meta-item .value { font-size: 16px; margin-top: 4px; word-break: break-word; }
+
+    .source { margin-top: 26px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    code { color: #dbeafe; word-break: break-all; }
+
+    .loading, .error {
+      text-align: center; padding: 70px 20px; color: var(--muted);
+    }
+    .error { color: #fecdd3; }
+    .error strong { display:block; color: #ffe4e6; font-size: 18px; margin-bottom: 8px; }
+
+    .chart-wrap { position: relative; }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: rgba(255,255,255,.02);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+    .mini-stat { padding:14px; background:rgba(255,255,255,.025); border-radius:14px; border:1px solid rgba(255,255,255,.05); }
+    .mini-stat .num { font-size:20px; font-weight:750; margin-top:3px; }
+    .mini-stat .hint { font-size:11px; color:var(--muted); margin-top:4px; }
+    .mini-stat.highlight { border-color: rgba(125,211,252,.3); background: rgba(125,211,252,.05); }
+
+    .history-table { width:100%; border-collapse:collapse; margin-top:16px; font-size:13px; }
+    .history-table th, .history-table td { padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.06); text-align:left; }
+    .history-table th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .delta-up { color:#86efac; }
+    .delta-down { color:#fda4af; }
+    .delta-none { color:var(--muted); }
+    .note { margin-top:12px; padding:11px 12px; border-radius:12px; background:rgba(125,211,252,.05); border:1px solid rgba(125,211,252,.12); color:#bfd7e4; font-size:12px; line-height:1.6; }
+
+    .badge-source {
+      display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; margin-left: 6px;
+    }
+    .badge-analytics { background: rgba(167,139,250,.2); color: #c4b5fd; border: 1px solid rgba(167,139,250,.4); }
+    .badge-daily { background: rgba(125,211,252,.2); color: #7dd3fc; border: 1px solid rgba(125,211,252,.4); }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+    }
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f141c;
+      border: 1px solid rgba(255,255,255,.09);
+      box-shadow: 0 14px 36px rgba(0,0,0,.28);
+    }
+    .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-fallback { display:grid; place-items:center; height:100%; color:var(--muted); font-size:12px; padding:12px; text-align:center; }
+    .hero-copy { min-width: 0; }
+
+    .congrats {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(134,239,172,.22);
+      background: linear-gradient(135deg, rgba(34,197,94,.10), rgba(125,211,252,.06));
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    }
+    .congrats-title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+    .congrats-sub { margin-top: 5px; color:#b7c9bd; font-size: 12px; line-height:1.6; }
+    
+    .milestone-section-title { font-size: 14px; font-weight: 700; color: var(--accent); margin: 16px 0 10px; }
+    .milestones-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .milestone-card {
+      padding:14px; border-radius:14px; background:rgba(255,255,255,.025);
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .milestone-card.achieved { border-color:rgba(134,239,172,.2); background:rgba(34,197,94,.06); }
+    .milestone-card .m-value { font-size:19px; font-weight:800; }
+    .milestone-card .m-status { margin-top:4px; font-size:11px; color:var(--muted); line-height:1.5; }
+
+    .hidden { display: none !important; }
+
+    .search-panel {
+      margin-bottom: 22px;
+      background: rgba(18, 23, 33, .85);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+    .search-input {
+      width: 100%; min-width: 0; padding: 13px 15px; border-radius: 12px;
+      border: 1px solid var(--line); background: #0f141c; color: var(--text);
+      font: inherit; outline: none;
+    }
+    .search-input:focus { border-color: rgba(125,211,252,.55); box-shadow: 0 0 0 3px rgba(125,211,252,.08); }
+    .search-results { margin-top: 10px; display: grid; gap: 8px; max-height: 340px; overflow: auto; }
+    .search-result {
+      width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto;
+      align-items: center; gap: 12px; text-align: left; padding: 10px;
+      border: 1px solid rgba(255,255,255,.06); border-radius: 12px; background: rgba(255,255,255,.025);
+      color: var(--text); cursor: pointer; font: inherit;
+    }
+    .search-result:hover { border-color: rgba(125,211,252,.25); background: rgba(125,211,252,.045); }
+    .search-result-thumb {
+      width: 56px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px;
+      background: #0f141c; border: 1px solid rgba(255,255,255,.08);
+    }
+    .search-result-main { min-width: 0; }
+    .search-result-title { font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-result-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .search-result-rank { text-align: right; white-space: nowrap; color: #cfeeff; font-size: 12px; font-weight: 700; }
+    .search-empty { color: var(--muted); font-size: 12px; padding: 8px 2px 2px; }
+    .ranking-note { margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    
+    .ranking-highlight { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+    .rank-card {
+      position: relative; overflow: hidden; padding: 17px 18px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(145deg, rgba(125,211,252,.09), rgba(167,139,250,.07));
+    }
+    .rank-card.personal { background: linear-gradient(145deg, rgba(167,139,250,.11), rgba(255,255,255,.025)); }
+    .rank-card .label { font-size: 11px; }
+    .rank-card .rank-number { margin-top: 3px; font-size: 28px; line-height: 1; font-weight: 850; letter-spacing: -.045em; }
+    .rank-card .rank-caption { margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .rank-card .rank-icon { position: absolute; right: 14px; top: 10px; font-size: 20px; opacity: .72; }
+
+    /* 一覧・カードグリッド共通スタイル */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card-item {
+      background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: 16px; cursor: pointer; transition: 0.2s;
+    }
+    .card-item:hover { border-color: rgba(125,211,252,.3); background: rgba(125,211,252,.04); }
+    .card-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; background: #0f141c; margin-bottom: 12px; }
+    .card-title { font-weight: 750; font-size: 16px; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .sort-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .sort-select { padding: 8px 12px; border-radius: 10px; background: #0f141c; border: 1px solid var(--line); color: var(--text); font: inherit; }
+
+    @media (max-width: 900px) {
+      .ranking-highlight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 20px, 1100px); padding-top: 18px; }
+      .hero { padding: 22px; border-radius: 16px; }
+      .hero-grid, .meta-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-card { padding: 18px; }
+      .search-row { grid-template-columns: 1fr; }
+      .ranking-highlight { grid-template-columns: 1fr; }
+      .hero-main { grid-template-columns: 1fr; }
+      .thumb-wrap { max-width: 520px; margin: 0 auto; }
+      .milestones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .history-table { font-size: 12px; }
+      .history-table th:nth-child(3), .history-table td:nth-child(3) { display: none; }
+    }
+  </style>
 </head>
 <body>
-<header><div class="head"><div><h1>🧭 NCS Wiki — Generations</h1><div class="sub">Generation taxonomy · migration · listening analysis</div></div><div class="links"><a class="linkbtn" href="./index.html">Song Wiki</a><a class="linkbtn" href="./dashboard.html">Dashboard</a></div></div></header>
-<main>
-<section id="loginPanel" class="panel login">
-<h2>🔐 Owner Login</h2><p class="note">NCS Playerと同じFirebase Authenticationアカウントでログインしてください。</p>
-<form id="loginForm"><div class="field"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" id="loginButton" type="submit">ログイン</button></form><div id="loginStatus" class="status">ログイン状態を確認しています…</div>
-</section>
-<section id="deniedPanel" class="panel login hidden"><h2>アクセス権がありません</h2><p class="note">この画面はオーナーアカウント専用です。</p><div id="deniedEmail" class="status"></div><button id="switchAccount">ログアウトしてアカウントを切り替える</button></section>
-<div id="app" class="hidden">
-<section class="panel"><div class="row"><div><strong id="accountLabel">Owner</strong><div class="tiny">Firebase Realtime Database · music_chart</div></div><div class="actions"><button id="reloadButton">再読み込み</button><button id="logoutButton">ログアウト</button></div></div><div id="appStatus" class="status">初期化中…</div><div class="stats"><div class="stat"><strong id="songCount">—</strong><span>楽曲数</span></div><div class="stat"><strong id="gnCount">—</strong><span>定義済みGN</span></div><div class="stat"><strong id="unassignedCount">—</strong><span>GN未設定</span></div><div class="stat"><strong id="candidateCount">—</strong><span>例外候補</span></div></div></section>
-<div class="tabs"><button class="tab selected" data-tab="overview">世代一覧</button><button class="tab" data-tab="songs">楽曲一覧</button><button class="tab" data-tab="editor">世代編集</button><button class="tab" data-tab="migration">追加日からGN割り当て</button><button class="tab" data-tab="analysis">例外候補分析</button></div>
-<section id="tab-overview" class="panel"><h2>世代一覧</h2><p class="note">親GNと小世代はparentIdで関連付けます。小世代の期間は、全親GNを通した開始日順で次の小世代の前日までとして算出します。</p><div id="generationList" class="list"></div></section>
-<section id="tab-songs" class="panel hidden"><h2>世代別・楽曲一覧</h2><p class="note">各楽曲の現在の gn フィールドを表示します。世代ごとの曲数や未設定曲も確認できます。ここでは割り当てを書き換えません。</p><div class="grid"><div class="field"><label>世代で絞り込み</label><select id="songGenFilter"><option value="all">すべての世代</option><option value="__none">GN未設定</option></select></div><div class="field"><label>曲名・アーティスト・IDで検索</label><input id="songSearch" placeholder="曲名などを入力"></div></div><div id="songListSummary" class="status"></div><div class="table-wrap"><table><thead><tr><th>曲名</th><th>GN</th><th>旧GO</th><th>曲ID</th></tr></thead><tbody id="songListBody"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div></section>
-<section id="tab-editor" class="panel hidden"><h2>世代の作成・編集</h2><div class="grid"><div><div class="field"><label>世代ID（例：GN4 / GN4.1）</label><input id="genId" placeholder="GN4.1"></div><div class="field"><label>種別</label><select id="genType"><option value="main">親GN</option><option value="sub">小世代 GN.x</option></select></div><div class="field"><label>親GN ID（小世代の場合）</label><input id="parentId" placeholder="GN4"></div><div class="field"><label>表示順</label><input id="genOrder" type="number" step="1" value="0"></div></div><div><div class="field"><label>名称（任意）</label><input id="genName" placeholder="Progressive House時代"></div><div class="field"><label>開始日（YYYY-MM-DD）</label><input id="startDate" type="date"></div><div class="field"><label>説明</label><textarea id="genDescription"></textarea></div><div class="field"><label>編集対象</label><select id="existingGen"><option value="">新規作成</option></select></div></div></div><div class="actions"><button class="primary" id="saveGenButton">世代を保存</button><button id="clearGenButton">入力クリア</button></div><p class="note">終了日は全親GNを通した次の小世代の開始日の前日として自動算出されます。開始日を変更しても、楽曲のgnは自動変更せず、移行プレビューで確認してから反映します。</p></section>
-<section id="tab-migration" class="panel hidden"><h2>追加日によるGN一括割り当て</h2><p class="note">index.htmlと同じ履歴統合方法で追加日を取得し、その日付が属する小世代をgnに設定します。旧generationフィールドは変更しません。GO1のみ例外としてGN0に割り当てます。</p><div class="row"><div class="field"><label>割り当てルール</label><div class="tiny">追加日が属する小世代を採用（GO1のみGN0）</div></div><div class="field"><label>対象</label><select id="migrationScope"><option value="missing">gn未設定の曲のみ</option><option value="all">全曲（既存gnも上書き）</option></select></div></div><div class="actions"><button id="previewMigrationButton">移行プレビュー</button><button class="primary" id="applyMigrationButton" disabled>プレビュー内容をFirebaseに反映</button></div><div id="migrationPreview" class="status">プレビューはまだ作成されていません。</div></section>
-<section id="tab-analysis" class="panel hidden"><h2>例外候補分析</h2><p class="note">index.htmlと同じ方法で追加日を取得し、追加日所属世代の1日平均再生数と、それ以降の各世代の1日平均再生数を比較します。後の世代で平均が上回った曲を候補として表示します。候補は自動変更されません。</p><div class="actions"><button class="primary" id="runAnalysisButton">全曲を分析</button><button id="exportAnalysisButton" disabled>CSV出力</button></div><div id="analysisStatus" class="status">分析未実行</div><div class="table-wrap"><table><thead><tr><th>曲名</th><th>追加日所属</th><th>平均最多（後世代）</th><th>後世代平均/日</th><th>追加日世代平均/日</th><th>判定</th><th>操作</th></tr></thead><tbody id="analysisBody"><tr><td colspan="7">分析を実行してください。</td></tr></tbody></table></div></section>
-</div>
-</main>
-<script>
-const firebaseConfig={
- apiKey:'AIzaSyCNrw2H5gjO7Ai_eOJxuwe6UzeG06l_MFQ',
- authDomain:'ncs-music-e2d05.firebaseapp.com',
- databaseURL:'https://ncs-music-e2d05-default-rtdb.firebaseio.com',
- projectId:'ncs-music-e2d05',
- storageBucket:'ncs-music-e2d05.firebasestorage.app',
- messagingSenderId:'211698967527',
- appId:'1:211698967527:web:3d856f269a6d445fda1342'
-};
-const OWNER_UID='fO9nnb45uofljcEn99QgFw3e3352';
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.database();
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function encodeGenKey(id){return String(id).replace(/^(GN\d+)\.(\d+)$/,'$1_$2');}
-function decodeGenKey(key){return String(key).replace(/^(GN\d+)_(\d+)$/,'$1.$2');}
-function generationLabel(id){const d=generations[id];return d?`${id}${d.name?' · '+d.name:''}`:id||'未設定';}
+  <main class="wrap">
+    <div class="topbar">
+      <div class="brand" id="goToHome">NCS WIKI</div>
+      <div class="status" id="status">Loading from Firebase…</div>
+    </div>
 
-let currentUser=null,songs={},dailyHistory={},analyticsHistory={},generations={},analysisRows=[],migrationPlan=null;
-function status(message,type=''){ $('appStatus').textContent=message;$('appStatus').className='status '+type; }
-function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function isGo1(v){return /^(?:GO\s*)?1$/i.test(String(v??'').trim());}
-function songTitle(id){return songs[id]?.title||`Song ${id}`;}
-function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!Number.isNaN(Date.parse(s+'T00:00:00Z'));}
-function sortedDefs(){return Object.entries(generations).map(([id,v])=>({id,...v})).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||a.id.localeCompare(b.id,undefined,{numeric:true}));}
-function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('selected',b.dataset.tab===name));['overview','songs','editor','migration','analysis'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-async function loadData(){
- status('Firebaseから楽曲・履歴・世代定義を読み込んでいます…');
- try{
-  const [s,d,a,g]=await Promise.all([
-   db.ref('music_chart/songs').once('value'),
-   db.ref('music_chart/daily_history').once('value'),
-   db.ref('music_chart/analytics_history').once('value'),
-   db.ref('music_chart/generations').once('value')
-  ]);
-  songs=s.val()||{};dailyHistory=d.val()||{};analyticsHistory=a.val()||{};generations=Object.fromEntries(Object.entries(g.val()||{}).map(([key,value])=>[decodeGenKey(key),value]));
-  $('songCount').textContent=Object.keys(songs).length.toLocaleString();
-  $('gnCount').textContent=Object.keys(generations).length;
-  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;renderSongList();renderGenerationList();
-  $('accountLabel').textContent=currentUser?.email||'Owner';
-  renderGenerationList();renderExistingOptions();renderSongList();
-  status(`読み込み完了：楽曲 ${Object.keys(songs).length.toLocaleString()}曲 / 世代定義 ${Object.keys(generations).length}件`,'ok');
- }catch(e){status('読み込み失敗：'+e.message,'error');}
-}
-function getAllSubDefs(){return sortedDefs().filter(x=>x.type==='sub'&&validDate(x.startDate)).sort((a,b)=>a.startDate.localeCompare(b.startDate)||(Number(a.order)||0)-(Number(b.order)||0)||a.id.localeCompare(b.id,undefined,{numeric:true}));}
-function calculatedEnd(def){
- if(def.type!=='sub')return '子世代から算出';
- const all=getAllSubDefs(),i=all.findIndex(x=>x.id===def.id);
- if(i<0)return '未設定';
- return i<all.length-1?addDays(all[i+1].startDate,-1):'現在';
-}
-function addDays(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
-function renderGenerationList(){
- const defs=sortedDefs();
- $('generationList').innerHTML=defs.length?defs.map(d=>{
-  const end=calculatedEnd(d);
-  const children=defs.filter(x=>x.type==='sub'&&x.parentId===d.id);
-  const count=Object.values(songs).filter(song=>d.type==='sub'?song?.gn===d.id:children.some(c=>song?.gn===c.id)).length;
-  return `<div class="item"><div class="item-main"><div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div><div class="tiny">${d.type==='main'?'親GN':'小世代'} · ${esc(d.description||'説明なし')} · ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:`子世代 ${children.length}件`} · ${count}曲</div></div><button data-edit-gen="${esc(d.id)}">編集</button></div>`;
- }).join(''):'<div class="note">世代定義はまだありません。世代編集から登録してください。</div>';
- $('generationList').querySelectorAll('[data-edit-gen]').forEach(b=>b.addEventListener('click',()=>editGeneration(b.dataset.editGen)));
-}
+    <!-- 追加：ページ切り替えタブ -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="song" id="tabSong">曲詳細</button>
+      <button class="nav-tab" data-view="artists" id="tabArtists">アーティスト一覧</button>
+      <button class="nav-tab" data-view="genres" id="tabGenres">ジャンル一覧</button>
+      <button class="nav-tab" data-view="years" id="tabYears">リリース年一覧</button>
+      <button class="nav-tab" data-view="generations" id="tabGenerations">世代別一覧</button>
+    </div>
 
-function renderSongList(){
- const filter=$('songGenFilter'),old=filter.value;
- filter.innerHTML='<option value="all">すべての世代</option><option value="__none">GN未設定</option>'+sortedDefs().filter(d=>d.type==='sub').map(d=>`<option value="${esc(d.id)}">${esc(generationLabel(d.id))}</option>`).join('');
- if([...filter.options].some(o=>o.value===old))filter.value=old;
- const q=$('songSearch').value.trim().toLowerCase(),f=filter.value;
- const rows=Object.entries(songs).map(([id,song])=>({id,title:song?.title||id,artist:song?.artist||'',gn:song?.gn||'',go:song?.generation??''}))
-  .filter(x=>(f==='all'||(f==='__none'?!x.gn:x.gn===f))&&(!q||`${x.title} ${x.artist} ${x.id}`.toLowerCase().includes(q)))
-  .sort((a,b)=>(a.gn||'ZZZ').localeCompare(b.gn||'ZZZ',undefined,{numeric:true})||a.title.localeCompare(b.title));
- $('songListSummary').textContent=`表示 ${rows.length.toLocaleString()}曲 / 全 ${Object.keys(songs).length.toLocaleString()}曲`;
- $('songListBody').innerHTML=rows.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.gn||'未設定')}</td><td>${esc(x.go)}</td><td>${esc(x.id)}</td></tr>`).join('')||'<tr><td colspan="4">該当する曲はありません。</td></tr>';
-}
-$('songGenFilter').addEventListener('change',renderSongList);
-$('songSearch').addEventListener('input',renderSongList);
-function renderExistingOptions(){
- const old=$('existingGen').value;
- $('existingGen').innerHTML='<option value="">新規作成</option>'+sortedDefs().map(d=>`<option value="${esc(d.id)}">${esc(d.id)} ${esc(d.name||'')}</option>`).join('');
- if(generations[old])$('existingGen').value=old;
-}
-function editGeneration(id){
- const d=generations[id];if(!d)return;
- $('existingGen').value=id;$('genId').value=id;$('genType').value=d.type||'main';$('parentId').value=d.parentId||'';
- $('genOrder').value=d.order??0;$('genName').value=d.name||'';$('startDate').value=d.startDate||'';$('genDescription').value=d.description||'';setTab('editor');
-}
-$('existingGen').addEventListener('change',()=>{const id=$('existingGen').value;if(id)editGeneration(id);else clearGenForm();});
-function clearGenForm(){['genId','parentId','genName','startDate','genDescription'].forEach(id=>$(id).value='');$('genType').value='main';$('genOrder').value=0;$('existingGen').value='';}
-$('clearGenButton').addEventListener('click',clearGenForm);
-$('genType').addEventListener('change',()=>{if($('genType').value==='main')$('parentId').value='';});
-$('saveGenButton').addEventListener('click',async()=>{
- const id=$('genId').value.trim().toUpperCase(),type=$('genType').value,parentId=$('parentId').value.trim().toUpperCase(),startDate=$('startDate').value;
- if(!/^GN\d+(?:\.\d+)?$/.test(id)){status('世代IDは GN4 / GN4.1 の形式で入力してください。','error');return;}
- if(type==='sub'&&(!parentId||parentId===id||!generations[parentId]||generations[parentId].type!=='main')){status('小世代の親GNを先に登録してください。','error');return;}
- if(type==='sub'&&!validDate(startDate)){status('小世代には有効な開始日が必要です。','error');return;}
- if(type==='sub'&&Object.entries(generations).some(([otherId,g])=>otherId!==id&&g?.type==='sub'&&g?.startDate===startDate)){status('同じ開始日の小世代が既に存在します。各日付の所属世代を一意にするため、開始日を重複させないでください。','error');return;}
- if(type==='main'&&id.includes('.')){status('親GNのIDに小数点は使用できません。','error');return;}
- if(type==='sub'&&!id.includes('.')){status('小世代のIDは GN4.1 の形式にしてください。','error');return;}
- const value={type,parentId:type==='sub'?parentId:null,order:Number($('genOrder').value)||0,name:$('genName').value.trim(),description:$('genDescription').value.trim()};
- if(type==='sub')value.startDate=startDate;
- const updates={};updates[`music_chart/generations/${encodeGenKey(id)}`]=value;
- try{await db.ref().update(updates);generations[id]=value;renderGenerationList();renderExistingOptions();$('existingGen').value=id;status(`${id} を保存しました。`,'ok');}
- catch(e){status('世代保存失敗：'+e.message,'error');}
-});
-function buildMigration(){
- const scope=$('migrationScope').value,rows=[],intervals=getIntervals();
- for(const [id,s] of Object.entries(songs)){
-  const added=addedDateFor(id);
-  const target=isGo1(s.generation)?'GN0':(added?intervalForDate(added,intervals)?.id:null);
-  if(!target)continue;
-  if(scope==='missing'&&s.gn)continue;
-  if(s.gn===target)continue;
-  rows.push({id,title:s.title||id,old:s.generation,added,existing:s.gn||null,target});
- }
- return rows;
-}
-$('previewMigrationButton').addEventListener('click',()=>{
- migrationPlan=buildMigration();
- const counts={};for(const r of migrationPlan)counts[r.target]=(counts[r.target]||0)+1;
- $('migrationPreview').textContent=`変更予定：${migrationPlan.length}曲\n`+Object.entries(counts).sort().map(([k,v])=>`${k}: ${v}曲`).join('\n')+
-  (migrationPlan.length?`\n\n先頭の対象：\n${migrationPlan.slice(0,12).map(x=>`${x.title} (${x.added||'追加日不明'} · ${x.old||'旧GOなし'} → ${x.target})`).join('\n')}`:'\n変更対象はありません。');
- $('applyMigrationButton').disabled=!migrationPlan.length;
-});
-$('applyMigrationButton').addEventListener('click',async()=>{
- if(!migrationPlan?.length)return;
- if(!confirm(`${migrationPlan.length}曲のgnを更新します。旧generationフィールドは保持されます。続行しますか？`))return;
- $('applyMigrationButton').disabled=true;
- try{
-  const updates={};for(const r of migrationPlan)updates[`music_chart/songs/${r.id}/gn`]=r.target;
-  await db.ref().update(updates);
-  for(const r of migrationPlan)songs[r.id].gn=r.target;
-  status(`${migrationPlan.length}曲のGN移行が完了しました。旧generationフィールドは保持しています。`,'ok');
-  migrationPlan=null;$('migrationPreview').textContent='移行完了。必要なら再読み込みして確認してください。';
-  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
- }catch(e){status('移行失敗：'+e.message,'error');$('applyMigrationButton').disabled=false;}
-});
-function combinedHistoryRows(songId){
- const combined=new Map();
- for(const [date,day] of Object.entries(analyticsHistory||{})){
-  if(!day||typeof day!=='object')continue;
-  const record=day?.songs?.[songId];if(!record||typeof record!=='object')continue;
-  const plays=Number(record.playCount),orderNum=Number(record.order);
-  combined.set(date,{date,plays:Number.isFinite(plays)?plays:null,rank:Number.isFinite(orderNum)?orderNum+1:null,sourceType:'analytics'});
- }
- for(const [date,day] of Object.entries(dailyHistory||{})){
-  if(!day||typeof day!=='object')continue;
-  const record=day?.songs?.[songId];if(!record||typeof record!=='object')continue;
-  const plays=Number(record.playCount),orderNum=Number(record.order),existing=combined.get(date)||{};
-  combined.set(date,{date,plays:Number.isFinite(plays)?plays:(existing.plays??null),rank:Number.isFinite(orderNum)?orderNum+1:(existing.rank??null),sourceType:'daily'});
- }
- return [...combined.values()].sort((a,b)=>a.date.localeCompare(b.date));
-}
-function snapshotRows(songId){return combinedHistoryRows(songId).filter(r=>r.plays!==null).map(r=>[r.date,r.plays]);}
-function addedDateFor(songId){const rows=combinedHistoryRows(songId);const first=rows.find(r=>r.plays!==null||r.rank!==null);return first?.date||null;}
-function getIntervals(){
- const defs=getAllSubDefs();
- return defs.map((d,i)=>({id:d.id,parentId:d.parentId,start:d.startDate,end:i<defs.length-1?addDays(defs[i+1].startDate,-1):null}));
-}
-function intervalForDate(date,intervals){let found=null;for(const x of intervals)if(x.start<=date&&(!x.end||date<=x.end))found=x;return found;}
-function cumulativeAt(rows,date){let value=null;for(const [d,v] of rows){if(d<=date)value=v;else break;}return value;}
-function playsInInterval(rows,start,end,added){
- const effectiveStart=added&&added>start?added:start;
- if(end&&effectiveStart>end)return null;
- const observed=rows.filter(([date])=>date>=effectiveStart&&(!end||date<=end));
- if(!observed.length)return null;
- const before=cumulativeAt(rows,addDays(effectiveStart,-1));
- const [lastDate,through]=observed[observed.length-1];
- const plays=Math.max(0,through-(before??0));
- const days=Math.max(1,Math.floor((Date.parse(lastDate+'T00:00:00Z')-Date.parse(effectiveStart+'T00:00:00Z'))/86400000)+1);
- return {plays,days,rate:plays/days,lastDate};
-}
-function analyzeAll(){
- const intervals=getIntervals(),out=[];
- for(const [id,song] of Object.entries(songs)){
-  const rows=snapshotRows(id),added=addedDateFor(id),assigned=song.gn||null;
-  if(!added||!intervals.length){out.push({id,title:song.title||id,assigned,by:null,top:null,reason:'判定保留：追加日または世代期間不足'});continue;}
-  const by=intervalForDate(added,intervals);
-  if(!by){out.push({id,title:song.title||id,assigned,by:null,top:null,reason:'判定保留：追加日が小世代の期間外'});continue;}
-  const base=playsInInterval(rows,by.start,by.end,added);
-  if(!base){out.push({id,title:song.title||id,assigned,by:by.id,top:null,reason:'判定保留：追加日世代の履歴不足'});continue;}
-  const later=intervals.filter(x=>x.start>by.start)
-   .map(x=>({...x,...(playsInInterval(rows,x.start,x.end,null)||{})}))
-   .filter(x=>Number.isFinite(x.rate));
-  if(!later.length){out.push({id,title:song.title||id,assigned,by:by.id,top:null,ownRate:base.rate,reason:'判定保留：後世代の比較履歴不足'});continue;}
-  later.sort((a,b)=>b.rate-a.rate);
-  const top=later[0],candidate=top.rate>base.rate;
-  out.push({id,title:song.title||id,assigned,by:by.id,top:top.id,topRate:top.rate,ownRate:base.rate,basePlays:base.plays,baseDays:base.days,topPlays:top.plays,topDays:top.days,measures:later,reason:candidate?'候補':'一致'});
- }
- return out;
-}
-function renderAnalysis(){
- const candidates=analysisRows.filter(x=>x.reason==='候補');
- $('candidateCount').textContent=candidates.length;
- $('analysisBody').innerHTML=analysisRows.slice().sort((a,b)=>(a.reason==='候補'?-1:1)-(b.reason==='候補'?-1:1)||String(a.title).localeCompare(String(b.title))).map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.by||'未判定')}</td><td>${esc(x.top||'—')}</td><td>${x.topRate===undefined?'—':x.topRate.toFixed(3)}</td><td>${x.ownRate===undefined||x.ownRate===null?'—':x.ownRate.toFixed(3)}</td><td>${esc(x.reason)}</td><td>${x.reason==='候補'?`<button data-accept="${esc(x.id)}">推奨GNに変更</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="7">結果なし</td></tr>';
- $('analysisBody').querySelectorAll('[data-accept]').forEach(b=>b.addEventListener('click',()=>applySuggested(b.dataset.accept)));
-}
-async function applySuggested(id){
- const r=analysisRows.find(x=>x.id===id);if(!r?.top)return;
- if(!confirm(`${r.title} のgnを ${r.top} に変更しますか？`))return;
- try{
-  const now=new Date().toISOString(),key=db.ref('music_chart/generation_history').push().key;
-  const updates={};updates[`music_chart/songs/${id}/gn`]=r.top;
-  updates[`music_chart/generation_history/${key}`]={songId:id,from:r.assigned||null,to:r.top,reason:'exception_review',at:now,by:'owner'};
-  await db.ref().update(updates);songs[id].gn=r.top;r.assigned=r.top;r.reason='変更済み';renderAnalysis();renderSongList();renderGenerationList();status(`${r.title} を ${r.top} に変更しました。`,'ok');
- }catch(e){status('GN変更失敗：'+e.message,'error');}
-}
-$('runAnalysisButton').addEventListener('click',()=>{
- analysisRows=analyzeAll();renderAnalysis();$('analysisStatus').textContent=`分析完了：全${analysisRows.length}曲 / 例外候補 ${analysisRows.filter(x=>x.reason==='候補').length}曲 / 判定保留 ${analysisRows.filter(x=>x.reason.startsWith('判定保留')).length}曲`;$('exportAnalysisButton').disabled=!analysisRows.length;
-});
-$('exportAnalysisButton').addEventListener('click',()=>{
- const header=['song_id','title','current_gn','addition_date_gn','best_later_gn','best_later_average_per_day','addition_generation_average_per_day','status'];
- const rows=analysisRows.map(x=>[x.id,x.title,x.assigned||'',x.by||'',x.top||'',x.topRate??'',x.ownRate??'',x.reason]);
- const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='generation-analysis.csv';a.click();URL.revokeObjectURL(a.href);
-});
-$('reloadButton').addEventListener('click',loadData);
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('loginStatus').textContent='ログインしています…';try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);$('password').value='';}catch(error){$('loginStatus').textContent='ログイン失敗：'+error.message;}finally{$('loginButton').disabled=false;}});
-$('switchAccount').addEventListener('click',()=>auth.signOut());$('logoutButton').addEventListener('click',()=>auth.signOut());
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>auth.onAuthStateChanged(async user=>{
- if(user&&user.uid===OWNER_UID){currentUser=user;$('loginPanel').classList.add('hidden');$('deniedPanel').classList.add('hidden');$('app').classList.remove('hidden');await loadData();}
- else{currentUser=null;$('app').classList.add('hidden');if(user){$('loginPanel').classList.add('hidden');$('deniedPanel').classList.remove('hidden');$('deniedEmail').textContent=`ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;}else{$('deniedPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginStatus').textContent='NCS Playerのオーナーアカウントでログインしてください。';}}
-},error=>$('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message)).catch(error=>$('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message);
-</script>
+    <!-- 検索パネル -->
+    <section class="search-panel" id="searchPanelContainer">
+      <div class="eyebrow">Find a song</div>
+      <div class="search-row">
+        <input id="songSearch" class="search-input" type="search" placeholder="曲名・アーティストで検索…" autocomplete="off" />
+        <button id="clearSearch" class="btn" type="button">Clear</button>
+      </div>
+      <div class="search-results hidden" id="searchResults"></div>
+      <div class="ranking-note" id="searchNote">Firebaseから全曲の現在データを読み込んで検索できます。</div>
+    </section>
+
+    <div id="loading" class="section-card loading">Loading song data…</div>
+    <div id="error" class="section-card error hidden"></div>
+
+    <!-- リストビュー等のコンテナ (アーティスト、ジャンル、リリース年用) -->
+    <div id="listViewContainer" class="section-card hidden"></div>
+
+    <!-- 曲詳細ビューのコンテナ -->
+    <div id="content" class="hidden">
+      <section class="hero">
+        <div class="hero-main">
+          <div class="thumb-wrap" id="thumbWrap">
+            <div class="thumb-fallback">YouTube thumbnail</div>
+          </div>
+          <div class="hero-copy">
+            <div class="eyebrow" id="heroEyebrow">Song Wiki</div>
+            <h1 id="title">—</h1>
+            <div class="subtitle" id="artist">—</div>
+          </div>
+        </div>
+
+        <div id="congrats" class="congrats hidden"></div>
+
+        <div class="hero-grid">
+          <div class="stat">
+            <div class="label" id="statPlayLabel">Plays</div>
+            <div class="value" id="playCount">—</div>
+          </div>
+          <div class="stat">
+            <div class="label" id="statTimeLabel">Total Listening Time</div>
+            <div class="value" id="watchTime">—</div>
+          </div>
+        </div>
+
+        <!-- 各種詳細ランキング・指標カード群 -->
+        <div class="ranking-highlight" id="rankingHighlightGrid">
+          <div class="rank-card">
+            <div class="rank-icon">▶</div>
+            <div class="label">Overall Play Rank</div>
+            <div class="rank-number" id="playRank">—</div>
+            <div class="rank-caption" id="playRankCaption">—</div>
+          </div>
+          <div class="rank-card personal" id="personalRankCard">
+            <div class="rank-icon">★</div>
+            <div class="label">好き度ランキング</div>
+            <div class="rank-number" id="personalRank">—</div>
+            <div class="rank-caption">ORDER + 1</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">⏱</div>
+            <div class="label">Overall Play Rank (視聴時間)</div>
+            <div class="rank-number" id="timeRank">—</div>
+            <div class="rank-caption" id="timeRankCaption">—</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">📈</div>
+            <div class="label">直近1週間の視聴回数順位</div>
+            <div class="rank-number" id="weeklyRank">—</div>
+            <div class="rank-caption" id="weeklyRankCaption">—</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">📅</div>
+            <div class="label">直近1ヶ月の視聴回数順位</div>
+            <div class="rank-number" id="monthlyRank">—</div>
+            <div class="rank-caption" id="monthlyRankCaption">—</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">👶</div>
+            <div class="label">世代ごとの視聴回数順位</div>
+            <div class="rank-number" id="generationRank">—</div>
+            <div class="rank-caption" id="generationRankCaption">—</div>
+          </div>
+          <div class="rank-card" id="rankDiffCard">
+            <div class="rank-icon">🚀</div>
+            <div class="label">1週間前の順位からの上昇</div>
+            <div class="rank-number" id="rankDiff">—</div>
+            <div class="rank-caption" id="rankDiffCaption">前週比の順位変動</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">💿</div>
+            <div class="label">リリース年ごとの順位</div>
+            <div class="rank-number" id="yearRank">—</div>
+            <div class="rank-caption" id="yearRankCaption">—</div>
+          </div>
+          <div class="rank-card">
+            <div class="rank-icon">🎸</div>
+            <div class="label">Genre別 Play Rank</div>
+            <div class="rank-number" id="genreRanksContainer" style="font-size:18px; font-weight:700; margin-top:4px;">—</div>
+            <div class="rank-caption">各ジャンル内での視聴回数順位</div>
+          </div>
+        </div>
+
+        <div class="tags" style="margin-top:20px" id="genreTagsWrap">
+          <!-- 複数ジャンル対応タグ -->
+        </div>
+
+        <div class="tags" id="moods"></div>
+
+        <div class="actions">
+          <a class="btn primary" id="youtubeLink" href="#" target="_blank" rel="noopener">▶ Open on YouTube</a>
+          <a class="btn" id="firebaseLink" href="#" target="_blank" rel="noopener">View Firebase data</a>
+        </div>
+      </section>
+
+      <!-- 視聴回数変遷グラフ（日付ギャップ対応） -->
+      <section class="section" id="playHistorySection">
+        <div class="section-card">
+          <div class="section-header-flex">
+            <h2>Play Count History</h2>
+            <button id="resetPlayZoomBtn" class="btn" type="button">ズームリセット</button>
+          </div>
+          <div class="stats-grid">
+            <div class="mini-stat"><div class="label">Observations</div><div class="num" id="observationCount">—</div><div class="hint" id="observationRange">—</div></div>
+            <div class="mini-stat"><div class="label">Largest Daily Increase</div><div class="num" id="maxDailyIncrease">—</div><div class="hint" id="maxDailyIncreaseDate">—</div></div>
+            <div class="mini-stat"><div class="label">Latest Snapshot</div><div class="num" id="latestSnapshot">—</div><div class="hint" id="latestSnapshotDate">—</div></div>
+            <div class="mini-stat highlight"><div class="label">1ヶ月後の予測視聴回数</div><div class="num" id="predictedPlays">—</div><div class="hint">トレンドライン予測 (+30日)</div></div>
+          </div>
+          <div class="chart-box">
+            <canvas id="playChartCanvas"></canvas>
+          </div>
+          <div class="note" id="historyNote">The graph uses stored snapshots with gap handling. (ホイールスクロールやドラッグで拡大・縮小・移動が可能です)</div>
+        </div>
+      </section>
+
+      <!-- 好き度ランキング変遷グラフ -->
+      <section class="section" id="rankHistorySection">
+        <div class="section-card">
+          <div class="section-header-flex">
+            <h2>好き度ランキング変遷</h2>
+            <div style="display:flex; gap:8px;">
+              <button id="resetRankZoomBtn" class="btn" type="button">ズームリセット</button>
+              <button id="toggleMaBtn" class="btn" type="button">移動平均線: ON</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="rankChartCanvas"></canvas>
+          </div>
+          <div class="note">好き度順位の変遷グラフです。(1位が最上位。ホイールスクロールやドラッグで拡大・縮小・移動が可能です)</div>
+        </div>
+      </section>
+
+      <!-- マイルストーン -->
+      <section class="section" id="milestonesSection">
+        <div class="section-card">
+          <h2>Milestones</h2>
+          <div class="milestone-section-title">視聴回数マイルストーン</div>
+          <div class="milestones-grid" id="playMilestonesGrid"></div>
+          
+          <div class="milestone-section-title">視聴時間マイルストーン</div>
+          <div class="milestones-grid" id="timeMilestonesGrid"></div>
+          
+          <div class="note">Milestone dates are based on stored daily snapshots and live watch times.</div>
+        </div>
+      </section>
+
+      <section class="section" id="recentHistorySection">
+        <div class="section-card">
+          <div class="section-header-flex">
+            <h2>Recent History</h2>
+            <button id="exportHistoryCsvBtn" class="btn" type="button">
+              ↓ Export CSV
+            </button>
+          </div>
+          <div id="historyTableWrap">Loading…</div>
+        </div>
+      </section>
+
+      
+      <section class="section" id="basicInfoSection">
+        <div class="section-card">
+          <h2>Basic Information</h2>
+          <div class="meta-grid">
+            <div class="meta-item"><div class="label">Year</div><div class="value" id="year">—</div></div>
+            <div class="meta-item"><div class="label">Generation</div><div class="value" id="generation">—</div></div>
+            <div class="meta-item"><div class="label">Added Date</div><div class="value" id="addedDate">—</div></div>
+            <div class="meta-item"><div class="label">Duration</div><div class="value" id="duration">—</div></div>
+            <div class="meta-item"><div class="label">Song ID</div><div class="value" id="songId">—</div></div>
+            <div class="meta-item"><div class="label">YouTube ID</div><div class="value" id="youtubeId">—</div></div>
+            <div class="meta-item"><div class="label">好き度順位 (ORDER + 1)</div><div class="value" id="order">—</div></div>
+          </div>
+          <div class="source">Song source: <code id="sourcePath"></code><br>History source: <code>analytics_history</code> + <code>daily_history</code></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const FIREBASE_BASE = "https://ncs-music-e2d05-default-rtdb.firebaseio.com";
+
+    // 11月末までの暫定運用は "static"。
+    // Firebaseへ戻すときは "firebase" に変更する。
+    const DATA_SOURCE = "static";
+    const STATIC_DATA_BASE = "./data/music_chart";
+
+    // GitHub Pages snapshot + access-triggered refresh. Set this to the deployed Worker URL.
+    const NCS_REFRESH_WORKER_URL = "https://ncs-wiki-refresh.sugreagol10310.workers.dev/check";
+    let ncsSnapshotVersion = "";
+    let ncsRefreshNotice = "";
+
+    async function checkNcsSnapshotRefresh() {
+      if (!NCS_REFRESH_WORKER_URL || NCS_REFRESH_WORKER_URL.includes("YOUR-WORKER")) return;
+      try {
+        const response = await fetch(NCS_REFRESH_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: "ncs-wiki" }),
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error(`Refresh check HTTP ${response.status}`);
+        const result = await response.json();
+        if (result.updatedAt) ncsSnapshotVersion = result.updatedAt;
+        if (result.status === "dispatched" || result.status === "already_running") {
+          ncsRefreshNotice = "データ更新を開始しました。今回の表示は前回のスナップショットで、更新後は次回アクセス時に反映されます。";
+        }
+      } catch (error) {
+        // Refresh infrastructure failure must not prevent the last-known-good snapshot from loading.
+        console.warn("NCS snapshot refresh check failed:", error);
+      }
+    }
+
+
+    const DEFAULT_SONG_ID = "1785407081629";
+
+    let allSongs = {};
+    let allHistoryDaily = {};
+    let allHistoryAnalytics = {};
+    let playRankMap = {};
+    let timeRankMap = {};
+    let currentHistoryRows = [];
+    let currentHistorySong = null;
+    let currentHistorySongId = "";
+    
+    let showMovingAverage = true;
+
+    let playChartInstance = null;
+    let rankChartInstance = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[ch]));
+    }
+
+    function formatNumber(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n.toLocaleString("en-US") : "—";
+    }
+
+    function formatSeconds(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "—";
+      const total = Math.max(0, Math.round(n));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}h ${m}m ${s}s`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function formatDuration(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "—";
+      const total = Math.max(0, Math.round(n));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function normalizeMoods(moods) {
+      if (Array.isArray(moods)) return moods.filter(Boolean).map(String);
+      if (moods && typeof moods === "object") {
+        return Object.entries(moods)
+          .filter(([, value]) => value !== false && value != null && value !== "")
+          .map(([key, value]) => value === true ? key : (typeof value === "string" && value !== key ? value : key));
+      }
+      if (typeof moods === "string" && moods.trim()) return [moods.trim()];
+      return [];
+    }
+
+    function normalizeGenres(song) {
+      if (Array.isArray(song.genres)) return song.genres.filter(Boolean);
+      if (song.genre) {
+        if (typeof song.genre === "string") {
+          return song.genre.split(/,|\/|&/).map(g => g.trim()).filter(Boolean);
+        }
+      }
+      return ["Unknown"];
+    }
+
+    function splitArtistTitle(title) {
+      if (typeof title !== "string") return { artist: "", song: "" };
+      const index = title.indexOf(" - ");
+      if (index === -1) return { artist: "", song: title };
+      return { artist: title.slice(0, index), song: title.slice(index + 3) };
+    }
+
+    // アーティスト抽出ルールの厳密な実装
+    function extractArtists(title) {
+      const { artist: artistPart, song: songPart } = splitArtistTitle(title);
+      const artists = [];
+      if (artistPart) {
+        const splits = artistPart.split(/\s*,\s*|\s*&\s*|\s+x\s+/);
+        splits.forEach(a => {
+          const t = a.trim();
+          if (t) artists.push(t);
+        });
+      }
+      if (songPart) {
+        const remixMatch = songPart.match(/\(([^)]+)\s+[Rr]emix\)\s*$/);
+        if (remixMatch && remixMatch[1]) {
+          const remixer = remixMatch[1].trim();
+          if (remixer) artists.push(remixer);
+        }
+      }
+      return Array.from(new Set(artists));
+    }
+
+    function calculateAllRanks(songs, dailyHistory) {
+      const songList = Object.entries(songs || {}).map(([id, s]) => ({ id, ...s }));
+
+      const playSorted = [...songList].sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+      const playRanks = {};
+      playSorted.forEach((s, idx) => { playRanks[s.id] = { rank: idx + 1, total: songList.length }; });
+
+      const timeSorted = [...songList].sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+      const timeRanks = {};
+      timeSorted.forEach((s, idx) => { timeRanks[s.id] = { rank: idx + 1, total: songList.length }; });
+
+      const dates = Object.keys(dailyHistory || {}).sort();
+      let weeklyRanks = {};
+      let monthlyRanks = {};
+      let rankDiffs = {};
+
+      if (dates.length >= 2) {
+        const latestDate = dates[dates.length - 1];
+        const latestObj = dailyHistory[latestDate]?.songs || {};
+
+        const getBaselineDate = (daysAgo) => {
+          const latestD = new Date(latestDate + "T00:00:00Z");
+          const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+          let best = dates[0];
+          for (const d of dates) {
+            if (d <= targetD.toISOString().split("T")[0]) best = d;
+          }
+          return best;
+        };
+
+        const wDate = getBaselineDate(7);
+        const mDate = getBaselineDate(30);
+        const wObj = dailyHistory[wDate]?.songs || {};
+        const mObj = dailyHistory[mDate]?.songs || {};
+
+        const wBasePlaysMap = {};
+        songList.forEach(s => {
+          wBasePlaysMap[s.id] = wObj[s.id]?.playCount ?? 0;
+        });
+        const wSortedForOverall = [...songList].sort((a, b) => wBasePlaysMap[b.id] - wBasePlaysMap[a.id]);
+        const wOverallRanks = {};
+        wSortedForOverall.forEach((s, idx) => { wOverallRanks[s.id] = idx + 1; });
+
+        const weeklyDiffs = songList.map(s => {
+          const cur = latestObj[s.id]?.playCount ?? (s.playCount || 0);
+          const base = wObj[s.id]?.playCount ?? 0;
+          return { id: s.id, delta: Math.max(0, cur - base) };
+        }).sort((a, b) => b.delta - a.delta);
+        weeklyDiffs.forEach((item, idx) => { weeklyRanks[item.id] = idx + 1; });
+
+        const monthlyDiffs = songList.map(s => {
+          const cur = latestObj[s.id]?.playCount ?? (s.playCount || 0);
+          const base = mObj[s.id]?.playCount ?? 0;
+          return { id: s.id, delta: Math.max(0, cur - base) };
+        }).sort((a, b) => b.delta - a.delta);
+        monthlyDiffs.forEach((item, idx) => { monthlyRanks[item.id] = idx + 1; });
+
+        songList.forEach(s => {
+          const curR = playRanks[s.id]?.rank;
+          const oldR = wOverallRanks[s.id];
+          if (curR && oldR) {
+            rankDiffs[s.id] = oldR - curR;
+          } else {
+            rankDiffs[s.id] = 0;
+          }
+        });
+      }
+
+      const genGroups = {};
+      songList.forEach(s => {
+        const g = s.generation !== undefined && s.generation !== null ? s.generation : "未設定";
+        if (!genGroups[g]) genGroups[g] = [];
+        genGroups[g].push(s);
+      });
+      const generationRanks = {};
+      Object.values(genGroups).forEach(group => {
+        group.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        group.forEach((s, idx) => { generationRanks[s.id] = { rank: idx + 1, total: group.length, generation: s.generation }; });
+      });
+
+      const yearGroups = {};
+      songList.forEach(s => {
+        const y = s.year ? String(s.year) : "不明";
+        if (!yearGroups[y]) yearGroups[y] = [];
+        yearGroups[y].push(s);
+      });
+      const yearRanks = {};
+      Object.values(yearGroups).forEach(group => {
+        group.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        group.forEach((s, idx) => { yearRanks[s.id] = { rank: idx + 1, total: group.length, year: s.year }; });
+      });
+
+      const genreSongMap = {};
+      songList.forEach(s => {
+        const genres = normalizeGenres(s);
+        genres.forEach(g => {
+          if (!genreSongMap[g]) genreSongMap[g] = [];
+          genreSongMap[g].push(s);
+        });
+      });
+      const genreRanksAll = {};
+      Object.entries(genreSongMap).forEach(([genre, gSongs]) => {
+        gSongs.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        gSongs.forEach((s, idx) => {
+          if (!genreRanksAll[s.id]) genreRanksAll[s.id] = {};
+          genreRanksAll[s.id][genre] = { rank: idx + 1, total: gSongs.length };
+        });
+      });
+
+      return { playRanks, timeRanks, weeklyRanks, monthlyRanks, generationRanks, yearRanks, rankDiffs, genreRanksAll };
+    }
+
+    function renderSearchResults(query) {
+      const results = $("searchResults");
+      results.replaceChildren();
+
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) {
+        results.classList.add("hidden");
+        $("searchNote").textContent = `全${formatNumber(Object.keys(allSongs).length)}曲から検索できます。`;
+        return;
+      }
+
+      const matches = Object.entries(allSongs)
+        .filter(([id, song]) => {
+          const title = String(song?.title || "").toLowerCase();
+          const artist = splitArtistTitle(song?.title || "").artist.toLowerCase();
+          const genres = normalizeGenres(song).join(" ").toLowerCase();
+          return title.includes(q) || artist.includes(q) || genres.includes(q) || id.includes(q);
+        })
+        .map(([id, song]) => ({
+          id,
+          song,
+          rank: playRankMap[id]?.rank ?? null
+        }))
+        .sort((a, b) => {
+          const at = String(a.song?.title || "").toLowerCase();
+          const bt = String(b.song?.title || "").toLowerCase();
+          const ar = a.rank ?? Number.MAX_SAFE_INTEGER;
+          const br = b.rank ?? Number.MAX_SAFE_INTEGER;
+          return (ar - br) || at.localeCompare(bt);
+        })
+        .slice(0, 40);
+
+      results.classList.remove("hidden");
+      if (!matches.length) {
+        results.innerHTML = `<div class="search-empty">該当する曲が見つかりません。</div>`;
+        $("searchNote").textContent = "検索結果 0件";
+        return;
+      }
+
+      $("searchNote").textContent = `${formatNumber(matches.length)}件を表示（最大40件）。`;
+
+      for (const item of matches) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "search-result";
+
+        const img = document.createElement("img");
+        img.className = "search-result-thumb";
+        img.alt = "";
+        img.loading = "lazy";
+        img.src = item.song?.youtubeId
+          ? `https://img.youtube.com/vi/${encodeURIComponent(item.song.youtubeId)}/mqdefault.jpg`
+          : "";
+        img.addEventListener("error", () => { img.style.visibility = "hidden"; });
+
+        const main = document.createElement("div");
+        main.className = "search-result-main";
+        const parsed = splitArtistTitle(item.song?.title || "");
+        main.innerHTML = `
+          <div class="search-result-title">${escapeHtml(parsed.song || item.song?.title || "Untitled")}</div>
+          <div class="search-result-sub">${escapeHtml(parsed.artist || "Unknown artist")} · ${escapeHtml(normalizeGenres(item.song).join(", "))}</div>
+        `;
+
+        const rank = document.createElement("div");
+        rank.className = "search-result-rank";
+        rank.innerHTML = item.rank
+          ? `#${formatNumber(item.rank)}<br><span style="color:var(--muted);font-weight:500">${formatNumber(item.song?.playCount)} plays</span>`
+          : "—";
+
+        button.append(img, main, rank);
+        button.addEventListener("click", () => {
+          const url = new URL(location.href);
+          url.searchParams.set("id", item.id);
+          url.searchParams.delete("artist");
+          url.searchParams.delete("genre");
+          url.searchParams.delete("year");
+          history.pushState({}, "", url);
+          $("songSearch").value = "";
+          renderSearchResults("");
+          switchView("song");
+          loadSong(item.id);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        results.appendChild(button);
+      }
+    }
+
+    async function loadAllData() {
+      const [songs, dailyHistory, analyticsHistory] = await Promise.all([
+        fetchJson("music_chart/songs"),
+        fetchJson("music_chart/daily_history"),
+        fetchJson("music_chart/analytics_history")
+      ]);
+      allSongs = songs && typeof songs === "object" ? songs : {};
+      allHistoryDaily = dailyHistory && typeof dailyHistory === "object" ? dailyHistory : {};
+      allHistoryAnalytics = analyticsHistory && typeof analyticsHistory === "object" ? analyticsHistory : {};
+      
+      const computedRanks = calculateAllRanks(allSongs, allHistoryDaily);
+      playRankMap = computedRanks.playRanks;
+      timeRankMap = computedRanks.timeRanks;
+      window.computedRanksCache = computedRanks;
+
+      $("searchNote").textContent = `全${formatNumber(Object.keys(allSongs).length)}曲から検索できます。`;
+    }
+
+    function showError(message) {
+      $("loading").classList.add("hidden");
+      $("content").classList.add("hidden");
+      $("error").classList.remove("hidden");
+      $("error").innerHTML = `<strong>Could not load data</strong>${message}`;
+      $("status").textContent = "Firebase read failed";
+    }
+
+    async function fetchJson(path) {
+      let url;
+      let cacheMode;
+
+      if (DATA_SOURCE === "static") {
+        // Static snapshot files mirror the three RTDB nodes used by this page.
+        const staticFiles = {
+          "music_chart/songs": `${STATIC_DATA_BASE}/songs.json?v=${encodeURIComponent(ncsSnapshotVersion)}`,
+          "music_chart/daily_history": `${STATIC_DATA_BASE}/daily_history.json?v=${encodeURIComponent(ncsSnapshotVersion)}`,
+          "music_chart/analytics_history": `${STATIC_DATA_BASE}/analytics_history.json?v=${encodeURIComponent(ncsSnapshotVersion)}`
+        };
+        url = staticFiles[path];
+        if (!url) throw new Error(`No static snapshot is configured for ${path}`);
+        cacheMode = "default";
+      } else {
+        url = `${FIREBASE_BASE}/${path}.json`;
+        cacheMode = "no-store";
+      }
+
+      const response = await fetch(url, { cache: cacheMode });
+      if (!response.ok) {
+        if (response.status === 404) return null;
+        throw new Error(`HTTP ${response.status} while reading ${url}`);
+      }
+      return response.json();
+    }
+
+    function extractSongCombinedHistory(analyticsHistory, dailyHistory, songId) {
+      const combinedMap = new Map();
+
+      if (analyticsHistory && typeof analyticsHistory === "object") {
+        for (const [date, day] of Object.entries(analyticsHistory)) {
+          if (!day || typeof day !== "object") continue;
+          const record = day?.songs?.[songId];
+          if (!record || typeof record !== "object") continue;
+
+          const plays = Number(record.playCount);
+          const orderNum = Number(record.order);
+          const rank = Number.isFinite(orderNum) ? orderNum + 1 : null;
+
+          combinedMap.set(date, {
+            date,
+            plays: Number.isFinite(plays) ? plays : null,
+            rank: rank,
+            totalWatchTime: Number(record.totalWatchTime),
+            timestamp: Number(day.timestamp) || 0,
+            sourceType: 'analytics'
+          });
+        }
+      }
+
+      if (dailyHistory && typeof dailyHistory === "object") {
+        for (const [date, day] of Object.entries(dailyHistory)) {
+          if (!day || typeof day !== "object") continue;
+          const record = day?.songs?.[songId];
+          if (!record || typeof record !== "object") continue;
+
+          const plays = Number(record.playCount);
+          const orderNum = Number(record.order);
+          const rank = Number.isFinite(orderNum) ? orderNum + 1 : null;
+
+          const existing = combinedMap.get(date) || {};
+          combinedMap.set(date, {
+            date,
+            plays: Number.isFinite(plays) ? plays : (existing.plays ?? null),
+            rank: rank !== null ? rank : (existing.rank ?? null),
+            totalWatchTime: Number(record.totalWatchTime) || (existing.totalWatchTime ?? null),
+            timestamp: Number(day.timestamp) || (existing.timestamp ?? 0),
+            sourceType: 'daily'
+          });
+        }
+      }
+
+      const rows = Array.from(combinedMap.values());
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+      return rows;
+    }
+
+    function getAddedDate(rows) {
+      if (!rows || !rows.length) return "—";
+      const validRows = rows.filter(r => r.plays !== null || r.rank !== null);
+      if (!validRows.length) return "—";
+      return formatDate(validRows[0].date);
+    }
+
+    function fillMissingDates(rows, valueKey) {
+      if (!rows.length) return [];
+      const dataMap = new Map(rows.map(r => [r.date, r]));
+      const filled = [];
+      
+      const curr = new Date(`${rows[0].date}T00:00:00Z`);
+      const end = new Date(`${rows[rows.length - 1].date}T00:00:00Z`);
+
+      while (curr <= end) {
+        const dateStr = curr.toISOString().split('T')[0];
+        if (dataMap.has(dateStr)) {
+          filled.push(dataMap.get(dateStr));
+        } else {
+          const emptyObj = { date: dateStr, sourceType: 'filled' };
+          emptyObj[valueKey] = null;
+          filled.push(emptyObj);
+        }
+        curr.setUTCDate(curr.getUTCDate() + 1);
+      }
+      return filled;
+    }
+
+    function formatDate(dateString) {
+      const d = new Date(`${dateString}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return dateString;
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function daysBetween(a, b) {
+      const da = new Date(`${a}T00:00:00Z`);
+      const db = new Date(`${b}T00:00:00Z`);
+      return Math.round((db - da) / 86400000);
+    }
+
+    function predictFuturePlays(rows) {
+      const validRows = rows.filter(r => r.plays !== null);
+      if (validRows.length < 2) return "—";
+      
+      const firstDate = new Date(`${validRows[0].date}T00:00:00Z`);
+      const points = validRows.map(r => {
+        const d = new Date(`${r.date}T00:00:00Z`);
+        const x = Math.round((d - firstDate) / 86400000);
+        return { x, y: r.plays };
+      });
+
+      const n = points.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (const p of points) {
+        sumX += p.x; sumY += p.y; sumXY += p.x * p.y; sumXX += p.x * p.x;
+      }
+
+      const denominator = (n * sumXX - sumX * sumX);
+      if (denominator === 0) return "—";
+
+      const slope = (n * sumXY - sumX * sumY) / denominator;
+      const intercept = (sumY - slope * sumX) / n;
+
+      const lastX = points[points.length - 1].x;
+      const targetX = lastX + 30;
+      const predicted = Math.max(points[points.length - 1].y, Math.round(slope * targetX + intercept));
+
+      return formatNumber(predicted);
+    }
+
+    function renderHistorySummary(rows) {
+      const validRows = rows.filter(r => r.plays !== null);
+      if (!validRows.length) {
+        $("observationCount").textContent = "0";
+        $("observationRange").textContent = "No stored snapshots";
+        $("maxDailyIncrease").textContent = "—";
+        $("maxDailyIncreaseDate").textContent = "—";
+        $("latestSnapshot").textContent = "—";
+        $("latestSnapshotDate").textContent = "—";
+        $("predictedPlays").textContent = "—";
+        return;
+      }
+
+      let maxIncrease = null;
+      for (let i = 1; i < validRows.length; i++) {
+        const gapDays = daysBetween(validRows[i - 1].date, validRows[i].date);
+        if (gapDays !== 1) continue;
+        const delta = validRows[i].plays - validRows[i - 1].plays;
+        if (!maxIncrease || delta > maxIncrease.delta) {
+          maxIncrease = { delta, date: validRows[i].date };
+        }
+      }
+
+      $("observationCount").textContent = formatNumber(validRows.length);
+      $("observationRange").textContent = `${formatDate(validRows[0].date)} → ${formatDate(validRows[validRows.length - 1].date)}`;
+      $("maxDailyIncrease").textContent = maxIncrease ? `${maxIncrease.delta >= 0 ? '+' : ''}${formatNumber(maxIncrease.delta)}` : "—";
+      $("maxDailyIncreaseDate").textContent = maxIncrease ? formatDate(maxIncrease.date) : "Not enough consecutive daily data";
+      $("latestSnapshot").textContent = formatNumber(validRows[validRows.length - 1].plays);
+      $("latestSnapshotDate").textContent = formatDate(validRows[validRows.length - 1].date);
+      $("predictedPlays").textContent = predictFuturePlays(rows);
+    }
+    
+    function csvEscape(value) {
+      let text = String(value ?? "");
+    
+      // Excel等での数式実行を防止
+      if (/^[\t ]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+    
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+    
+    function exportRecentHistoryCsv() {
+      const rows = currentHistoryRows.filter(
+        row => row.plays !== null && row.plays !== undefined
+      );
+    
+      if (!rows.length) {
+        alert("CSVに出力できる履歴データがありません。");
+        return;
+      }
+    
+      const song = currentHistorySong || {};
+      const parsed = splitArtistTitle(song.title || "");
+    
+      const songTitle = parsed.song || song.title || "Unknown";
+      const artist = parsed.artist || "Unknown artist";
+    
+      const header = [
+        "date",
+        "song",
+        "artist",
+        "song_id",
+        "play_count",
+        "daily_change",
+        "source",
+        "rank",
+        "total_watch_time_seconds",
+        "timestamp"
+      ];
+    
+      const data = rows.map((row, index) => {
+        const previous = index > 0 ? rows[index - 1] : null;
+    
+        const consecutive =
+          previous && daysBetween(previous.date, row.date) === 1;
+    
+        const dailyChange = consecutive
+          ? row.plays - previous.plays
+          : "";
+    
+        const textValues = [
+          row.date,
+          songTitle,
+          artist,
+          currentHistorySongId
+        ];
+    
+        const numericValues = [
+          row.plays,
+          dailyChange,
+          row.sourceType === "analytics" ? "Analytics" : "Player",
+          row.rank ?? "",
+          row.totalWatchTime ?? "",
+          row.timestamp || ""
+        ];
+    
+        return [
+          ...textValues.map(csvEscape),
+          numericValues[0],
+          numericValues[1],
+          csvEscape(numericValues[2]),
+          numericValues[3],
+          numericValues[4],
+          numericValues[5]
+        ].join(",");
+      });
+    
+      const csv = "\uFEFF" +
+        [header.map(csvEscape).join(","), ...data].join("\r\n");
+    
+      const blob = new Blob(
+        [csv],
+        { type: "text/csv;charset=utf-8;" }
+      );
+    
+      const url = URL.createObjectURL(blob);
+    
+      const link = document.createElement("a");
+      const safeId = String(currentHistorySongId || "song")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+    
+      link.href = url;
+      link.download = `ncs_history_${safeId}.csv`;
+    
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    
+      URL.revokeObjectURL(url);
+    }
+
+    function renderRecentHistory(rows) {
+      const validRows = rows.filter(r => r.plays !== null);
+      const recent = validRows.slice(-10).reverse();
+      if (!recent.length) {
+        $("historyTableWrap").textContent = "No history is available for this song.";
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.className = "history-table";
+      table.innerHTML = `<thead><tr><th>Date</th><th>Play Count</th><th>Daily Change</th><th>Source</th></tr></thead>`;
+      const tbody = document.createElement("tbody");
+
+      for (const row of recent) {
+        const originalIndex = validRows.indexOf(row);
+        const prev = originalIndex > 0 ? validRows[originalIndex - 1] : null;
+        const consecutive = prev && daysBetween(prev.date, row.date) === 1;
+        let deltaText = "—";
+        let deltaClass = "delta-none";
+        if (consecutive) {
+          const delta = row.plays - prev.plays;
+          deltaText = `${delta >= 0 ? '+' : ''}${formatNumber(delta)}`;
+          deltaClass = delta > 0 ? "delta-up" : delta < 0 ? "delta-down" : "delta-none";
+        }
+
+        const sourceBadge = row.sourceType === 'analytics'
+          ? '<span class="badge-source badge-analytics">Analytics</span>'
+          : '<span class="badge-source badge-daily">Player</span>';
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${escapeHtml(formatDate(row.date))}</td><td>${escapeHtml(formatNumber(row.plays))}</td><td class="${deltaClass}">${escapeHtml(deltaText)}</td><td>${sourceBadge}</td>`;
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      $("historyTableWrap").replaceChildren(table);
+    }
+
+    function renderPlayChart(rows) {
+      if (playChartInstance) { playChartInstance.destroy(); playChartInstance = null; }
+
+      const filledRows = fillMissingDates(rows, 'plays');
+      const ctx = $('playChartCanvas').getContext('2d');
+      if (!filledRows.length) return;
+
+      const labels = filledRows.map(r => formatDate(r.date));
+      const data = filledRows.map(r => r.plays);
+
+      playChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '視聴回数',
+            data: data,
+            borderColor: '#7dd3fc',
+            backgroundColor: 'rgba(125, 211, 252, 0.1)',
+            borderWidth: 2,
+            pointRadius: filledRows.length > 60 ? 1 : 3,
+            pointHoverRadius: 6,
+            fill: true,
+            tension: 0.1,
+            spanGaps: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.raw === null) return null;
+                  return ` 視聴回数: ${formatNumber(ctx.raw)}`;
+                }
+              }
+            },
+            zoom: {
+              pan: { enabled: true, mode: 'x' },
+              zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#98a2b3' }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: {
+                color: '#98a2b3',
+                callback: (val) => formatNumber(val)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderRankChart(rows) {
+      if (rankChartInstance) { rankChartInstance.destroy(); rankChartInstance = null; }
+
+      const filledRows = fillMissingDates(rows, 'rank');
+      const ctx = $('rankChartCanvas').getContext('2d');
+      if (!filledRows.length) return;
+
+      const labels = filledRows.map(r => formatDate(r.date));
+      const rankData = filledRows.map(r => r.rank);
+
+      const datasets = [{
+        label: '好き度順位',
+        data: rankData,
+        borderColor: '#7dd3fc',
+        backgroundColor: '#7dd3fc',
+        borderWidth: 2,
+        pointRadius: (ctx) => {
+          const val = ctx.dataset.data[ctx.dataIndex];
+          return val === null ? 0 : (filledRows.length > 60 ? 2 : 4);
+        },
+        pointHoverRadius: 6,
+        tension: 0.1,
+        spanGaps: true
+      }];
+
+      const windowSize = 14;
+      if (showMovingAverage && filledRows.length >= windowSize) {
+        const maData = filledRows.map((_, i) => {
+          if (i < windowSize - 1) return null;
+          const slice = filledRows.slice(i - windowSize + 1, i + 1);
+          const validRanks = slice.map(r => r.rank).filter(r => r !== null && Number.isFinite(r));
+          if (validRanks.length === 0) return null;
+          const sum = validRanks.reduce((a, b) => a + b, 0);
+          return sum / validRanks.length;
+        });
+
+        datasets.push({
+          label: '14日移動平均',
+          data: maData,
+          borderColor: '#a78bfa',
+          borderDash: [5, 5],
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.2,
+          spanGaps: true
+        });
+      }
+
+      rankChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: labels, datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, labels: { color: '#98a2b3' } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.raw === null || ctx.raw === undefined) return null;
+                  return ` ${ctx.dataset.label}: #${formatNumber(Math.round(ctx.raw * 10) / 10)}位`;
+                }
+              }
+            },
+            zoom: {
+              pan: { enabled: true, mode: 'x' },
+              zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#98a2b3' }
+            },
+            y: {
+              reverse: true,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#98a2b3', stepSize: 1, callback: (val) => `#${formatNumber(val)}` }
+            }
+          }
+        }
+      });
+    }
+
+    const PLAY_MILESTONES = [10, 20, 50, 100, 200, 300, 400, 500];
+    const TIME_MILESTONES = [
+      { label: "1時間", seconds: 3600 },
+      { label: "3時間", seconds: 10800 },
+      { label: "6時間", seconds: 21600 },
+      { label: "12時間", seconds: 43200 },
+      { label: "24時間", seconds: 86400 }
+    ];
+
+    function getMilestoneState(milestone, currentPlays, rows) {
+      const validRows = rows.filter(r => r.plays !== null);
+      const achievedNow = Number.isFinite(currentPlays) && currentPlays >= milestone;
+      let observed = null;
+      let previous = null;
+
+      for (let i = 0; i < validRows.length; i++) {
+        if (validRows[i].plays >= milestone) {
+          observed = validRows[i];
+          previous = i > 0 ? validRows[i - 1] : null;
+          break;
+        }
+      }
+
+      if (observed) {
+        if (previous && previous.plays < milestone && daysBetween(previous.date, observed.date) === 1) {
+          return { achieved: true, label: formatDate(observed.date), detail: `Observed crossing on ${formatDate(observed.date)}` };
+        }
+        if (previous && previous.plays < milestone) {
+          return { achieved: true, label: `${formatDate(previous.date)}–${formatDate(observed.date)}`, detail: 'Exact date unknown' };
+        }
+        return { achieved: true, label: formatDate(observed.date), detail: 'First stored snapshot' };
+      }
+
+      if (achievedNow) return { achieved: true, label: 'Reached live', detail: 'Live value is at/above milestone' };
+      return { achieved: false, label: 'Not yet', detail: '' };
+    }
+
+    function getTimeMilestoneState(targetSeconds, currentWatchTime, rows) {
+      const achievedNow = Number.isFinite(currentWatchTime) && currentWatchTime >= targetSeconds;
+      let observed = null;
+
+      for (let i = 0; i < rows.length; i++) {
+        if (Number.isFinite(rows[i].totalWatchTime) && rows[i].totalWatchTime >= targetSeconds) {
+          observed = rows[i];
+          break;
+        }
+      }
+
+      if (observed) return { achieved: true, label: formatDate(observed.date), detail: `Recorded on ${formatDate(observed.date)}` };
+      if (achievedNow) return { achieved: true, label: 'Reached live', detail: 'Achieved in live play data' };
+      return { achieved: false, label: 'Not yet', detail: '' };
+    }
+
+    function renderMilestones(song, rows) {
+      const currentPlays = Number(song.playCount);
+      const songDuration = Number(song.duration) || 0;
+      const currentWatchTime = Number.isFinite(Number(song.totalWatchTime)) 
+        ? Number(song.totalWatchTime) 
+        : currentPlays * songDuration;
+
+      const playGrid = $("playMilestonesGrid");
+      playGrid.replaceChildren();
+      for (const milestone of PLAY_MILESTONES) {
+        const state = getMilestoneState(milestone, currentPlays, rows);
+        const card = document.createElement('div');
+        card.className = `milestone-card${state.achieved ? ' achieved' : ''}`;
+        card.innerHTML = `<div class="m-value">${escapeHtml(formatNumber(milestone))}回</div><div class="m-status">${escapeHtml(state.label)}${state.achieved && state.detail ? `<br>${escapeHtml(state.detail)}` : ''}</div>`;
+        playGrid.appendChild(card);
+      }
+
+      const timeGrid = $("timeMilestonesGrid");
+      timeGrid.replaceChildren();
+      for (const item of TIME_MILESTONES) {
+        const state = getTimeMilestoneState(item.seconds, currentWatchTime, rows);
+        const card = document.createElement('div');
+        card.className = `milestone-card${state.achieved ? ' achieved' : ''}`;
+        card.innerHTML = `<div class="m-value">${escapeHtml(item.label)}</div><div class="m-status">${escapeHtml(state.label)}${state.achieved && state.detail ? `<br>${escapeHtml(state.detail)}` : ''}</div>`;
+        timeGrid.appendChild(card);
+      }
+    }
+
+    function renderCongrats(song, rows) {
+      const validRows = rows.filter(r => r.plays !== null);
+      const current = Number(song.playCount);
+      const candidates = PLAY_MILESTONES.filter(n => Number.isFinite(current) && current >= n);
+      const box = $("congrats");
+      box.classList.add('hidden');
+      box.replaceChildren();
+      if (!candidates.length) return;
+
+      const reached = candidates[candidates.length - 1];
+      const latestRow = validRows.length ? validRows[validRows.length - 1] : null;
+      const exactObserved = validRows.some(r => r.plays >= reached);
+      const isLiveAhead = latestRow && current > latestRow.plays && current >= reached && !exactObserved;
+
+      const title = document.createElement('div');
+      title.className = 'congrats-title';
+      title.textContent = `🎉 Congrats!! ${song.title || 'This song'} reached ${formatNumber(reached)} plays!!!`;
+      box.appendChild(title);
+
+      const sub = document.createElement('div');
+      sub.className = 'congrats-sub';
+      if (isLiveAhead) {
+        sub.textContent = `The live Firebase value has reached ${formatNumber(current)} plays.`;
+      } else {
+        const state = getMilestoneState(reached, current, validRows);
+        sub.textContent = state.detail || 'This milestone is recorded in history.';
+      }
+      box.appendChild(sub);
+      box.classList.remove('hidden');
+    }
+
+    function renderThumbnail(song) {
+      const wrap = $('thumbWrap');
+      wrap.replaceChildren();
+      const id = song.youtubeId;
+      if (!id) {
+        const fallback = document.createElement('div');
+        fallback.className = 'thumb-fallback';
+        fallback.textContent = 'No YouTube thumbnail available';
+        wrap.appendChild(fallback);
+        return;
+      }
+      const img = document.createElement('img');
+      img.className = 'thumb';
+      img.alt = `${song.title || 'Song'} thumbnail`;
+      img.loading = 'eager';
+      img.src = `https://img.youtube.com/vi/${encodeURIComponent(id)}/maxresdefault.jpg`;
+      img.addEventListener('error', () => {
+        if (img.dataset.fallback === '1') {
+          wrap.replaceChildren();
+          const fallback = document.createElement('div');
+          fallback.className = 'thumb-fallback';
+          fallback.textContent = 'Thumbnail unavailable';
+          wrap.appendChild(fallback);
+          return;
+        }
+        img.dataset.fallback = '1';
+        img.src = `https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+      });
+      wrap.appendChild(img);
+    }
+
+    function renderSong(song, songId, historyRows) {
+      currentHistoryRows = historyRows;
+      currentHistorySong = song;
+      currentHistorySongId = songId;
+      const parsed = splitArtistTitle(song.title);
+      const moods = normalizeMoods(song.moods);
+      const genres = normalizeGenres(song);
+
+      $("title").textContent = parsed.song || song.title || "Untitled";
+      $("artist").textContent = parsed.artist || "Unknown artist";
+      renderThumbnail(song);
+      renderCongrats(song, historyRows);
+      $("playCount").textContent = formatNumber(song.playCount);
+      $("watchTime").textContent = formatSeconds(song.totalWatchTime);
+
+      const rCache = window.computedRanksCache || {};
+      const playRank = rCache.playRanks?.[songId];
+      const timeRank = rCache.timeRanks?.[songId];
+      const weeklyRank = rCache.weeklyRanks?.[songId];
+      const monthlyRank = rCache.monthlyRanks?.[songId];
+      const genRank = rCache.generationRanks?.[songId];
+      const yearRank = rCache.yearRanks?.[songId];
+      const rankDiff = rCache.rankDiffs?.[songId];
+      const genreRanks = rCache.genreRanksAll?.[songId] || {};
+
+      $("playRank").textContent = playRank ? `#${formatNumber(playRank.rank)}` : "—";
+      $("playRankCaption").textContent = playRank ? `out of ${formatNumber(playRank.total)} songs` : "";
+
+      const personalOrder = Number(song.order);
+      const personalRank = Number.isFinite(personalOrder) ? personalOrder + 1 : null;
+      $("personalRank").textContent = personalRank ? `#${formatNumber(personalRank)}` : "—";
+
+      $("timeRank").textContent = timeRank ? `#${formatNumber(timeRank.rank)}` : "—";
+      $("timeRankCaption").textContent = timeRank ? `out of ${formatNumber(timeRank.total)} songs` : "";
+
+      $("weeklyRank").textContent = weeklyRank ? `#${formatNumber(weeklyRank)}` : "—";
+      $("weeklyRankCaption").textContent = weeklyRank ? "直近1週間の増加順位" : "データなし";
+
+      $("monthlyRank").textContent = monthlyRank ? `#${formatNumber(monthlyRank)}` : "—";
+      $("monthlyRankCaption").textContent = monthlyRank ? "直近1ヶ月の増加順位" : "データなし";
+
+      const genVal = song.generation !== undefined ? song.generation : "未設定";
+      $("generationRank").textContent = genRank ? `#${formatNumber(genRank.rank)}` : "—";
+      $("generationRankCaption").textContent = `第 ${genVal} 世代 (全${genRank?.total || 0}曲中)`;
+
+      if (rankDiff !== undefined) {
+        const sign = rankDiff > 0 ? "+" : "";
+        $("rankDiff").textContent = `${sign}${formatNumber(rankDiff)}`;
+        $("rankDiff").style.color = rankDiff > 0 ? "var(--good)" : rankDiff < 0 ? "var(--danger)" : "var(--text)";
+        $("rankDiffCaption").textContent = rankDiff > 0 ? "順位上昇！" : rankDiff < 0 ? "順位下降" : "変動なし";
+      } else {
+        $("rankDiff").textContent = "—";
+      }
+
+      const songYear = song.year || "不明";
+      $("yearRank").textContent = yearRank ? `#${formatNumber(yearRank.rank)}` : "—";
+      $("yearRankCaption").textContent = `${songYear}年リリース (全${yearRank?.total || 0}曲中)`;
+
+      const genreContainer = $("genreRanksContainer");
+      genreContainer.replaceChildren();
+      if (Object.keys(genreRanks).length > 0) {
+        const listDiv = document.createElement("div");
+        listDiv.style.display = "flex";
+        listDiv.style.flexDirection = "column";
+        listDiv.style.gap = "4px";
+        for (const [gName, gInfo] of Object.entries(genreRanks)) {
+          const item = document.createElement("div");
+          item.style.fontSize = "14px";
+          item.innerHTML = `<b>${escapeHtml(gName)}</b>: #${formatNumber(gInfo.rank)} <span style="font-size:11px; color:var(--muted);">(全${gInfo.total}曲)</span>`;
+          listDiv.appendChild(item);
+        }
+        genreContainer.appendChild(listDiv);
+      } else {
+        genreContainer.textContent = "—";
+      }
+
+      const genreTagsWrap = $("genreTagsWrap");
+      genreTagsWrap.replaceChildren();
+      genres.forEach(g => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = `Genre: ${g}`;
+        genreTagsWrap.appendChild(tag);
+      });
+
+      $("year").textContent = song.year ?? "—";
+      $("generation").textContent = song.generation !== undefined ? `第 ${song.generation} 世代` : "—";
+      $("addedDate").textContent = getAddedDate(historyRows);
+      $("duration").textContent = formatDuration(song.duration);
+      $("songId").textContent = song.id ?? songId;
+      $("youtubeId").textContent = song.youtubeId ?? "—";
+      $("order").textContent = personalRank ? `#${formatNumber(personalRank)}` : "—";
+      $("sourcePath").textContent = `music_chart/songs/${songId}`;
+
+      const moodsEl = $("moods");
+      moodsEl.replaceChildren();
+      for (const mood of moods) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = mood;
+        moodsEl.appendChild(tag);
+      }
+
+      const yt = song.youtubeId ? `https://www.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}` : "#";
+      $("youtubeLink").href = yt;
+      if (!song.youtubeId) $("youtubeLink").style.display = "none";
+
+      if (DATA_SOURCE === "static") {
+        $("firebaseLink").href = `${STATIC_DATA_BASE}/songs.json`;
+        $("firebaseLink").textContent = "View static data";
+      } else {
+        $("firebaseLink").href = `${FIREBASE_BASE}/music_chart/songs/${encodeURIComponent(songId)}.json`;
+        $("firebaseLink").textContent = "View Firebase data";
+      }
+
+      renderHistorySummary(historyRows);
+      renderPlayChart(historyRows);
+      renderRankChart(historyRows);
+      renderRecentHistory(historyRows);
+      renderMilestones(song, historyRows);
+
+      $("loading").classList.add("hidden");
+      $("error").classList.add("hidden");
+      $("content").classList.remove("hidden");
+      $("status").textContent = `${DATA_SOURCE === "static" ? "Static snapshot" : "Live Firebase data"} + ${historyRows.length} history snapshots`;
+    }
+
+    async function loadSong(forcedSongId = null) {
+      const params = new URLSearchParams(location.search);
+      const songId = forcedSongId || params.get("id") || DEFAULT_SONG_ID;
+      try {
+        // loadAllData() で取得済みのデータを再利用する。
+        // 曲を切り替えるたびに履歴全体を再ダウンロードしない。
+        if (!Object.keys(allSongs).length) {
+          await loadAllData();
+        }
+
+        const song = allSongs[songId];
+        if (!song || typeof song !== "object") throw new Error("No song data was returned.");
+
+        const historyRows = extractSongCombinedHistory(
+          allHistoryAnalytics,
+          allHistoryDaily,
+          songId
+        );
+        renderSong(song, songId, historyRows);
+      } catch (error) {
+        showError(
+          `${DATA_SOURCE === "static" ? "静的JSON" : "Firebase RTDB"}から楽曲データまたは履歴を取得できませんでした。<br>` +
+          `<small>${escapeHtml(error.message)}</small><br><br>` +
+          `Song: <code>music_chart/songs/${escapeHtml(songId)}</code>`
+        );
+      }
+    }
+
+    // ==========================================
+    // 新規追加：3つの分野（アーティスト・ジャンル・リリース年）のロジック
+    // ==========================================
+
+    function switchView(viewName) {
+      const tabs = document.querySelectorAll(".nav-tab");
+      tabs.forEach(t => {
+        if (t.dataset.view === viewName) t.classList.add("active");
+        else t.classList.remove("active");
+      });
+
+      const content = $("content");
+      const listView = $("listViewContainer");
+      const searchPanel = $("searchPanelContainer");
+
+      if (viewName === "song") {
+        listView.classList.add("hidden");
+        content.classList.remove("hidden");
+        searchPanel.classList.remove("hidden");
+      } else {
+        content.classList.add("hidden");
+        searchPanel.classList.add("hidden");
+        listView.classList.remove("hidden");
+        
+        if (viewName === "artists") renderArtistsIndex();
+        else if (viewName === "genres") renderGenresIndex();
+        else if (viewName === "years") renderYearsIndex();
+        else if (viewName === "generations") renderGenerationsIndex();
+      }
+    }
+
+    // 1. アーティストページの実装
+    function renderArtistsIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const artistMap = {};
+      for (const [sId, song] of Object.entries(allSongs)) {
+        const artists = extractArtists(song.title);
+        artists.forEach(artist => {
+          if (!artistMap[artist]) artistMap[artist] = [];
+          artistMap[artist].push({ id: sId, ...song });
+        });
+      }
+
+      const artistSummary = Object.entries(artistMap).map(([name, songs]) => {
+        let totalPlays = 0;
+        let totalWatchTime = 0;
+        let mostPopularSong = songs[0];
+        let maxPlays = -1;
+
+        songs.forEach(s => {
+          const plays = Number(s.playCount || 0);
+          totalPlays += plays;
+          totalWatchTime += Number(s.totalWatchTime || 0);
+          if (plays > maxPlays) {
+            maxPlays = plays;
+            mostPopularSong = s;
+          }
+        });
+
+        return {
+          name,
+          songCount: songs.length,
+          totalPlays,
+          totalWatchTime,
+          mostPopularSong,
+          songs
+        };
+      }).sort((a, b) => b.totalPlays - a.totalPlays);
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>アーティスト一覧 (全 ${artistSummary.length} 組)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      artistSummary.forEach(art => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = art.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${escapeHtml(art.name)}</div>
+          <div class="card-sub">登録曲数: ${formatNumber(art.songCount)}曲 / 総再生: ${formatNumber(art.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => {
+          renderArtistDetail(art);
+        });
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderArtistDetail(art) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      // 再生回数・視聴時間ランキング、1週間・1ヶ月トレンドの算出
+      const sortedByPlays = [...art.songs].sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+      const sortedByTime = [...art.songs].sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+
+      // 1週間・1ヶ月トレンド（dailyHistoryベース）
+      const dates = Object.keys(allHistoryDaily || {}).sort();
+      let weeklySorted = [...art.songs];
+      let monthlySorted = [...art.songs];
+      if (dates.length >= 2) {
+        const latestDate = dates[dates.length - 1];
+        const latestObj = allHistoryDaily[latestDate]?.songs || {};
+        const getBaselineDate = (daysAgo) => {
+          const latestD = new Date(latestDate + "T00:00:00Z");
+          const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+          let best = dates[0];
+          for (const d of dates) {
+            if (d <= targetD.toISOString().split("T")[0]) best = d;
+          }
+          return best;
+        };
+        const wObj = allHistoryDaily[getBaselineDate(7)]?.songs || {};
+        const mObj = allHistoryDaily[getBaselineDate(30)]?.songs || {};
+
+        weeklySorted.sort((a, b) => {
+          const da = (latestObj[a.id]?.playCount ?? a.playCount) - (wObj[a.id]?.playCount ?? 0);
+          const db = (latestObj[b.id]?.playCount ?? b.playCount) - (wObj[b.id]?.playCount ?? 0);
+          return db - da;
+        });
+        monthlySorted.sort((a, b) => {
+          const da = (latestObj[a.id]?.playCount ?? a.playCount) - (mObj[a.id]?.playCount ?? 0);
+          const db = (latestObj[b.id]?.playCount ?? b.playCount) - (mObj[b.id]?.playCount ?? 0);
+          return db - da;
+        });
+      }
+
+      // アーティスト全体の視聴回数グラフ（一部の曲のデータが欠けている場合はa月b日以前の一番新しい視聴回数のデータをその時の視聴回数とみなす補完）
+      const allDatesMap = new Map();
+      const allSongIds = art.songs.map(s => s.id);
+
+      // dailyHistoryとanalyticsHistoryから全日付を収集
+      const dateSet = new Set();
+      [allHistoryDaily, allHistoryAnalytics].forEach(histObj => {
+        if (histObj && typeof histObj === "object") {
+          Object.keys(histObj).forEach(d => dateSet.add(d));
+        }
+      });
+      const sortedDates = Array.from(dateSet).sort();
+
+      const artistHistoryRows = [];
+      const latestSongPlays = {};
+
+      sortedDates.forEach(dateStr => {
+        let dayTotalPlays = 0;
+        allSongIds.forEach(sId => {
+          const dailyVal = allHistoryDaily[dateStr]?.songs?.[sId]?.playCount;
+          const analyticsVal = allHistoryAnalytics[dateStr]?.songs?.[sId]?.playCount;
+          const val = dailyVal ?? analyticsVal;
+          if (val !== undefined && val !== null) {
+            latestSongPlays[sId] = Number(val);
+          }
+          if (latestSongPlays[sId] !== undefined) {
+            dayTotalPlays += latestSongPlays[sId];
+          }
+        });
+        if (Object.keys(latestSongPlays).length > 0) {
+          artistHistoryRows.push({ date: dateStr, plays: dayTotalPlays });
+        }
+      });
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← アーティスト一覧に戻る";
+      backBtn.addEventListener("click", () => renderArtistsIndex());
+      listView.appendChild(backBtn);
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      const ytId = art.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap">
+            <img class="thumb" src="${thumbUrl}" alt="" />
+          </div>
+          <div class="hero-copy">
+            <div class="eyebrow">Artist Profile</div>
+            <h1>${escapeHtml(art.name)}</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(art.songCount)}曲 / 総再生回数: ${formatNumber(art.totalPlays)}回</div>
+          </div>
+        </div>
+        <div class="hero-grid">
+          <div class="stat"><div class="label">Total Plays</div><div class="value">${formatNumber(art.totalPlays)}</div></div>
+          <div class="stat"><div class="label">Total Listening Time</div><div class="value">${formatSeconds(art.totalWatchTime)}</div></div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      // アナリティクス・グラフ表示セクション
+      const chartSec = document.createElement("div");
+      chartSec.className = "section-card";
+      chartSec.style.marginTop = "22px";
+      chartSec.innerHTML = `
+        <h2>アーティスト視聴回数推移</h2>
+        <div class="chart-box" style="margin-top:14px;">
+          <canvas id="artistChartCanvas"></canvas>
+        </div>
+      `;
+      listView.appendChild(chartSec);
+
+      setTimeout(() => {
+        const ctx = $("artistChartCanvas")?.getContext("2d");
+        if (ctx && artistHistoryRows.length > 0) {
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: artistHistoryRows.map(r => formatDate(r.date)),
+              datasets: [{
+                label: `${art.name} 視聴回数合計`,
+                data: artistHistoryRows.map(r => r.plays),
+                borderColor: '#7dd3fc',
+                backgroundColor: 'rgba(125, 211, 252, 0.1)',
+                fill: true,
+                tension: 0.1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { ticks: { color: '#98a2b3' }, grid: { color: 'rgba(255,255,255,.05)' } },
+                y: { ticks: { color: '#98a2b3' }, grid: { color: 'rgba(255,255,255,.05)' } }
+              }
+            }
+          });
+        }
+      }, 50);
+
+      // ランキング＆曲一覧
+      const listSec = document.createElement("div");
+      listSec.className = "section-card";
+      listSec.style.marginTop = "22px";
+      listSec.innerHTML = `
+        <h2>アーティストの楽曲一覧 & ランキング</h2>
+        <div class="ranking-note" style="margin-bottom:14px;">再生回数順に並んでいます。</div>
+        <div class="search-results" style="max-height:none;" id="artistSongsList"></div>
+      `;
+      listView.appendChild(listSec);
+
+      const songListContainer = $("artistSongsList");
+      sortedByPlays.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "search-result";
+        const yId = s.youtubeId;
+        btn.innerHTML = `
+          <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${yId}/mqdefault.jpg` : ""}" alt="" />
+          <div class="search-result-main">
+            <div class="search-result-title">#${idx+1} ${escapeHtml(s.title)}</div>
+            <div class="search-result-sub">再生: ${formatNumber(s.playCount)}回 / 時間: ${formatSeconds(s.totalWatchTime)}</div>
+          </div>
+          <div class="search-result-rank">詳細を見る →</div>
+        `;
+        btn.addEventListener("click", () => {
+          const url = new URL(location.href);
+          url.searchParams.set("id", s.id);
+          history.pushState({}, "", url);
+          switchView("song");
+          loadSong(s.id);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        songListContainer.appendChild(btn);
+      });
+    }
+
+    // 2. ジャンルのページの実装
+    function renderGenresIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const genreMap = {};
+      for (const [sId, song] of Object.entries(allSongs)) {
+        const genres = normalizeGenres(song);
+        genres.forEach(g => {
+          if (!genreMap[g]) genreMap[g] = [];
+          genreMap[g].push({ id: sId, ...song });
+        });
+      }
+
+      const genreSummary = Object.entries(genreMap).map(([name, songs]) => {
+        let totalPlays = 0;
+        let mostPopularSong = songs[0];
+        let maxPlays = -1;
+        songs.forEach(s => {
+          const plays = Number(s.playCount || 0);
+          totalPlays += plays;
+          if (plays > maxPlays) {
+            maxPlays = plays;
+            mostPopularSong = s;
+          }
+        });
+        return { name, songCount: songs.length, totalPlays, mostPopularSong, songs };
+      }).sort((a, b) => b.totalPlays - a.totalPlays);
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>ジャンル一覧 (全 ${genreSummary.length} ジャンル)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      genreSummary.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = g.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${escapeHtml(g.name)}</div>
+          <div class="card-sub">登録曲数: ${formatNumber(g.songCount)}曲 / 総再生: ${formatNumber(g.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => renderGenreDetail(g));
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderGenreDetail(genreObj) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← ジャンル一覧に戻る";
+      backBtn.addEventListener("click", () => renderGenresIndex());
+      listView.appendChild(backBtn);
+
+      let totalPlays = genreObj.totalPlays;
+      const ytId = genreObj.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
+          <div class="hero-copy">
+            <div class="eyebrow">Genre Page</div>
+            <h1>${escapeHtml(genreObj.name)}</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(genreObj.songCount)}曲 / 全体の視聴回数: ${formatNumber(totalPlays)}回</div>
+          </div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      const contentSec = document.createElement("div");
+      contentSec.className = "section-card";
+      contentSec.style.marginTop = "22px";
+      contentSec.innerHTML = `
+        <div class="sort-bar">
+          <h2>${escapeHtml(genreObj.name)}の曲一覧</h2>
+          <div>
+            <label class="label" style="margin-right:6px;">並び替え:</label>
+            <select id="genreSortSelect" class="sort-select">
+              <option value="play">視聴回数ランキング</option>
+              <option value="time">視聴時間ランキング</option>
+              <option value="weekly">直近1週間ランキング</option>
+              <option value="monthly">直近1ヶ月ランキング</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-results" style="max-height:none;" id="genreSongsList"></div>
+      `;
+      listView.appendChild(contentSec);
+
+      const dates = Object.keys(allHistoryDaily || {}).sort();
+      const latestObj = dates.length ? (allHistoryDaily[dates[dates.length - 1]]?.songs || {}) : {};
+      const getBaselineDate = (daysAgo) => {
+        if (!dates.length) return null;
+        const latestD = new Date(dates[dates.length - 1] + "T00:00:00Z");
+        const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+        let best = dates[0];
+        for (const d of dates) {
+          if (d <= targetD.toISOString().split("T")[0]) best = d;
+        }
+        return best;
+      };
+      const wObj = dates.length ? (allHistoryDaily[getBaselineDate(7)]?.songs || {}) : {};
+      const mObj = dates.length ? (allHistoryDaily[getBaselineDate(30)]?.songs || {}) : {};
+
+      const renderSortedGenreSongs = (mode) => {
+        const listContainer = $("genreSongsList");
+        listContainer.replaceChildren();
+
+        const songsCopy = [...genreObj.songs];
+        if (mode === "play") {
+          songsCopy.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        } else if (mode === "time") {
+          songsCopy.sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+        } else if (mode === "weekly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (wObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (wObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        } else if (mode === "monthly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (mObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (mObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        }
+
+        songsCopy.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result";
+          const yId = s.youtubeId;
+          btn.innerHTML = `
+            <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${yId}/mqdefault.jpg` : ""}" alt="" />
+            <div class="search-result-main">
+              <div class="search-result-title">#${idx+1} ${escapeHtml(s.title)}</div>
+              <div class="search-result-sub">再生: ${formatNumber(s.playCount)}回 / 時間: ${formatSeconds(s.totalWatchTime)}</div>
+            </div>
+            <div class="search-result-rank">詳細を見る →</div>
+          `;
+          btn.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("id", s.id);
+            history.pushState({}, "", url);
+            switchView("song");
+            loadSong(s.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          listContainer.appendChild(btn);
+        });
+      };
+
+      renderSortedGenreSongs("play");
+      $("genreSortSelect").addEventListener("change", (e) => {
+        renderSortedGenreSongs(e.target.value);
+      });
+    }
+
+    // 3. リリース年ページの実装
+    function renderYearsIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const yearMap = {};
+      for (const [sId, song] of Object.entries(allSongs)) {
+        const y = song.year ? String(song.year) : "不明";
+        if (!yearMap[y]) yearMap[y] = [];
+        yearMap[y].push({ id: sId, ...song });
+      }
+
+      const yearSummary = Object.entries(yearMap).map(([name, songs]) => {
+        let totalPlays = 0;
+        let mostPopularSong = songs[0];
+        let maxPlays = -1;
+        songs.forEach(s => {
+          const plays = Number(s.playCount || 0);
+          totalPlays += plays;
+          if (plays > maxPlays) {
+            maxPlays = plays;
+            mostPopularSong = s;
+          }
+        });
+        return { name, songCount: songs.length, totalPlays, mostPopularSong, songs };
+      }).sort((a, b) => b.name.localeCompare(a.name));
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>リリース年一覧 (全 ${yearSummary.length} 年)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      yearSummary.forEach(yObj => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = yObj.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${escapeHtml(yObj.name)}年</div>
+          <div class="card-sub">登録曲数: ${formatNumber(yObj.songCount)}曲 / 総再生: ${formatNumber(yObj.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => renderYearDetail(yObj));
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderYearDetail(yearObj) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← リリース年一覧に戻る";
+      backBtn.addEventListener("click", () => renderYearsIndex());
+      listView.appendChild(backBtn);
+
+      let totalPlays = yearObj.totalPlays;
+      const ytId = yearObj.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
+          <div class="hero-copy">
+            <div class="eyebrow">Release Year Page</div>
+            <h1>${escapeHtml(yearObj.name)}年</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(yearObj.songCount)}曲 / 全体の視聴回数: ${formatNumber(totalPlays)}回</div>
+          </div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      const contentSec = document.createElement("div");
+      contentSec.className = "section-card";
+      contentSec.style.marginTop = "22px";
+      contentSec.innerHTML = `
+        <div class="sort-bar">
+          <h2>${escapeHtml(yearObj.name)}年リリースの曲一覧</h2>
+          <div>
+            <label class="label" style="margin-right:6px;">並び替え:</label>
+            <select id="yearSortSelect" class="sort-select">
+              <option value="play">視聴回数ランキング</option>
+              <option value="time">視聴時間ランキング</option>
+              <option value="weekly">直近1週間ランキング</option>
+              <option value="monthly">直近1ヶ月ランキング</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-results" style="max-height:none;" id="yearSongsList"></div>
+      `;
+      listView.appendChild(contentSec);
+
+      const dates = Object.keys(allHistoryDaily || {}).sort();
+      const latestObj = dates.length ? (allHistoryDaily[dates[dates.length - 1]]?.songs || {}) : {};
+      const getBaselineDate = (daysAgo) => {
+        if (!dates.length) return null;
+        const latestD = new Date(dates[dates.length - 1] + "T00:00:00Z");
+        const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+        let best = dates[0];
+        for (const d of dates) {
+          if (d <= targetD.toISOString().split("T")[0]) best = d;
+        }
+        return best;
+      };
+      const wObj = dates.length ? (allHistoryDaily[getBaselineDate(7)]?.songs || {}) : {};
+      const mObj = dates.length ? (allHistoryDaily[getBaselineDate(30)]?.songs || {}) : {};
+
+      const renderSortedYearSongs = (mode) => {
+        const listContainer = $("yearSongsList");
+        listContainer.replaceChildren();
+
+        const songsCopy = [...yearObj.songs];
+        if (mode === "play") {
+          songsCopy.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        } else if (mode === "time") {
+          songsCopy.sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+        } else if (mode === "weekly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (wObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (wObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        } else if (mode === "monthly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (mObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (mObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        }
+
+        songsCopy.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result";
+          const yId = s.youtubeId;
+          btn.innerHTML = `
+            <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${yId}/mqdefault.jpg` : ""}" alt="" />
+            <div class="search-result-main">
+              <div class="search-result-title">#${idx+1} ${escapeHtml(s.title)}</div>
+              <div class="search-result-sub">再生: ${formatNumber(s.playCount)}回 / 時間: ${formatSeconds(s.totalWatchTime)}</div>
+            </div>
+            <div class="search-result-rank">詳細を見る →</div>
+          `;
+          btn.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("id", s.id);
+            history.pushState({}, "", url);
+            switchView("song");
+            loadSong(s.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          listContainer.appendChild(btn);
+        });
+      };
+
+      renderSortedYearSongs("play");
+      $("yearSortSelect").addEventListener("change", (e) => {
+        renderSortedYearSongs(e.target.value);
+      });
+    }
+
+
+    // 4. 世代別ページの実装
+    function renderGenerationsIndex() {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const generationMap = {};
+      for (const [sId, song] of Object.entries(allSongs)) {
+        const rawGeneration = song.generation;
+        const key = rawGeneration !== undefined && rawGeneration !== null && rawGeneration !== ""
+          ? String(rawGeneration)
+          : "未設定";
+        if (!generationMap[key]) generationMap[key] = [];
+        generationMap[key].push({ id: sId, ...song });
+      }
+
+      const generationSummary = Object.entries(generationMap).map(([name, songs]) => {
+        let totalPlays = 0;
+        let totalWatchTime = 0;
+        let mostPopularSong = songs[0];
+        let maxPlays = -1;
+
+        songs.forEach(s => {
+          const plays = Number(s.playCount || 0);
+          totalPlays += plays;
+          totalWatchTime += Number(s.totalWatchTime || 0);
+          if (plays > maxPlays) {
+            maxPlays = plays;
+            mostPopularSong = s;
+          }
+        });
+
+        return { name, songCount: songs.length, totalPlays, totalWatchTime, mostPopularSong, songs };
+      }).sort((a, b) => {
+        if (a.name === "未設定") return 1;
+        if (b.name === "未設定") return -1;
+        const an = Number(a.name);
+        const bn = Number(b.name);
+        if (Number.isFinite(an) && Number.isFinite(bn)) return bn - an;
+        return a.name.localeCompare(b.name, "ja");
+      });
+
+      const header = document.createElement("div");
+      header.className = "section-header-flex";
+      header.innerHTML = `<h2>世代別一覧 (全 ${generationSummary.length} 世代)</h2>`;
+      listView.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      generationSummary.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        const ytId = g.mostPopularSong?.youtubeId;
+        const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : "";
+        const generationLabel = g.name === "未設定" ? "世代未設定" : `第 ${escapeHtml(g.name)} 世代`;
+
+        card.innerHTML = `
+          <img class="card-thumb" src="${thumbUrl}" alt="" loading="lazy" />
+          <div class="card-title">${generationLabel}</div>
+          <div class="card-sub">登録曲数: ${formatNumber(g.songCount)}曲 / 総再生: ${formatNumber(g.totalPlays)}回</div>
+        `;
+        card.addEventListener("click", () => renderGenerationDetail(g));
+        grid.appendChild(card);
+      });
+      listView.appendChild(grid);
+    }
+
+    function renderGenerationDetail(generationObj) {
+      const listView = $("listViewContainer");
+      listView.replaceChildren();
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn";
+      backBtn.style.marginBottom = "16px";
+      backBtn.textContent = "← 世代別一覧に戻る";
+      backBtn.addEventListener("click", () => renderGenerationsIndex());
+      listView.appendChild(backBtn);
+
+      const ytId = generationObj.mostPopularSong?.youtubeId;
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : "";
+      const generationLabel = generationObj.name === "未設定"
+        ? "世代未設定"
+        : `第 ${generationObj.name} 世代`;
+
+      const hero = document.createElement("div");
+      hero.className = "hero";
+      hero.innerHTML = `
+        <div class="hero-main">
+          <div class="thumb-wrap"><img class="thumb" src="${thumbUrl}" alt="" /></div>
+          <div class="hero-copy">
+            <div class="eyebrow">Generation Page</div>
+            <h1>${escapeHtml(generationLabel)}</h1>
+            <div class="subtitle">登録曲数: ${formatNumber(generationObj.songCount)}曲 / 全体の視聴回数: ${formatNumber(generationObj.totalPlays)}回</div>
+          </div>
+        </div>
+        <div class="hero-grid">
+          <div class="stat"><div class="label">Total Plays</div><div class="value">${formatNumber(generationObj.totalPlays)}</div></div>
+          <div class="stat"><div class="label">Total Listening Time</div><div class="value">${formatSeconds(generationObj.totalWatchTime)}</div></div>
+        </div>
+      `;
+      listView.appendChild(hero);
+
+      const contentSec = document.createElement("div");
+      contentSec.className = "section-card";
+      contentSec.style.marginTop = "22px";
+      contentSec.innerHTML = `
+        <div class="sort-bar">
+          <h2>${escapeHtml(generationLabel)}の曲一覧</h2>
+          <div>
+            <label class="label" style="margin-right:6px;">並び替え:</label>
+            <select id="generationSortSelect" class="sort-select">
+              <option value="play">視聴回数ランキング</option>
+              <option value="time">視聴時間ランキング</option>
+              <option value="weekly">直近1週間ランキング</option>
+              <option value="monthly">直近1ヶ月ランキング</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-results" style="max-height:none;" id="generationSongsList"></div>
+      `;
+      listView.appendChild(contentSec);
+
+      const dates = Object.keys(allHistoryDaily || {}).sort();
+      const latestObj = dates.length ? (allHistoryDaily[dates[dates.length - 1]]?.songs || {}) : {};
+      const getBaselineDate = (daysAgo) => {
+        if (!dates.length) return null;
+        const latestD = new Date(dates[dates.length - 1] + "T00:00:00Z");
+        const targetD = new Date(latestD.getTime() - daysAgo * 86400000);
+        let best = dates[0];
+        for (const d of dates) {
+          if (d <= targetD.toISOString().split("T")[0]) best = d;
+        }
+        return best;
+      };
+      const wObj = dates.length ? (allHistoryDaily[getBaselineDate(7)]?.songs || {}) : {};
+      const mObj = dates.length ? (allHistoryDaily[getBaselineDate(30)]?.songs || {}) : {};
+
+      const renderSortedGenerationSongs = (mode) => {
+        const listContainer = $("generationSongsList");
+        listContainer.replaceChildren();
+
+        const songsCopy = [...generationObj.songs];
+        if (mode === "play") {
+          songsCopy.sort((a, b) => Number(b.playCount || 0) - Number(a.playCount || 0));
+        } else if (mode === "time") {
+          songsCopy.sort((a, b) => Number(b.totalWatchTime || 0) - Number(a.totalWatchTime || 0));
+        } else if (mode === "weekly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (wObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (wObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        } else if (mode === "monthly") {
+          songsCopy.sort((a, b) => {
+            const da = (latestObj[a.id]?.playCount ?? a.playCount) - (mObj[a.id]?.playCount ?? 0);
+            const db = (latestObj[b.id]?.playCount ?? b.playCount) - (mObj[b.id]?.playCount ?? 0);
+            return db - da;
+          });
+        }
+
+        songsCopy.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result";
+          const yId = s.youtubeId;
+          btn.innerHTML = `
+            <img class="search-result-thumb" src="${yId ? `https://img.youtube.com/vi/${encodeURIComponent(yId)}/mqdefault.jpg` : ""}" alt="" />
+            <div class="search-result-main">
+              <div class="search-result-title">#${idx + 1} ${escapeHtml(s.title)}</div>
+              <div class="search-result-sub">再生: ${formatNumber(s.playCount)}回 / 時間: ${formatSeconds(s.totalWatchTime)}</div>
+            </div>
+            <div class="search-result-rank">詳細を見る →</div>
+          `;
+          btn.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("id", s.id);
+            history.pushState({}, "", url);
+            switchView("song");
+            loadSong(s.id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          listContainer.appendChild(btn);
+        });
+      };
+
+      renderSortedGenerationSongs("play");
+      $("generationSortSelect").addEventListener("change", (e) => {
+        renderSortedGenerationSongs(e.target.value);
+      });
+    }
+
+    // イベントリスナー設定
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const view = tab.dataset.view;
+        switchView(view);
+      });
+    });
+
+    $("goToHome").addEventListener("click", () => {
+      switchView("song");
+      loadSong(DEFAULT_SONG_ID);
+    });
+
+    $("songSearch").addEventListener("input", (event) => renderSearchResults(event.target.value));
+    $("clearSearch").addEventListener("click", () => {
+      $("songSearch").value = "";
+      renderSearchResults("");
+      $("songSearch").focus();
+    });
+
+    $("toggleMaBtn").addEventListener("click", () => {
+      showMovingAverage = !showMovingAverage;
+      $("toggleMaBtn").textContent = `移動平均線: ${showMovingAverage ? "ON" : "OFF"}`;
+      renderRankChart(currentHistoryRows);
+    });
+
+    $("resetPlayZoomBtn").addEventListener("click", () => {
+      if (playChartInstance) playChartInstance.resetZoom();
+    });
+
+    $("resetRankZoomBtn").addEventListener("click", () => {
+      if (rankChartInstance) rankChartInstance.resetZoom();
+    });
+
+    $("exportHistoryCsvBtn").addEventListener(
+      "click",
+      exportRecentHistoryCsv
+    );
+
+    window.addEventListener("popstate", () => loadSong());
+
+    (async () => {
+      await checkNcsSnapshotRefresh();
+      try {
+        await loadAllData();
+      } catch (error) {
+        $("searchNote").textContent = "曲検索データを読み込めませんでした。";
+      }
+      await loadSong();
+      if (ncsRefreshNotice) {
+        const status = $("status");
+        if (status) status.textContent += " / " + ncsRefreshNotice;
+      }
+    })();
+  </script>
 </body>
 </html>
