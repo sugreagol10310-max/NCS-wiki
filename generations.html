@@ -196,11 +196,11 @@ th{color:var(--muted);font-weight:600}
 
 <section id="tab-migration" class="panel hidden">
  <h2>GO → GN 一括移行</h2>
- <p class="note">旧generationフィールドは変更せず、新しいgnフィールドを追加します。</p>
+ <p class="note">旧generationフィールドは変更せず、新しいgnフィールドを追加します。GO1の既存GNを修正する場合は、下の「GO1 → GN0.1 専用修正」を使用してください。</p>
  <div class="row">
   <div class="field">
    <label>GO1～GO10の移行マッピング</label>
-   <div class="tiny">GO1→GN0 / GO2,3→GN1 / GO4,5→GN2 / GO6,7→GN3 / GO8→GN4.1 / GO9→GN4.2 / GO10→GN4.3</div>
+   <div class="tiny">GO1→GN0.1 / GO2,3→GN1 / GO4,5→GN2 / GO6,7→GN3 / GO8→GN4.1 / GO9→GN4.2 / GO10→GN4.3</div>
   </div>
   <div class="field">
    <label>対象</label>
@@ -215,6 +215,19 @@ th{color:var(--muted);font-weight:600}
   <button class="primary" id="applyMigrationButton" disabled>プレビュー内容をFirebaseに反映</button>
  </div>
  <div id="migrationPreview" class="status">プレビューはまだ作成されていません。</div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+ <h3>GO1 → GN0.1 専用修正</h3>
+ <p class="note">
+  旧generationがGO1の曲だけを対象に、現在のgnが何であってもGN0.1へ統一します。
+  GO1以外の曲は、現在GN0.1であっても含めて一切変更しません。
+  generation・再生履歴・世代定義・手動変更記録は変更せず、songs/{曲ID}/gnだけを書き換えます。
+  手動変更記録があるGO1曲もGN0.1へ統一します（記録自体は保持します）。
+ </p>
+ <div class="actions">
+  <button id="previewGo1FixButton">GO1修正プレビュー</button>
+  <button class="primary" id="applyGo1FixButton" disabled>確認してGO1をGN0.1に統一</button>
+ </div>
+ <div id="go1FixPreview" class="status">専用修正のプレビューはまだ作成されていません。</div>
 </section>
 
 <section id="tab-analysis" class="panel hidden">
@@ -303,7 +316,7 @@ function generationLabel(id){
 }
 
 const GO_MAP={
- '1':'GN0','2':'GN1','3':'GN1','4':'GN2','5':'GN2',
+ '1':'GN0.1','2':'GN1','3':'GN1','4':'GN2','5':'GN2',
  '6':'GN3','7':'GN3','8':'GN4.1','9':'GN4.2','10':'GN4.3'
 };
 
@@ -331,6 +344,11 @@ function normalizeGo(v){
  if(v===null||v===undefined||v==='')return null;
  const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,2})$/i);
  return m?GO_MAP[String(Number(m[1]))]||null:null;
+}
+function goNumber(v){
+ if(v===null||v===undefined||v==='')return null;
+ const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,2})$/i);
+ return m?Number(m[1]):null;
 }
 
 function songTitle(id){
@@ -604,6 +622,85 @@ $('saveGenButton').addEventListener('click',async()=>{
   status(`${id} を保存しました。`,'ok');
  }catch(e){
   status('世代保存失敗：'+e.message,'error');
+ }
+});
+
+/* GO1専用の安全な修正 */
+let go1FixPlan=null;
+
+function buildGo1FixPlan(){
+ const rows=[];
+ let alreadyCorrect=0;
+ let excludedNonGo1=0;
+ for(const [id,s] of Object.entries(songs)){
+  if(goNumber(s?.generation)!==1){excludedNonGo1++;continue;}
+  if(s?.gn==='GN0.1'){alreadyCorrect++;continue;}
+  rows.push({id,title:s?.title||id,oldGn:s?.gn??null,go:s?.generation});
+ }
+ return {rows,alreadyCorrect,excludedNonGo1,totalGo1:rows.length+alreadyCorrect};
+}
+
+$('previewGo1FixButton').addEventListener('click',()=>{
+ go1FixPlan=buildGo1FixPlan();
+ const p=go1FixPlan;
+ $('go1FixPreview').textContent=
+  `GO1該当曲：${p.totalGo1}曲\n`+
+  `変更が必要：${p.rows.length}曲\n`+
+  `すでにGN0.1：${p.alreadyCorrect}曲（変更なし）\n`+
+  `GO1以外：${p.excludedNonGo1}曲（すべて対象外）\n\n`+
+  (p.rows.length
+   ?`変更予定一覧（最大100曲表示）：\n`+
+    p.rows.slice(0,100).map(x=>`${x.title} [${x.id}] : ${x.oldGn||'未設定'} → GN0.1`).join('\n')+
+    (p.rows.length>100?`\n…ほか ${p.rows.length-100}曲`:'')
+   :'変更対象はありません。');
+ $('applyGo1FixButton').disabled=!p.rows.length;
+});
+
+$('applyGo1FixButton').addEventListener('click',async()=>{
+ if(!go1FixPlan?.rows?.length)return;
+ const plannedCount=go1FixPlan.rows.length;
+ if(!confirm(
+  `GO1の曲をGN0.1へ統一します。\nプレビュー時点の変更予定：${plannedCount}曲\n\n`+
+  `実行直前にFirebaseから最新データを再取得し、generationがGO1の曲だけを再判定します。\n`+
+  `書き換えるのは各曲のgnフィールドだけです。続行しますか？`
+ ))return;
+ $('applyGo1FixButton').disabled=true;
+ $('previewGo1FixButton').disabled=true;
+ try{
+  const freshSnap=await db.ref('music_chart/songs').once('value');
+  const freshSongs=freshSnap.val()||{};
+  const updates={};
+  const changed=[];
+  for(const [id,s] of Object.entries(freshSongs)){
+   if(goNumber(s?.generation)!==1||s?.gn==='GN0.1')continue;
+   updates[`music_chart/songs/${id}/gn`]='GN0.1';
+   changed.push({id,oldGn:s?.gn??null});
+  }
+  if(!changed.length){
+   songs=freshSongs;
+   go1FixPlan=null;
+   $('go1FixPreview').textContent='最新データを再確認した結果、変更対象はありませんでした。';
+   status('GO1専用修正：変更対象はありませんでした。','ok');
+   return;
+  }
+  // Only songs/{id}/gn is written; all other nodes and song fields are untouched.
+  await db.ref().update(updates);
+  songs=freshSongs;
+  for(const x of changed)if(songs[x.id])songs[x.id].gn='GN0.1';
+  go1FixPlan=null;
+  $('go1FixPreview').textContent=
+   `修正完了：${changed.length}曲をGN0.1へ統一しました。\n`+
+   `実行直前のFirebaseデータでgeneration=GO1を再確認済みです。\n`+
+   `GO1以外の曲、generation、再生履歴、世代定義、手動変更記録は変更していません。`;
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
+  renderSongList();renderGenerationList();renderManualOverrides();
+  status(`GO1専用修正が完了しました：${changed.length}曲をGN0.1へ統一。`,'ok');
+ }catch(e){
+  status('GO1専用修正に失敗：'+e.message,'error');
+  $('go1FixPreview').textContent='Firebaseへの反映に失敗しました。再読み込みして状態を確認し、再度プレビューしてください。';
+ }finally{
+  $('applyGo1FixButton').disabled=true;
+  $('previewGo1FixButton').disabled=false;
  }
 });
 
