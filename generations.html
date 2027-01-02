@@ -56,6 +56,8 @@ th{color:var(--muted);font-weight:600}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1;min-width:130px}
 .check{width:18px;height:18px;accent-color:var(--accent)}
+.mapping-list{display:grid;gap:8px}.mapping-row{display:grid;grid-template-columns:minmax(90px,.6fr) minmax(180px,1.4fr) auto;gap:9px;align-items:center;background:#ffffff06;border:1px solid #ffffff12;border-radius:10px;padding:9px}.mapping-row input,.mapping-row select{margin:0}.section-rule{border:0;border-top:1px solid var(--line);margin:22px 0}.section-heading{margin-top:22px}.analysis-detail{white-space:normal;min-width:260px;max-width:450px;line-height:1.65}.analysis-detail summary{cursor:pointer;color:var(--accent)}.analysis-detail ul{padding-left:18px;margin:8px 0}.analysis-detail li{margin:3px 0}.table-wrap table td{vertical-align:top}
+@media(max-width:650px){.mapping-row{grid-template-columns:1fr 1fr}.mapping-row button{grid-column:1/-1}}
 @media(max-width:800px){
  main{padding:12px}
  .grid{grid-template-columns:1fr}
@@ -127,7 +129,7 @@ th{color:var(--muted);font-weight:600}
  <button class="tab selected" data-tab="overview">世代一覧</button>
  <button class="tab" data-tab="songs">楽曲一覧</button>
  <button class="tab" data-tab="editor">世代編集</button>
- <button class="tab" data-tab="migration">GO → GN移行</button>
+ <button class="tab" data-tab="migration">GO ↔ GN管理</button>
  <button class="tab" data-tab="analysis">例外候補分析</button>
 </div>
 
@@ -191,17 +193,22 @@ th{color:var(--muted);font-weight:600}
   <button class="primary" id="saveGenButton">世代を保存</button>
   <button id="clearGenButton">入力クリア</button>
  </div>
- <p class="note">終了日は全小世代を時系列に並べ、次の小世代の開始日の前日として自動算出されます。開始日を変更しても、楽曲のgnは自動変更しません。</p>
+ <p class="note">小世代の終了日は全小世代を時系列に並べ、次の開始日の前日として自動算出されます。親GNの開始日は、その親に小世代がない場合の分析用に任意で設定できます。開始日を変更しても、楽曲のgnは自動変更しません。</p>
 </section>
 
 <section id="tab-migration" class="panel hidden">
+ <h2>GO ↔ GN 対応管理</h2>
+ <p class="note">GOの旧分類とGN（親世代・小世代）の対応をFirebaseで管理します。ここで設定した対応は移行・GO補完の両方に使われます。複数のGOが同じGNに対応する場合、GNからGOへの補完では最も大きいGO番号を採用します。小世代への直接対応がなければ、その親GNへの対応を補完に使います。</p>
+ <div id="mappingStatus" class="status"></div>
+ <div id="mappingRows" class="mapping-list"></div>
+ <div class="actions">
+  <button id="addMappingRowButton">＋ GOを追加</button>
+  <button class="primary" id="saveMappingButton">対応表をFirebaseに保存</button>
+ </div>
+ <hr class="section-rule">
  <h2>GO → GN 一括移行</h2>
- <p class="note">旧generationフィールドは変更せず、新しいgnフィールドを追加します。GO1の既存GNを修正する場合は、下の「GO1 → GN0.1 専用修正」を使用してください。</p>
+ <p class="note">旧generationフィールドは変更せず、songs/{曲ID}/gnだけを更新します。プレビュー後、実行直前にFirebaseの最新状態を再確認します。</p>
  <div class="row">
-  <div class="field">
-   <label>GO1～GO10の移行マッピング</label>
-   <div class="tiny">GO1→GN0.1 / GO2,3→GN1 / GO4,5→GN2 / GO6,7→GN3 / GO8→GN4.1 / GO9→GN4.2 / GO10→GN4.3</div>
-  </div>
   <div class="field">
    <label>対象</label>
    <select id="migrationScope">
@@ -209,68 +216,82 @@ th{color:var(--muted);font-weight:600}
     <option value="all">全曲（既存gnも上書き）</option>
    </select>
   </div>
+  <div class="field">
+   <label>移行対応</label>
+   <div class="tiny">上のFirebase対応表を使用（未保存の変更は反映されません）</div>
+  </div>
  </div>
  <div class="actions">
   <button id="previewMigrationButton">移行プレビュー</button>
   <button class="primary" id="applyMigrationButton" disabled>プレビュー内容をFirebaseに反映</button>
  </div>
  <div id="migrationPreview" class="status">プレビューはまだ作成されていません。</div>
- <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
- <h3>GO1 → GN0.1 専用修正</h3>
- <p class="note">
-  旧generationがGO1の曲だけを対象に、現在のgnが何であってもGN0.1へ統一します。
-  GO1以外の曲は、現在GN0.1であっても含めて一切変更しません。
-  generation・再生履歴・世代定義・手動変更記録は変更せず、songs/{曲ID}/gnだけを書き換えます。
-  手動変更記録があるGO1曲もGN0.1へ統一します（記録自体は保持します）。
- </p>
+ <hr class="section-rule">
+ <h2>GN → GO 欠落分の補完</h2>
+ <p class="note">gnが設定され、旧generation（GO）が未設定の曲だけを対象に、対応表からGOを逆引きして補完します。既存のgenerationは上書きしません。更新するのはsongs/{曲ID}/generationだけです。</p>
  <div class="actions">
-  <button id="previewGo1FixButton">GO1修正プレビュー</button>
-  <button class="primary" id="applyGo1FixButton" disabled>確認してGO1をGN0.1に統一</button>
+  <button id="previewBackfillButton">GO補完プレビュー</button>
+  <button class="primary" id="applyBackfillButton" disabled>GO補完をFirebaseに反映</button>
  </div>
- <div id="go1FixPreview" class="status">専用修正のプレビューはまだ作成されていません。</div>
+ <div id="backfillPreview" class="status">プレビューはまだ作成されていません。</div>
+ <hr class="section-rule">
+ <h2>特定GOのGN再同期</h2>
+ <p class="note">選択したGOに対応するGNへ、該当する全曲のgnを再同期します。旧generationや再生履歴・手動変更記録は変更しません。GO1専用の固定処理を廃止し、対応表に従う汎用機能にしています。</p>
+ <div class="row">
+  <div class="field"><label>再同期するGO</label><select id="syncGoSelect"></select></div>
+  <div class="field"><label>対応先GN</label><div id="syncGoTarget" class="status">対応表から自動表示</div></div>
+ </div>
+ <div class="actions">
+  <button id="previewGoSyncButton">再同期プレビュー</button>
+  <button class="primary" id="applyGoSyncButton" disabled>GNを再同期</button>
+ </div>
+ <div id="goSyncPreview" class="status">プレビューはまだ作成されていません。</div>
 </section>
 
 <section id="tab-analysis" class="panel hidden">
- <h2>例外候補分析</h2>
+ <h2>世代別・平均再生数分析</h2>
  <p class="note">
- 追加日を含む世代の平均と、追加日以降の他世代の平均を全曲について比較します。
- 平均差（他世代の最高平均 − 所属世代平均）が大きい順に表示します。
- 所属世代が最高なら自動登録し、それ以外は手動登録できます。
- 手動変更は自動登録から保護され、別枠から解除できます。
+  曲の追加日（曲データに追加日・公開日があればそれを優先し、なければ最初のplayCount履歴日）から、追加日を含む世代とそれ以降の世代を比較します。分母は世代内の対象期間に含まれる全カレンダー日数です。履歴の記録がない日も0回として日数に含め、実際に履歴行がある日数は「記録日数」として別表示します。
+  分析実行は計算と表示のみで、songs/{曲ID}/gnは変更しません。自動登録・手動登録・分析スナップショット保存はそれぞれ独立した操作です。
  </p>
  <div class="actions">
-  <button class="primary" id="runAnalysisButton">全曲を分析・自動登録</button>
+  <button class="primary" id="runAnalysisButton">全曲を分析（読み取りのみ）</button>
+  <button id="applyAutoAnalysisButton" disabled>所属世代が首位の曲をGNに自動登録</button>
+  <button id="saveAnalysisSnapshotButton" disabled>分析スナップショットを保存</button>
   <button id="exportAnalysisButton" disabled>CSV出力</button>
  </div>
  <div id="analysisStatus" class="status">分析未実行</div>
-
  <h3>全曲比較（平均差が大きい順）</h3>
  <div class="table-wrap">
   <table>
-   <thead>
-    <tr>
-     <th>曲名</th>
-     <th>追加日所属</th>
-     <th>他世代の最高</th>
-     <th>他世代最高平均/日</th>
-     <th>所属平均/日</th>
-     <th>平均差</th>
-     <th>判定</th>
-     <th>登録先の選択・操作</th>
-    </tr>
-   </thead>
-   <tbody id="analysisBody"><tr><td colspan="8">分析を実行してください。</td></tr></tbody>
+   <thead><tr>
+    <th>曲名</th><th>追加日</th><th>追加日所属</th><th>最高平均の世代</th>
+    <th>最高平均/日</th><th>所属平均/日</th><th>平均差</th><th>判定</th><th>世代別内訳（実日数・記録日数）</th><th>登録先・操作</th>
+   </tr></thead>
+   <tbody id="analysisBody"><tr><td colspan="10">分析を実行してください。</td></tr></tbody>
   </table>
  </div>
-
- <h3 style="margin-top:22px">手動変更一覧</h3>
- <p class="note">ここに表示される曲は自動登録によって変更されません。解除すると追加日を含む世代へ戻ります。</p>
- <div class="table-wrap">
-  <table>
-   <thead><tr><th>曲名</th><th>変更前</th><th>手動登録GN</th><th>戻し先GN</th><th>操作</th></tr></thead>
-   <tbody id="manualOverrideBody"><tr><td colspan="5">手動変更はありません。</td></tr></tbody>
-  </table>
+ <h3 class="section-heading">手動変更一覧</h3>
+ <p class="note">手動変更中の曲は自動登録から保護されます。解除すると追加日を含む世代へ戻します。</p>
+ <div class="table-wrap"><table>
+  <thead><tr><th>曲名</th><th>変更前</th><th>手動登録GN</th><th>戻し先GN</th><th>操作</th></tr></thead>
+  <tbody id="manualOverrideBody"><tr><td colspan="5">手動変更はありません。</td></tr></tbody>
+ </table></div>
+ <hr class="section-rule">
+ <h2>分析スナップショット</h2>
+ <p class="note">保存した時点の世代別平均・有効日数・記録日数・順位・首位（同率を含む）を固定保存します。保存操作ではGNの割り当てを変更しません。異なる2時点の首位を比較できます。</p>
+ <div class="actions"><button id="reloadSnapshotsButton">スナップショット一覧を再読み込み</button></div>
+ <div id="snapshotStatus" class="status">スナップショットを読み込んでいます…</div>
+ <div class="grid">
+  <div class="field"><label>比較元（古い時点）</label><select id="snapshotFrom"><option value="">選択してください</option></select></div>
+  <div class="field"><label>比較先（新しい時点）</label><select id="snapshotTo"><option value="">選択してください</option></select></div>
  </div>
+ <div class="actions"><button id="compareSnapshotsButton">首位の変化を比較</button></div>
+ <div id="snapshotCompareStatus" class="status">比較する2つのスナップショットを選択してください。</div>
+ <div class="table-wrap"><table>
+  <thead><tr><th>曲名</th><th>比較元の首位</th><th>比較先の首位</th><th>変化</th><th>平均/日の推移</th></tr></thead>
+  <tbody id="snapshotCompareBody"><tr><td colspan="5">比較結果はありません。</td></tr></tbody>
+ </table></div>
 </section>
 </div>
 </main>
@@ -287,35 +308,23 @@ const firebaseConfig={
 };
 
 const OWNER_UID='fO9nnb45uofljcEn99QgFw3e3352';
-
 firebase.initializeApp(firebaseConfig);
-
 const auth=firebase.auth();
 const db=firebase.database();
 const $=id=>document.getElementById(id);
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;',
- '<':'&lt;',
- '>':'&gt;',
- '"':'&quot;',
- "'":'&#39;'
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 
-function encodeGenKey(id){
- return String(id).replace(/^(GN\d+)\.(\d+)$/,'$1_$2');
-}
-
-function decodeGenKey(key){
- return String(key).replace(/^(GN\d+)_(\d+)$/,'$1.$2');
-}
-
+function encodeGenKey(id){return String(id).replace(/^(GN\d+)\.(\d+)$/,'$1_$2');}
+function decodeGenKey(key){return String(key).replace(/^(GN\d+)_(\d+)$/,'$1.$2');}
 function generationLabel(id){
  const d=generations[id];
  return d?`${id}${d.name?' · '+d.name:''}`:id||'未設定';
 }
 
-const GO_MAP={
+const DEFAULT_GO_MAPPING={
  '1':'GN0.1','2':'GN1','3':'GN1','4':'GN2','5':'GN2',
  '6':'GN3','7':'GN3','8':'GN4.1','9':'GN4.2','10':'GN4.3'
 };
@@ -327,77 +336,71 @@ var dailyHistory={};
 var analyticsHistory={};
 var generations={};
 var manualOverrides={};
+var goMapping={...DEFAULT_GO_MAPPING};
+var mappingExistsInFirebase=false;
+var analysisSnapshots={};
 var analysisRows=[];
 var migrationPlan=null;
+var backfillPlan=null;
+var goSyncPlan=null;
+var lastAnalysisAt=null;
 
 function status(message,type=''){
  $('appStatus').textContent=message;
  $('appStatus').className='status '+type;
 }
-
 function localDate(){
  const d=new Date();
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-
-function normalizeGo(v){
- if(v===null||v===undefined||v==='')return null;
- const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,2})$/i);
- return m?GO_MAP[String(Number(m[1]))]||null:null;
-}
-function goNumber(v){
- if(v===null||v===undefined||v==='')return null;
- const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,2})$/i);
- return m?Number(m[1]):null;
-}
-
-function songTitle(id){
- return songs[id]?.title||`Song ${id}`;
-}
-
 function validDate(s){
  return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!Number.isNaN(Date.parse(s+'T00:00:00Z'));
 }
-
+function goNumber(v){
+ if(v===null||v===undefined||v==='')return null;
+ const m=String(v).trim().match(/^(?:GO\s*)?(\d{1,3})$/i);
+ return m?Number(m[1]):null;
+}
+function normalizeGo(v,mapping=goMapping){
+ const n=goNumber(v);
+ return n===null?null:(mapping[String(n)]||null);
+}
+function mappingSignature(mapping=goMapping){
+ return JSON.stringify(Object.entries(mapping||{}).sort((a,b)=>Number(a[0])-Number(b[0])));
+}
+function songTitle(id){return songs[id]?.title||`Song ${id}`;}
 function sortedDefs(){
  return Object.entries(generations)
   .map(([id,v])=>({id,...v}))
   .sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 }
-
 function setTab(name){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('selected',b.dataset.tab===name));
- ['overview','songs','editor','migration','analysis'].forEach(t=>
-  $('tab-'+t).classList.toggle('hidden',t!==name)
- );
+ ['overview','songs','editor','migration','analysis'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));
 }
-
-document.querySelectorAll('.tab').forEach(b=>
- b.addEventListener('click',()=>setTab(b.dataset.tab))
-);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
 /* Firebase読み込み */
 async function loadData(){
  status('Firebaseから楽曲・履歴・世代定義を読み込んでいます…');
-
  try{
-  const [s,d,a,g,o]=await Promise.all([
+  const [s,d,a,g,o,m,snaps]=await Promise.all([
    db.ref('music_chart/songs').once('value'),
    db.ref('music_chart/daily_history').once('value'),
    db.ref('music_chart/analytics_history').once('value'),
    db.ref('music_chart/generations').once('value'),
-   db.ref('music_chart/generation_manual_overrides').once('value')
+   db.ref('music_chart/generation_manual_overrides').once('value'),
+   db.ref('music_chart/go_to_gn_mapping').once('value'),
+   db.ref('music_chart/generation_analysis_snapshots').once('value')
   ]);
-
   songs=s.val()||{};
   dailyHistory=d.val()||{};
   analyticsHistory=a.val()||{};
-
-  generations=Object.fromEntries(
-   Object.entries(g.val()||{}).map(([key,value])=>[decodeGenKey(key),value])
-  );
-
+  generations=Object.fromEntries(Object.entries(g.val()||{}).map(([key,value])=>[decodeGenKey(key),value]));
   manualOverrides=o.val()||{};
+  mappingExistsInFirebase=m.exists();
+  goMapping=mappingExistsInFirebase?normalizeMappingObject(m.val()):{...DEFAULT_GO_MAPPING};
+  analysisSnapshots=snaps.val()||{};
 
   $('songCount').textContent=Object.keys(songs).length.toLocaleString();
   $('gnCount').textContent=Object.keys(generations).length;
@@ -408,923 +411,602 @@ async function loadData(){
   renderExistingOptions();
   renderSongList();
   renderManualOverrides();
+  renderMappingRows();
+  renderGoSelectors();
+  renderSnapshotSelectors();
 
-  status(
-   `読み込み完了：楽曲 ${Object.keys(songs).length.toLocaleString()}曲 / 世代定義 ${Object.keys(generations).length}件`,
-   'ok'
-  );
- }catch(e){
-  status('読み込み失敗：'+e.message,'error');
+  status(`読み込み完了：楽曲 ${Object.keys(songs).length.toLocaleString()}曲 / 世代定義 ${Object.keys(generations).length}件 / GO対応 ${Object.keys(goMapping).length}件`,'ok');
+ }catch(e){status('読み込み失敗：'+e.message,'error');}
+}
+function normalizeMappingObject(value){
+ const out={};
+ for(const [key,target] of Object.entries(value||{})){
+  const n=goNumber(key);
+  if(n!==null&&n>0&&typeof target==='string'&&/^GN\d+(?:\.\d+)?$/.test(target.trim()))out[String(n)]=target.trim();
  }
+ return out;
 }
 
 /* 世代期間 */
-function calculatedEnd(def){
- if(def.type!=='sub')return '子世代から算出';
-
- const all=sortedDefs()
-  .filter(x=>x.type==='sub'&&validDate(x.startDate))
-  .sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-
- const i=all.findIndex(x=>x.id===def.id);
-
- if(i<0)return '未設定';
-
- return i<all.length-1?addDays(all[i+1].startDate,-1):'現在';
-}
-
 function addDays(date,n){
  const d=new Date(date+'T00:00:00Z');
  d.setUTCDate(d.getUTCDate()+n);
  return d.toISOString().slice(0,10);
 }
-
+function calculatedEnd(def){
+ if(def.type!=='sub')return def.startDate?'子世代なしの場合の分析期間':'子世代から算出';
+ const all=sortedDefs().filter(x=>x.type==='sub'&&validDate(x.startDate))
+  .sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+ const i=all.findIndex(x=>x.id===def.id);
+ if(i<0)return '未設定';
+ return i<all.length-1?addDays(all[i+1].startDate,-1):'現在';
+}
+function getIntervals(){
+ const defs=sortedDefs();
+ const subs=defs.filter(d=>d.type==='sub'&&validDate(d.startDate));
+ const parentsWithoutChildren=defs.filter(d=>d.type==='main'&&!defs.some(c=>c.type==='sub'&&c.parentId===d.id)&&validDate(d.startDate));
+ const timeline=[...subs,...parentsWithoutChildren].sort((a,b)=>
+  a.startDate.localeCompare(b.startDate)||a.id.localeCompare(b.id,undefined,{numeric:true})
+ );
+ return timeline.map((d,i)=>({
+  id:d.id,parentId:d.parentId||null,type:d.type,
+  start:d.startDate,end:i<timeline.length-1?addDays(timeline[i+1].startDate,-1):localDate()
+ }));
+}
+function intervalForDate(date,intervals=getIntervals()){
+ return intervals.find(x=>x.start<=date&&date<=x.end)||null;
+}
 function renderGenerationList(){
  const defs=sortedDefs();
-
  $('generationList').innerHTML=defs.length?defs.map(d=>{
   const end=calculatedEnd(d);
   const children=defs.filter(x=>x.type==='sub'&&x.parentId===d.id);
-
-  const count=Object.values(songs).filter(song=>
-   d.type==='sub'?song?.gn===d.id:children.some(c=>song?.gn===c.id)
-  ).length;
-
-  return `
-   <div class="item">
-    <div class="item-main">
-     <div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div>
-     <div class="tiny">
-      ${d.type==='main'?'親GN':'小世代'} ·
-      ${esc(d.description||'説明なし')} ·
-      ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:`子世代 ${children.length}件`} ·
-      ${count}曲
-     </div>
-    </div>
-    <button data-edit-gen="${esc(d.id)}">編集</button>
-   </div>
-  `;
+  const count=Object.values(songs).filter(song=>d.type==='sub'?song?.gn===d.id:(song?.gn===d.id||children.some(c=>song?.gn===c.id))).length;
+  return `<div class="item"><div class="item-main">
+   <div class="item-title">${esc(d.id)} ${esc(d.name||'')}</div>
+   <div class="tiny">${d.type==='main'?'親GN':'小世代'} · ${esc(d.description||'説明なし')} · ${d.type==='sub'?`${esc(d.startDate||'開始日未設定')} ～ ${esc(end)}`:children.length?`子世代 ${children.length}件`:(d.startDate?`分析期間開始 ${esc(d.startDate)}`:'分析開始日未設定')} · ${count}曲</div>
+  </div><button data-edit-gen="${esc(d.id)}">編集</button></div>`;
  }).join(''):'<div class="note">世代定義はまだありません。世代編集から登録してください。</div>';
-
- $('generationList').querySelectorAll('[data-edit-gen]').forEach(b=>
-  b.addEventListener('click',()=>editGeneration(b.dataset.editGen))
- );
+ $('generationList').querySelectorAll('[data-edit-gen]').forEach(b=>b.addEventListener('click',()=>editGeneration(b.dataset.editGen)));
 }
 
 /* 楽曲一覧 */
 function renderSongList(){
  const filter=$('songGenFilter');
  const old=filter.value;
-
- filter.innerHTML=
-  '<option value="all">すべての世代</option>'+
-  '<option value="__none">GN未設定</option>'+
-  sortedDefs().filter(d=>d.type==='sub').map(d=>
-   `<option value="${esc(d.id)}">${esc(generationLabel(d.id))}</option>`
-  ).join('');
-
+ filter.innerHTML='<option value="all">すべての世代</option><option value="__none">GN未設定</option>'+
+  sortedDefs().map(d=>`<option value="${esc(d.id)}">${esc(generationLabel(d.id))}${d.type==='main'?' · 親GN':' · 小世代'}</option>`).join('');
  if([...filter.options].some(o=>o.value===old))filter.value=old;
-
  const q=$('songSearch').value.trim().toLowerCase();
  const f=filter.value;
-
- const rows=Object.entries(songs)
-  .map(([id,song])=>({
-   id,
-   title:song?.title||id,
-   artist:song?.artist||'',
-   gn:song?.gn||'',
-   go:song?.generation??''
-  }))
-  .filter(x=>
-   (f==='all'||(f==='__none'?!x.gn:x.gn===f))&&
-   (!q||`${x.title} ${x.artist} ${x.id}`.toLowerCase().includes(q))
-  )
-  .sort((a,b)=>
-   (a.gn||'ZZZ').localeCompare(b.gn||'ZZZ',undefined,{numeric:true})||
-   a.title.localeCompare(b.title)
-  );
-
- $('songListSummary').textContent=
-  `表示 ${rows.length.toLocaleString()}曲 / 全 ${Object.keys(songs).length.toLocaleString()}曲`;
-
- $('songListBody').innerHTML=rows.map(x=>`
-  <tr>
-   <td>${esc(x.title)}</td>
-   <td>${esc(x.gn||'未設定')}</td>
-   <td>${esc(x.go)}</td>
-   <td>${esc(x.id)}</td>
-  </tr>
- `).join('')||'<tr><td colspan="4">該当する曲はありません。</td></tr>';
+ const rows=Object.entries(songs).map(([id,song])=>({id,title:song?.title||id,artist:song?.artist||'',gn:song?.gn||'',go:song?.generation??''}))
+  .filter(x=>(f==='all'||(f==='__none'?!x.gn:x.gn===f))&&(!q||`${x.title} ${x.artist} ${x.id}`.toLowerCase().includes(q)))
+  .sort((a,b)=>(a.gn||'ZZZ').localeCompare(b.gn||'ZZZ',undefined,{numeric:true})||a.title.localeCompare(b.title));
+ $('songListSummary').textContent=`表示 ${rows.length.toLocaleString()}曲 / 全 ${Object.keys(songs).length.toLocaleString()}曲`;
+ $('songListBody').innerHTML=rows.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.gn||'未設定')}</td><td>${esc(x.go)}</td><td>${esc(x.id)}</td></tr>`).join('')||'<tr><td colspan="4">該当する曲はありません。</td></tr>';
 }
-
 $('songGenFilter').addEventListener('change',renderSongList);
 $('songSearch').addEventListener('input',renderSongList);
 
 /* 世代編集 */
 function renderExistingOptions(){
  const old=$('existingGen').value;
-
- $('existingGen').innerHTML=
-  '<option value="">新規作成</option>'+
-  sortedDefs().map(d=>
-   `<option value="${esc(d.id)}">${esc(d.id)} ${esc(d.name||'')}</option>`
-  ).join('');
-
+ $('existingGen').innerHTML='<option value="">新規作成</option>'+sortedDefs().map(d=>`<option value="${esc(d.id)}">${esc(d.id)} ${esc(d.name||'')}</option>`).join('');
  if(generations[old])$('existingGen').value=old;
 }
-
 function editGeneration(id){
- const d=generations[id];
- if(!d)return;
-
- $('existingGen').value=id;
- $('genId').value=id;
- $('genType').value=d.type||'main';
- $('parentId').value=d.parentId||'';
- $('genOrder').value=d.order??0;
- $('genName').value=d.name||'';
- $('startDate').value=d.startDate||'';
- $('genDescription').value=d.description||'';
-
- setTab('editor');
+ const d=generations[id];if(!d)return;
+ $('existingGen').value=id;$('genId').value=id;$('genType').value=d.type||'main';
+ $('parentId').value=d.parentId||'';$('genOrder').value=d.order??0;$('genName').value=d.name||'';
+ $('startDate').value=d.startDate||'';$('genDescription').value=d.description||'';setTab('editor');
 }
-
-$('existingGen').addEventListener('change',()=>{
- const id=$('existingGen').value;
- if(id)editGeneration(id);
- else clearGenForm();
-});
-
-function clearGenForm(){
- ['genId','parentId','genName','startDate','genDescription'].forEach(id=>$(id).value='');
- $('genType').value='main';
- $('genOrder').value=0;
- $('existingGen').value='';
-}
-
+$('existingGen').addEventListener('change',()=>{const id=$('existingGen').value;if(id)editGeneration(id);else clearGenForm();});
+function clearGenForm(){['genId','parentId','genName','startDate','genDescription'].forEach(id=>$(id).value='');$('genType').value='main';$('genOrder').value=0;$('existingGen').value='';}
 $('clearGenButton').addEventListener('click',clearGenForm);
-
-$('genType').addEventListener('change',()=>{
- if($('genType').value==='main')$('parentId').value='';
-});
-
+$('genType').addEventListener('change',()=>{if($('genType').value==='main')$('parentId').value='';});
 $('saveGenButton').addEventListener('click',async()=>{
- const id=$('genId').value.trim().toUpperCase();
- const type=$('genType').value;
- const parentId=$('parentId').value.trim().toUpperCase();
- const startDate=$('startDate').value;
-
- if(!/^GN\d+(?:\.\d+)?$/.test(id)){
-  status('世代IDは GN4 / GN4.1 の形式で入力してください。','error');
-  return;
- }
-
- if(type==='sub'&&(!parentId||parentId===id||!generations[parentId]||generations[parentId].type!=='main')){
-  status('小世代の親GNを先に登録してください。','error');
-  return;
- }
-
- if(type==='sub'&&!validDate(startDate)){
-  status('小世代には有効な開始日が必要です。','error');
-  return;
- }
-
- if(type==='main'&&id.includes('.')){
-  status('親GNのIDに小数点は使用できません。','error');
-  return;
- }
-
- if(type==='sub'&&!id.includes('.')){
-  status('小世代のIDは GN4.1 の形式にしてください。','error');
-  return;
- }
-
- const value={
-  type,
-  parentId:type==='sub'?parentId:null,
-  order:Number($('genOrder').value)||0,
-  name:$('genName').value.trim(),
-  description:$('genDescription').value.trim()
- };
-
+ const id=$('genId').value.trim().toUpperCase(),type=$('genType').value,parentId=$('parentId').value.trim().toUpperCase(),startDate=$('startDate').value;
+ if(!/^GN\d+(?:\.\d+)?$/.test(id)){status('世代IDは GN4 / GN4.1 の形式で入力してください。','error');return;}
+ if(type==='sub'&&(!parentId||parentId===id||!generations[parentId]||generations[parentId].type!=='main')){status('小世代の親GNを先に登録してください。','error');return;}
+ if(type==='sub'&&!validDate(startDate)){status('小世代には有効な開始日が必要です。','error');return;}
+ if(type==='main'&&id.includes('.')){status('親GNのIDに小数点は使用できません。','error');return;}
+ if(type==='sub'&&!id.includes('.')){status('小世代のIDは GN4.1 の形式にしてください。','error');return;}
+ const value={type,parentId:type==='sub'?parentId:null,order:Number($('genOrder').value)||0,name:$('genName').value.trim(),description:$('genDescription').value.trim()};
  if(type==='sub')value.startDate=startDate;
-
- const updates={};
- updates[`music_chart/generations/${encodeGenKey(id)}`]=value;
-
+ else if(validDate(startDate))value.startDate=startDate;
+ const updates={};updates[`music_chart/generations/${encodeGenKey(id)}`]=value;
  try{
-  await db.ref().update(updates);
-  generations[id]=value;
-  renderGenerationList();
-  renderExistingOptions();
-  $('existingGen').value=id;
-  status(`${id} を保存しました。`,'ok');
- }catch(e){
-  status('世代保存失敗：'+e.message,'error');
- }
+  await db.ref().update(updates);generations[id]=value;renderGenerationList();renderExistingOptions();
+  renderMappingRows();renderGoSelectors();$('existingGen').value=id;status(`${id} を保存しました。`,'ok');
+ }catch(e){status('世代保存失敗：'+e.message,'error');}
 });
 
-/* GO1専用の安全な修正 */
-let go1FixPlan=null;
-
-function buildGo1FixPlan(){
- const rows=[];
- let alreadyCorrect=0;
- let excludedNonGo1=0;
- for(const [id,s] of Object.entries(songs)){
-  if(goNumber(s?.generation)!==1){excludedNonGo1++;continue;}
-  if(s?.gn==='GN0.1'){alreadyCorrect++;continue;}
-  rows.push({id,title:s?.title||id,oldGn:s?.gn??null,go:s?.generation});
- }
- return {rows,alreadyCorrect,excludedNonGo1,totalGo1:rows.length+alreadyCorrect};
+/* GO ↔ GN 対応表 */
+function mappingTargetOptions(selected){
+ const defs=sortedDefs();
+ const missing=selected&&!defs.some(d=>d.id===selected)?`<option value="${esc(selected)}" selected>${esc(selected)} · 未定義の世代（既存設定）</option>`:'';
+ return '<option value="">GNを選択</option>'+missing+defs.map(d=>`<option value="${esc(d.id)}" ${d.id===selected?'selected':''}>${esc(d.id)} · ${d.type==='main'?'親GN':'小世代' }${d.name?' · '+esc(d.name):''}</option>`).join('');
 }
-
-$('previewGo1FixButton').addEventListener('click',()=>{
- go1FixPlan=buildGo1FixPlan();
- const p=go1FixPlan;
- $('go1FixPreview').textContent=
-  `GO1該当曲：${p.totalGo1}曲\n`+
-  `変更が必要：${p.rows.length}曲\n`+
-  `すでにGN0.1：${p.alreadyCorrect}曲（変更なし）\n`+
-  `GO1以外：${p.excludedNonGo1}曲（すべて対象外）\n\n`+
-  (p.rows.length
-   ?`変更予定一覧（最大100曲表示）：\n`+
-    p.rows.slice(0,100).map(x=>`${x.title} [${x.id}] : ${x.oldGn||'未設定'} → GN0.1`).join('\n')+
-    (p.rows.length>100?`\n…ほか ${p.rows.length-100}曲`:'')
-   :'変更対象はありません。');
- $('applyGo1FixButton').disabled=!p.rows.length;
+function renderMappingRows(){
+ const entries=Object.entries(goMapping).sort((a,b)=>Number(a[0])-Number(b[0]));
+ $('mappingRows').innerHTML=entries.map(([n,target])=>`<div class="mapping-row" data-mapping-row>
+  <div class="field"><label>GO番号</label><input type="number" min="1" step="1" data-go-number value="${esc(n)}"></div>
+  <div class="field"><label>対応するGN（親・小世代）</label><select data-go-target>${mappingTargetOptions(target)}</select></div>
+  <button type="button" class="danger" data-remove-mapping>削除</button>
+ </div>`).join('')||'<div class="note">対応表は空です。「GOを追加」から登録してください。</div>';
+ $('mappingStatus').textContent=(mappingExistsInFirebase?'Firebaseに保存済みの対応表を読み込みました。':'Firebaseに対応表がないため、従来のGO1～GO10対応を初期値として表示しています。保存するとFirebaseに新規作成されます。')+
+  `\n対応先は定義済みの親GN・小世代から選択できます。`;
+ $('mappingRows').querySelectorAll('[data-remove-mapping]').forEach(b=>b.addEventListener('click',()=>{b.closest('[data-mapping-row]').remove();}));
+}
+$('addMappingRowButton').addEventListener('click',()=>{
+ const n=Object.keys(goMapping).map(Number).filter(Number.isFinite);
+ const next=Math.max(0,...n)+1;
+ const div=document.createElement('div');div.className='mapping-row';div.dataset.mappingRow='';
+ div.innerHTML=`<div class="field"><label>GO番号</label><input type="number" min="1" step="1" data-go-number value="${next}"></div><div class="field"><label>対応するGN（親・小世代）</label><select data-go-target>${mappingTargetOptions('')}</select></div><button type="button" class="danger" data-remove-mapping>削除</button>`;
+ $('mappingRows').appendChild(div);
+ div.querySelector('[data-remove-mapping]').addEventListener('click',()=>div.remove());
 });
-
-$('applyGo1FixButton').addEventListener('click',async()=>{
- if(!go1FixPlan?.rows?.length)return;
- const plannedCount=go1FixPlan.rows.length;
- if(!confirm(
-  `GO1の曲をGN0.1へ統一します。\nプレビュー時点の変更予定：${plannedCount}曲\n\n`+
-  `実行直前にFirebaseから最新データを再取得し、generationがGO1の曲だけを再判定します。\n`+
-  `書き換えるのは各曲のgnフィールドだけです。続行しますか？`
- ))return;
- $('applyGo1FixButton').disabled=true;
- $('previewGo1FixButton').disabled=true;
- try{
-  const freshSnap=await db.ref('music_chart/songs').once('value');
-  const freshSongs=freshSnap.val()||{};
-  const updates={};
-  const changed=[];
-  for(const [id,s] of Object.entries(freshSongs)){
-   if(goNumber(s?.generation)!==1||s?.gn==='GN0.1')continue;
-   updates[`music_chart/songs/${id}/gn`]='GN0.1';
-   changed.push({id,oldGn:s?.gn??null});
-  }
-  if(!changed.length){
-   songs=freshSongs;
-   go1FixPlan=null;
-   $('go1FixPreview').textContent='最新データを再確認した結果、変更対象はありませんでした。';
-   status('GO1専用修正：変更対象はありませんでした。','ok');
-   return;
-  }
-  // Only songs/{id}/gn is written; all other nodes and song fields are untouched.
-  await db.ref().update(updates);
-  songs=freshSongs;
-  for(const x of changed)if(songs[x.id])songs[x.id].gn='GN0.1';
-  go1FixPlan=null;
-  $('go1FixPreview').textContent=
-   `修正完了：${changed.length}曲をGN0.1へ統一しました。\n`+
-   `実行直前のFirebaseデータでgeneration=GO1を再確認済みです。\n`+
-   `GO1以外の曲、generation、再生履歴、世代定義、手動変更記録は変更していません。`;
-  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
-  renderSongList();renderGenerationList();renderManualOverrides();
-  status(`GO1専用修正が完了しました：${changed.length}曲をGN0.1へ統一。`,'ok');
- }catch(e){
-  status('GO1専用修正に失敗：'+e.message,'error');
-  $('go1FixPreview').textContent='Firebaseへの反映に失敗しました。再読み込みして状態を確認し、再度プレビューしてください。';
- }finally{
-  $('applyGo1FixButton').disabled=true;
-  $('previewGo1FixButton').disabled=false;
+function readMappingEditor(){
+ const out={},seen=new Set();
+ for(const row of $('mappingRows').querySelectorAll('[data-mapping-row]')){
+  const raw=row.querySelector('[data-go-number]').value.trim();
+  const n=Number(raw),target=row.querySelector('[data-go-target]').value;
+  if(!/^\d+$/.test(raw)||!Number.isSafeInteger(n)||n<1)throw new Error(`GO番号「${raw}」が不正です。`);
+  if(seen.has(String(n)))throw new Error(`GO${n}が重複しています。`);
+  if(!target||!/^GN\d+(?:\.\d+)?$/.test(target))throw new Error(`GO${n}の対応先GNを選択してください。`);
+  seen.add(String(n));out[String(n)]=target;
  }
+ return Object.fromEntries(Object.entries(out).sort((a,b)=>Number(a[0])-Number(b[0])));
+}
+$('saveMappingButton').addEventListener('click',async()=>{
+ try{
+  const next=readMappingEditor();
+  if(!Object.keys(next).length){status('対応表が空のため保存できません。','error');return;}
+  if(!confirm(`GO → GN対応を${Object.keys(next).length}件、Firebaseに保存します。旧generationフィールドや既存gnは変更しません。続行しますか？`))return;
+  $('saveMappingButton').disabled=true;
+  await db.ref('music_chart/go_to_gn_mapping').set(next);
+  goMapping=next;mappingExistsInFirebase=true;
+  migrationPlan=null;backfillPlan=null;goSyncPlan=null;
+  $('applyMigrationButton').disabled=true;$('applyBackfillButton').disabled=true;$('applyGoSyncButton').disabled=true;
+  renderMappingRows();renderGoSelectors();
+  status('GO ↔ GN対応表をFirebaseへ保存しました。既存楽曲のGN・GOは変更していません。','ok');
+ }catch(e){status('対応表の保存に失敗：'+e.message,'error');}
+ finally{$('saveMappingButton').disabled=false;}
 });
+function reverseGoForGn(gn,mapping=goMapping){
+ if(!gn)return null;
+ let candidates=Object.entries(mapping).filter(([,target])=>target===gn).map(([n])=>Number(n));
+ if(!candidates.length&&String(gn).includes('.')){
+  const parent=String(gn).split('.')[0];
+  candidates=Object.entries(mapping).filter(([,target])=>target===parent).map(([n])=>Number(n));
+ }
+ return candidates.length?Math.max(...candidates):null;
+}
+function formatGoValue(n){
+ const existing=Object.values(songs).map(s=>s?.generation).find(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
+ if(existing!==undefined&&/^\s*GO\s*\d+\s*$/i.test(String(existing)))return `GO${n}`;
+ if(existing!==undefined&&/^\s*\d+\s*$/.test(String(existing)))return String(n);
+ return `GO${n}`;
+}
+function renderGoSelectors(){
+ const old=$('syncGoSelect').value;
+ const numbers=Object.keys(goMapping).map(Number).sort((a,b)=>a-b);
+ $('syncGoSelect').innerHTML=numbers.map(n=>`<option value="${n}">GO${n}</option>`).join('')||'<option value="">対応表なし</option>';
+ if(numbers.includes(Number(old)))$('syncGoSelect').value=old;
+ renderGoSyncTarget();
+}
+function renderGoSyncTarget(){
+ const n=Number($('syncGoSelect').value),target=goMapping[String(n)];
+ $('syncGoTarget').textContent=target?generationLabel(target):'対応先なし';
+}
+$('syncGoSelect').addEventListener('change',renderGoSyncTarget);
 
 /* GO → GN移行 */
-function buildMigration(){
- const scope=$('migrationScope').value;
+function buildMigration(sourceSongs=songs,scope=$('migrationScope').value,mapping=goMapping){
  const rows=[];
-
- for(const [id,s] of Object.entries(songs)){
-  const target=normalizeGo(s.generation);
-  if(!target)continue;
-  if(scope==='missing'&&s.gn)continue;
-  if(s.gn===target)continue;
-
-  rows.push({
-   id,
-   title:s.title||id,
-   old:s.generation,
-   existing:s.gn||null,
-   target
-  });
+ for(const [id,s] of Object.entries(sourceSongs)){
+  const target=normalizeGo(s?.generation,mapping);if(!target)continue;
+  if(scope==='missing'&&s?.gn)continue;
+  if(s?.gn===target)continue;
+  rows.push({id,title:s?.title||id,old:s?.generation??null,existing:s?.gn??null,target});
  }
-
  return rows;
 }
-
 $('previewMigrationButton').addEventListener('click',()=>{
- migrationPlan=buildMigration();
-
- const counts={};
- for(const r of migrationPlan)counts[r.target]=(counts[r.target]||0)+1;
-
- $('migrationPreview').textContent=
-  `変更予定：${migrationPlan.length}曲\n`+
-  Object.entries(counts).sort().map(([k,v])=>`${k}: ${v}曲`).join('\n')+
-  (migrationPlan.length
-   ?`\n\n先頭の対象：\n${migrationPlan.slice(0,12).map(x=>`${x.title} (${x.old} → ${x.target})`).join('\n')}`
-   :'\n変更対象はありません。');
-
- $('applyMigrationButton').disabled=!migrationPlan.length;
+ migrationPlan={rows:buildMigration(),signature:mappingSignature(),scope:$('migrationScope').value};
+ const counts={};for(const r of migrationPlan.rows)counts[r.target]=(counts[r.target]||0)+1;
+ $('migrationPreview').textContent=`変更予定：${migrationPlan.rows.length}曲\n`+Object.entries(counts).sort().map(([k,v])=>`${k}: ${v}曲`).join('\n')+
+  (migrationPlan.rows.length?`\n\n先頭の対象：\n${migrationPlan.rows.slice(0,15).map(x=>`${x.title} (${x.old} → ${x.target})`).join('\n')}`:'\n変更対象はありません。');
+ $('applyMigrationButton').disabled=!migrationPlan.rows.length;
 });
-
 $('applyMigrationButton').addEventListener('click',async()=>{
- if(!migrationPlan?.length)return;
-
- if(!confirm(`${migrationPlan.length}曲のgnを更新します。旧generationフィールドは保持されます。続行しますか？`))return;
-
+ if(!migrationPlan?.rows?.length)return;
+ if(mappingSignature()!==migrationPlan.signature){status('プレビュー後に対応表が変更されています。再度プレビューしてください。','error');return;}
+ if(!confirm(`${migrationPlan.rows.length}曲のgnを対応表に従って更新します。generationフィールドは保持されます。続行しますか？`))return;
  $('applyMigrationButton').disabled=true;
-
  try{
-  const updates={};
-
-  for(const r of migrationPlan){
-   updates[`music_chart/songs/${r.id}/gn`]=r.target;
+  const fresh=(await db.ref('music_chart/songs').once('value')).val()||{};
+  const planned=new Map(migrationPlan.rows.map(x=>[x.id,x]));
+  const updates={},changed=[];
+  for(const [id,oldPlan] of planned){
+   const s=fresh[id];if(!s)continue;
+   if(goNumber(s.generation)!==goNumber(oldPlan.old))continue;
+   if(migrationPlan.scope==='missing'&&s.gn)continue;
+   const target=normalizeGo(s.generation,goMapping);
+   if(!target||target!==oldPlan.target||s.gn===target)continue;
+   updates[`music_chart/songs/${id}/gn`]=target;changed.push({id,target});
   }
-
-  await db.ref().update(updates);
-
-  for(const r of migrationPlan)songs[r.id].gn=r.target;
-
-  status(`${migrationPlan.length}曲のGN移行が完了しました。旧generationフィールドは保持しています。`,'ok');
-
-  migrationPlan=null;
-  $('migrationPreview').textContent='移行完了。必要なら再読み込みして確認してください。';
-  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;
-
- }catch(e){
-  status('移行失敗：'+e.message,'error');
-  $('applyMigrationButton').disabled=false;
- }
+  if(changed.length)await db.ref().update(updates);
+  songs=fresh;for(const x of changed)songs[x.id].gn=x.target;
+  migrationPlan=null;$('migrationPreview').textContent=`反映完了：${changed.length}曲のgnを更新しました。generationは保持しています。`;
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;renderSongList();renderGenerationList();
+  status(`GO → GN移行完了：${changed.length}曲を更新しました。`,'ok');
+ }catch(e){status('GO → GN移行失敗：'+e.message,'error');$('applyMigrationButton').disabled=false;}
 });
 
-/* 履歴データ */
+/* GN → GO欠落分補完 */
+function buildBackfillPlan(sourceSongs=songs,mapping=goMapping){
+ const rows=[];
+ for(const [id,s] of Object.entries(sourceSongs)){
+  const generation=s?.generation;
+  if(generation!==null&&generation!==undefined&&String(generation).trim()!=='')continue;
+  if(!s?.gn)continue;
+  const n=reverseGoForGn(s.gn,mapping);if(n===null)continue;
+  rows.push({id,title:s?.title||id,gn:s.gn,target:formatGoValue(n),goNumber:n});
+ }
+ return rows;
+}
+$('previewBackfillButton').addEventListener('click',()=>{
+ backfillPlan={rows:buildBackfillPlan(),signature:mappingSignature()};
+ const counts={};for(const r of backfillPlan.rows)counts[r.target]=(counts[r.target]||0)+1;
+ $('backfillPreview').textContent=`GO未設定かつGN設定済み：${backfillPlan.rows.length}曲\n`+Object.entries(counts).sort().map(([k,v])=>`${k}: ${v}曲`).join('\n')+
+  (backfillPlan.rows.length?`\n\n先頭の対象：\n${backfillPlan.rows.slice(0,20).map(x=>`${x.title} (${x.gn} → ${x.target})`).join('\n')}`:'\n補完対象はありません。');
+ $('applyBackfillButton').disabled=!backfillPlan.rows.length;
+});
+$('applyBackfillButton').addEventListener('click',async()=>{
+ if(!backfillPlan?.rows?.length)return;
+ if(mappingSignature()!==backfillPlan.signature){status('プレビュー後に対応表が変更されています。再度プレビューしてください。','error');return;}
+ if(!confirm(`${backfillPlan.rows.length}曲のgeneration（旧GO）を補完します。既存generationは上書きせず、gnも変更しません。続行しますか？`))return;
+ $('applyBackfillButton').disabled=true;
+ try{
+  const fresh=(await db.ref('music_chart/songs').once('value')).val()||{};
+  const planned=new Map(backfillPlan.rows.map(x=>[x.id,x]));
+  const updates={},history={};let count=0;
+  for(const [id,p] of planned){
+   const s=fresh[id];if(!s||!s.gn)continue;
+   if(s.generation!==null&&s.generation!==undefined&&String(s.generation).trim()!=='')continue;
+   const n=reverseGoForGn(s.gn,goMapping);if(n===null||n!==p.goNumber)continue;
+   const value=formatGoValue(n);
+   updates[`music_chart/songs/${id}/generation`]=value;
+   const key=db.ref('music_chart/generation_go_backfill_history').push().key;
+   history[`music_chart/generation_go_backfill_history/${key}`]={songId:id,from:null,to:value,gn:s.gn,reason:'missing_go_backfill',at:new Date().toISOString(),by:'owner'};
+   count++;
+  }
+  if(count)await db.ref().update({...updates,...history});
+  songs=fresh;for(const [path,value] of Object.entries(updates)){const id=path.split('/')[2];if(songs[id])songs[id].generation=value;}
+  backfillPlan=null;$('backfillPreview').textContent=`補完完了：${count}曲のgenerationにGOを設定しました。既存GOとgnは変更していません。`;
+  renderSongList();status(`GN → GO補完完了：${count}曲。補完履歴も保存しました。`,'ok');
+ }catch(e){status('GO補完に失敗：'+e.message,'error');$('applyBackfillButton').disabled=false;}
+});
+
+/* 特定GOのGN再同期（従来のGO1専用処理を汎用化） */
+$('previewGoSyncButton').addEventListener('click',()=>{
+ const n=Number($('syncGoSelect').value),target=goMapping[String(n)];
+ if(!target){$('goSyncPreview').textContent='選択したGOに対応するGNがありません。';$('applyGoSyncButton').disabled=true;return;}
+ const rows=Object.entries(songs).filter(([,s])=>goNumber(s?.generation)===n&&s?.gn!==target)
+  .map(([id,s])=>({id,title:s?.title||id,oldGn:s?.gn??null,target}));
+ goSyncPlan={goNumber:n,target,rows,signature:mappingSignature()};
+ $('goSyncPreview').textContent=`GO${n}の該当曲：${Object.values(songs).filter(s=>goNumber(s?.generation)===n).length}曲\n変更予定：${rows.length}曲\n`+
+  (rows.length?`\n先頭の対象：\n${rows.slice(0,30).map(x=>`${x.title} : ${x.oldGn||'未設定'} → ${target}`).join('\n')}`:'\n変更対象はありません。');
+ $('applyGoSyncButton').disabled=!rows.length;
+});
+$('applyGoSyncButton').addEventListener('click',async()=>{
+ if(!goSyncPlan?.rows?.length)return;
+ if(mappingSignature()!==goSyncPlan.signature){status('プレビュー後に対応表が変更されています。再度プレビューしてください。','error');return;}
+ if(!confirm(`GO${goSyncPlan.goNumber}の${goSyncPlan.rows.length}曲を${goSyncPlan.target}へ再同期します。旧generationは保持されます。続行しますか？`))return;
+ $('applyGoSyncButton').disabled=true;
+ try{
+  const fresh=(await db.ref('music_chart/songs').once('value')).val()||{};
+  const ids=new Set(goSyncPlan.rows.map(x=>x.id)),updates={},changed=[];
+  for(const id of ids){const s=fresh[id];if(!s||goNumber(s.generation)!==goSyncPlan.goNumber||s.gn===goSyncPlan.target)continue;updates[`music_chart/songs/${id}/gn`]=goSyncPlan.target;changed.push(id);}
+  if(changed.length)await db.ref().update(updates);
+  songs=fresh;for(const id of changed)songs[id].gn=goSyncPlan.target;
+  goSyncPlan=null;$('goSyncPreview').textContent=`再同期完了：${changed.length}曲を${goMapping[String(Number($('syncGoSelect').value))]||'指定GN'}へ更新しました。`;
+  $('unassignedCount').textContent=Object.values(songs).filter(x=>!x?.gn).length;renderSongList();renderGenerationList();
+  status(`GO再同期完了：${changed.length}曲。generation等の他フィールドは保持しました。`,'ok');
+ }catch(e){status('GO再同期に失敗：'+e.message,'error');$('applyGoSyncButton').disabled=false;}
+});
+
+/* 視聴履歴・追加日 */
 function snapshotRows(songId){
  const map=new Map();
-
  for(const [date,day] of Object.entries(analyticsHistory||{})){
   const r=day?.songs?.[songId];
-  if(r&&r.playCount!==null&&r.playCount!==undefined&&r.playCount!==''&&Number.isFinite(Number(r.playCount))){
-   map.set(date,Number(r.playCount));
-  }
+  if(r&&r.playCount!==null&&r.playCount!==undefined&&r.playCount!==''&&Number.isFinite(Number(r.playCount)))map.set(date,Number(r.playCount));
  }
-
  for(const [date,day] of Object.entries(dailyHistory||{})){
   const r=day?.songs?.[songId];
-  if(r&&r.playCount!==null&&r.playCount!==undefined&&r.playCount!==''&&Number.isFinite(Number(r.playCount))){
-   map.set(date,Number(r.playCount));
-  }
+  if(r&&r.playCount!==null&&r.playCount!==undefined&&r.playCount!==''&&Number.isFinite(Number(r.playCount)))map.set(date,Number(r.playCount));
  }
-
- return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+ return [...map.entries()].filter(([date])=>validDate(date)).sort((a,b)=>a[0].localeCompare(b[0]));
 }
-
-/* 追加日は最初のplayCount履歴の日付 */
-function addedDateFor(songId){
- const rows=snapshotRows(songId);
- return rows.length?rows[0][0]:null;
-}
-
-/* 小世代は親GNをまたいで全体を時系列に並べる */
-function getIntervals(){
- const defs=sortedDefs()
-  .filter(d=>d.type==='sub'&&validDate(d.startDate))
-  .sort((a,b)=>
-   a.startDate.localeCompare(b.startDate)||
-   a.id.localeCompare(b.id,undefined,{numeric:true})
-  );
-
- return defs.map((d,i)=>({
-  id:d.id,
-  parentId:d.parentId,
-  start:d.startDate,
-  end:i<defs.length-1?addDays(defs[i+1].startDate,-1):localDate()
- }));
-}
-
-function intervalForDate(date,intervals){
- return intervals.find(x=>x.start<=date&&date<=x.end)||null;
-}
-
-/* 指定日の累積視聴回数 */
-function cumulativeAt(rows,date,{allowNext=false}={}){
- let prior=null;
-
- for(const [d,v] of rows){
-  if(d<=date){
-   prior=v;
-  }else{
-   return prior!==null?prior:(allowNext?v:null);
-  }
+function dateValueToYmd(v){
+ if(v===null||v===undefined||v==='')return null;
+ if(typeof v==='object'){
+  if(Number.isFinite(Number(v.seconds)))v=Number(v.seconds)*1000;
+  else if(Number.isFinite(Number(v._seconds)))v=Number(v._seconds)*1000;
+  else return null;
  }
-
- return prior;
+ const text=String(v).trim();
+ const compact=text.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(compact){const out=`${compact[1]}-${compact[2]}-${compact[3]}`;return validDate(out)?out:null;}
+ const iso=text.match(/^(\d{4}-\d{2}-\d{2})/);
+ if(iso&&validDate(iso[1]))return iso[1];
+ if(/^\d{10}$|^\d{13}$/.test(text)){
+  const n=Number(text),ms=text.length===10?n*1000:n,d=new Date(ms);
+  if(Number.isNaN(d.getTime()))return null;
+  const out=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return validDate(out)?out:null;
+ }
+ const d=new Date(text);if(Number.isNaN(d.getTime()))return null;
+ const out=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ return validDate(out)?out:null;
 }
-
+function addedDateInfo(songId,rows=snapshotRows(songId)){
+ const song=songs[songId]||{};
+ const keys=['addedDate','added_date','addedAt','added_at','dateAdded','date_added','releaseDate','release_date','releasedAt','released_at'];
+ for(const key of keys){const date=dateValueToYmd(song[key]);if(date)return {date,source:key};}
+ return rows.length?{date:rows[0][0],source:'first_playCount_history'}:null;
+}
+function addedDateFor(songId){return addedDateInfo(songId)?.date||null;}
+function cumulativeAt(rows,date){
+ let value=null;
+ for(const [d,v] of rows){if(d<=date)value=v;else break;}
+ return value;
+}
 function daysInclusive(start,end){
- return Math.max(
-  0,
-  Math.floor(
-   (Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000
-  )+1
- );
+ if(!validDate(start)||!validDate(end)||start>end)return 0;
+ return Math.max(0,Math.floor((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)+1);
 }
-
-/*
- * 世代内の平均視聴回数
- * 所属世代：追加日 ～ 世代終了日
- * 後続世代：世代開始日 ～ 世代終了日
- * 分母は実際の記録日数ではなく、期間全体の日数。
- */
+/* 平均の分母は全カレンダー日数。記録がない日は0回として扱い、記録日数は別途数える。 */
 function playsInInterval(rows,start,end,added){
  const effectiveStart=added&&added>start?added:start;
  const effectiveEnd=end||localDate();
-
  if(effectiveStart>effectiveEnd)return null;
-
- const before=cumulativeAt(rows,addDays(effectiveStart,-1));
- const through=cumulativeAt(rows,effectiveEnd,{allowNext:true});
-
+ const effectiveDays=daysInclusive(effectiveStart,effectiveEnd);
+ if(!effectiveDays)return null;
+ const recordDays=rows.filter(([date])=>date>=effectiveStart&&date<=effectiveEnd).length;
+ if(!rows.length)return {plays:0,effectiveDays,recordDays,rate:0};
+ const through=cumulativeAt(rows,effectiveEnd);
+ if(through===null&&recordDays===0)return {plays:0,effectiveDays,recordDays,rate:0};
  if(through===null)return null;
-
+ const before=cumulativeAt(rows,addDays(effectiveStart,-1));
  const plays=Math.max(0,through-(before??0));
- const days=daysInclusive(effectiveStart,effectiveEnd);
-
- return {
-  plays,
-  days,
-  rate:days?plays/days:null
- };
+ return {plays,effectiveDays,recordDays,rate:plays/effectiveDays};
 }
 
-/* 全曲分析 */
+/* 世代別分析：親に子世代がない場合は、親GNの任意開始日を分析区間に使う */
 function analyzeAll(){
- const intervals=getIntervals();
- const out=[];
-
+ const intervals=getIntervals(),out=[];
  for(const [id,song] of Object.entries(songs)){
-  const rows=snapshotRows(id);
-  const added=addedDateFor(id);
-  const manual=manualOverrides[id]||null;
-
-  if(!added||!intervals.length){
-   out.push({
-    id,
-    title:song?.title||id,
-    assigned:song?.gn||null,
-    by:null,
-    top:null,
-    reason:'判定保留：履歴または世代期間不足',
-    manual:!!manual
-   });
-   continue;
-  }
-
+  const rows=snapshotRows(id),addedInfo=addedDateInfo(id,rows),added=addedInfo?.date||null,manual=manualOverrides[id]||null;
+  if(!added||!intervals.length){out.push({id,title:song?.title||id,addedDate:added,addedDateSource:addedInfo?.source||null,assigned:song?.gn||null,by:null,top:null,leaderIds:[],topRate:null,ownRate:null,gap:null,measures:[],reason:'判定保留：追加日・履歴または分析期間不足',manual:!!manual});continue;}
   const by=intervalForDate(added,intervals);
-
-  if(!by){
-   out.push({
-    id,
-    title:song?.title||id,
-    assigned:song?.gn||null,
-    by:null,
-    top:null,
-    reason:'判定保留：追加日が世代期間外',
-    manual:!!manual
-   });
-   continue;
-  }
-
-  /*
-   * 追加日より前の世代は比較対象外。
-   * 追加日所属世代と、その後の世代だけを比較する。
-   */
-  const measures=intervals
-   .filter(x=>x.end>=added)
-   .map(x=>({
-    ...x,
-    ...playsInInterval(rows,x.start,x.end,added)
-   }))
-   .filter(x=>x.rate!==null&&Number.isFinite(x.rate));
-
+  if(!by){out.push({id,title:song?.title||id,addedDate:added,addedDateSource:addedInfo?.source||null,assigned:song?.gn||null,by:null,top:null,leaderIds:[],topRate:null,ownRate:null,gap:null,measures:[],reason:'判定保留：追加日が分析期間外',manual:!!manual});continue;}
+  const measures=intervals.filter(x=>x.end>=added).map(x=>{
+   const metric=playsInInterval(rows,x.start,x.end,added);
+   return metric?{...x,...metric}:null;
+  }).filter(x=>x&&Number.isFinite(x.rate));
   const own=measures.find(x=>x.id===by.id)||null;
-
-  const alternatives=measures
-   .filter(x=>x.id!==by.id)
-   .sort((a,b)=>b.rate-a.rate);
-
-  if(!own){
-   out.push({
-    id,
-    title:song?.title||id,
-    assigned:song?.gn||null,
-    by:by.id,
-    top:alternatives[0]?.id||null,
-    topRate:alternatives[0]?.rate??null,
-    ownRate:null,
-    gap:null,
-    measures,
-    reason:'判定保留：所属世代の平均を算出できない',
-    manual:!!manual
-   });
-   continue;
-  }
-
+  if(!own){out.push({id,title:song?.title||id,addedDate:added,addedDateSource:addedInfo?.source||null,assigned:song?.gn||null,by:by.id,top:null,leaderIds:[],topRate:null,ownRate:null,gap:null,measures,reason:'判定保留：所属世代の平均を算出できない',manual:!!manual});continue;}
+  const ranked=measures.slice().sort((a,b)=>b.rate-a.rate);
+  const maxRate=ranked[0]?.rate??own.rate;
+  const leaderIds=ranked.filter(x=>Math.abs(x.rate-maxRate)<1e-10).map(x=>x.id);
+  let rank=0,lastRate=null;
+  ranked.forEach((m,i)=>{if(lastRate===null||Math.abs(lastRate-m.rate)>=1e-10)rank=i+1;m.rank=rank;lastRate=m.rate;});
+  const alternatives=measures.filter(x=>x.id!==by.id).sort((a,b)=>b.rate-a.rate);
   const bestOther=alternatives[0]||null;
   const gap=bestOther?bestOther.rate-own.rate:0;
-  const isOwnBest=!bestOther||own.rate>=bestOther.rate;
-
-  out.push({
-   id,
-   title:song?.title||id,
-   assigned:song?.gn||by.id,
-   by:by.id,
-   top:bestOther?.id||by.id,
-   topRate:bestOther?.rate??own.rate,
-   ownRate:own.rate,
-   gap,
-   measures,
-   reason:manual?'手動変更':(isOwnBest?'自動登録対象':'例外候補'),
-   manual:!!manual
-  });
+  const ownIsLeader=leaderIds.includes(by.id);
+  const reason=manual?'手動変更':(ownIsLeader?(leaderIds.length>1?'同率首位':'自動登録対象'):'例外候補');
+  out.push({id,title:song?.title||id,addedDate:added,addedDateSource:addedInfo?.source||null,assigned:song?.gn||by.id,by:by.id,
+   top:leaderIds.join(' / ')||null,leaderIds,topRate:maxRate,ownRate:own.rate,gap,measures,reason,manual:!!manual});
  }
-
  return out;
 }
 
-/* 分析・自動登録 */
+/* 分析は読み取りのみ。songs/{id}/gnはここでは更新しない。 */
 async function runAnalysis(){
  $('runAnalysisButton').disabled=true;
-
  try{
-  analysisRows=analyzeAll();
-
-  const updates={};
-  const historyUpdates={};
-  let autoCount=0;
-
-  for(const r of analysisRows){
-   if(r.reason!=='自動登録対象'||r.manual)continue;
-   if(songs[r.id]?.gn===r.by)continue;
-
-   updates[`music_chart/songs/${r.id}/gn`]=r.by;
-
-   const key=db.ref('music_chart/generation_history').push().key;
-
-   historyUpdates[`music_chart/generation_history/${key}`]={
-    songId:r.id,
-    from:songs[r.id]?.gn||null,
-    to:r.by,
-    reason:'auto_addition_generation_best',
-    at:new Date().toISOString(),
-    by:'system'
-   };
-
-   r.assigned=r.by;
-   autoCount++;
-  }
-
-  if(autoCount){
-   await db.ref().update({...updates,...historyUpdates});
-
-   for(const r of analysisRows){
-    if(r.reason==='自動登録対象'&&!r.manual){
-     songs[r.id].gn=r.by;
-    }
-   }
-  }
-
+  analysisRows=analyzeAll();lastAnalysisAt=new Date().toISOString();
   renderAnalysis();
-  renderSongList();
-  renderGenerationList();
-
   const candidates=analysisRows.filter(x=>x.reason==='例外候補').length;
+  const ownLeaders=analysisRows.filter(x=>(x.reason==='自動登録対象'||x.reason==='同率首位')&&!x.manual).length;
   const pending=analysisRows.filter(x=>x.reason.startsWith('判定保留')).length;
-
-  $('analysisStatus').textContent=
-   `分析完了：全${analysisRows.length}曲 / `+
-   `自動登録 ${autoCount}曲 / `+
-   `例外候補 ${candidates}曲 / `+
-   `手動変更 ${analysisRows.filter(x=>x.manual).length}曲 / `+
-   `判定保留 ${pending}曲`;
-
+  const metadataDates=analysisRows.filter(x=>x.addedDateSource&&x.addedDateSource!=='first_playCount_history').length;
+  $('analysisStatus').textContent=`分析完了（Firebase書き込みなし）：全${analysisRows.length}曲 / 所属世代が首位 ${ownLeaders}曲 / 例外候補 ${candidates}曲 / 手動変更 ${analysisRows.filter(x=>x.manual).length}曲 / 判定保留 ${pending}曲\n追加日：曲データ内の日付フィールドを使用 ${metadataDates}曲、最初の履歴日を使用 ${analysisRows.filter(x=>x.addedDateSource==='first_playCount_history').length}曲`;
+  $('applyAutoAnalysisButton').disabled=!ownLeaders;
+  $('saveAnalysisSnapshotButton').disabled=!analysisRows.length;
   $('exportAnalysisButton').disabled=!analysisRows.length;
-  renderManualOverrides();
-
- }catch(e){
-  $('analysisStatus').textContent='分析・自動登録に失敗：'+e.message;
- }finally{
-  $('runAnalysisButton').disabled=false;
- }
+ }catch(e){$('analysisStatus').textContent='分析に失敗：'+e.message;}
+ finally{$('runAnalysisButton').disabled=false;}
 }
-
 function generationOptions(selected){
- return getIntervals().map(x=>
-  `<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>`+
-  `${esc(x.id)}${generations[x.id]?.name?' · '+esc(generations[x.id].name):''}`+
-  `</option>`
- ).join('');
+ return sortedDefs().map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.id)} · ${x.type==='main'?'親GN':'小世代'}${x.name?' · '+esc(x.name):''}</option>`).join('');
 }
-
-/* 分析結果の表示 */
 function renderAnalysis(){
- const candidates=analysisRows.filter(x=>x.reason==='例外候補');
-
- $('candidateCount').textContent=candidates.length;
-
- const sorted=analysisRows.slice().sort((a,b)=>
-  (b.gap??-Infinity)-(a.gap??-Infinity)||
-  String(a.title).localeCompare(String(b.title))
- );
-
- $('analysisBody').innerHTML=sorted.map(x=>`
-  <tr>
-   <td>${esc(x.title)}</td>
-   <td>${esc(x.by||'—')}</td>
-   <td>${esc(x.top||'—')}</td>
-   <td>${x.topRate===undefined?'—':x.topRate.toFixed(3)}</td>
-   <td>${x.ownRate===undefined||x.ownRate===null?'—':x.ownRate.toFixed(3)}</td>
-   <td>${x.gap===null||x.gap===undefined?'—':(x.gap>=0?'+':'')+x.gap.toFixed(3)}</td>
-   <td>${esc(x.reason)}</td>
-   <td>
-    ${x.reason==='例外候補'
-     ?`<select data-target-gen="${esc(x.id)}">${generationOptions(x.top)}</select>
-       <button data-apply-gen="${esc(x.id)}">手動登録</button>`
-     :x.reason==='自動登録対象'
-      ?'自動登録済み'
-      :x.manual?'手動変更中':'—'}
-   </td>
-  </tr>
- `).join('')||'<tr><td colspan="8">分析結果はありません。</td></tr>';
-
- $('analysisBody').querySelectorAll('[data-apply-gen]').forEach(b=>
-  b.addEventListener('click',()=>applyManualGeneration(b.dataset.applyGen))
- );
-
+ const candidates=analysisRows.filter(x=>x.reason==='例外候補');$('candidateCount').textContent=candidates.length;
+ const sorted=analysisRows.slice().sort((a,b)=>(b.gap??-Infinity)-(a.gap??-Infinity)||String(a.title).localeCompare(String(b.title)));
+ $('analysisBody').innerHTML=sorted.map(x=>{
+  const details=x.measures?.length?`<details class="analysis-detail"><summary>${x.measures.length}世代の指標を表示</summary><ul>${x.measures.map(m=>`<li><b>${esc(m.id)}</b>：${m.plays.toFixed(0)}回 ÷ ${m.effectiveDays}日 = <b>${m.rate.toFixed(4)}回/日</b>（記録日数 ${m.recordDays}日、順位 ${m.rank||'—'}位）<br><span class="tiny">${esc(m.start)} ～ ${esc(m.end)}</span></li>`).join('')}</ul></details>`:'—';
+  return `<tr><td>${esc(x.title)}</td><td>${esc(x.addedDate||'—')}<div class="tiny">${x.addedDateSource==='first_playCount_history'?'最初の履歴日':esc(x.addedDateSource||'')}</div></td>
+   <td>${esc(x.by||'—')}</td><td>${esc(x.top||'—')}</td><td>${x.topRate===null||x.topRate===undefined?'—':x.topRate.toFixed(4)}</td>
+   <td>${x.ownRate===null||x.ownRate===undefined?'—':x.ownRate.toFixed(4)}</td><td>${x.gap===null||x.gap===undefined?'—':(x.gap>=0?'+':'')+x.gap.toFixed(4)}</td>
+   <td>${esc(x.reason)}</td><td>${details}</td><td>${x.reason==='例外候補'?`<select data-target-gen="${esc(x.id)}">${generationOptions(x.top?.split(' / ')[0])}</select><button data-apply-gen="${esc(x.id)}">手動登録</button>`:x.reason==='自動登録対象'||x.reason==='同率首位'?'所属世代が首位':x.manual?'手動変更中':'—'}</td></tr>`;
+ }).join('')||'<tr><td colspan="10">分析結果はありません。</td></tr>';
+ $('analysisBody').querySelectorAll('[data-apply-gen]').forEach(b=>b.addEventListener('click',()=>applyManualGeneration(b.dataset.applyGen)));
  renderManualOverrides();
 }
 
+/* 所属世代が首位の曲の自動登録。分析ボタンとは独立して実行する。 */
+$('applyAutoAnalysisButton').addEventListener('click',async()=>{
+ const targets=analysisRows.filter(r=>(r.reason==='自動登録対象'||r.reason==='同率首位')&&!r.manual&&r.by);
+ if(!targets.length)return;
+ if(!confirm(`所属世代が首位（同率を含む）の${targets.length}曲を、追加日所属GNへ自動登録します。例外候補・手動変更曲は変更しません。続行しますか？`))return;
+ $('applyAutoAnalysisButton').disabled=true;
+ try{
+  const [freshSnap,overrideSnap]=await Promise.all([db.ref('music_chart/songs').once('value'),db.ref('music_chart/generation_manual_overrides').once('value')]);
+  const fresh=freshSnap.val()||{},freshOverrides=overrideSnap.val()||{},updates={},history={};let count=0;
+  for(const r of targets){
+   const song=fresh[r.id];if(!song||freshOverrides[r.id])continue;
+   if(song.gn===r.by)continue;
+   updates[`music_chart/songs/${r.id}/gn`]=r.by;
+   const key=db.ref('music_chart/generation_history').push().key;
+   history[`music_chart/generation_history/${key}`]={songId:r.id,from:song.gn||null,to:r.by,reason:'auto_addition_generation_best',at:new Date().toISOString(),by:'system'};
+   count++;
+  }
+  if(count)await db.ref().update({...updates,...history});
+  songs=fresh;for(const r of targets)if(updates[`music_chart/songs/${r.id}/gn`]!==undefined&&songs[r.id])songs[r.id].gn=r.by;
+  manualOverrides=freshOverrides;
+  analysisRows.forEach(r=>{if(targets.some(t=>t.id===r.id)&&songs[r.id])r.assigned=songs[r.id].gn;});
+  renderAnalysis();renderSongList();renderGenerationList();renderManualOverrides();
+  status(`分析結果に基づくGN自動登録が完了しました：${count}曲。分析スナップショットとは独立して実行しました。`,'ok');
+  $('analysisStatus').textContent+=`\nGN自動登録：${count}曲（分析計算自体は読み取りのみ）。`;
+ }catch(e){status('GN自動登録に失敗：'+e.message,'error');$('applyAutoAnalysisButton').disabled=false;}
+});
+
 /* 手動登録 */
 async function applyManualGeneration(id){
- const r=analysisRows.find(x=>x.id===id);
- if(!r)return;
-
- const select=$('analysisBody').querySelector(
-  `[data-target-gen="${CSS.escape(id)}"]`
- );
-
- const to=select?.value;
-
+ const r=analysisRows.find(x=>x.id===id);if(!r)return;
+ const select=$('analysisBody').querySelector(`[data-target-gen="${CSS.escape(id)}"]`),to=select?.value;
  if(!to||!generations[to])return;
-
- const baseGn=r.by||null;
- const from=songs[id]?.gn||null;
- const now=new Date().toISOString();
-
- if(!confirm(
-  `${r.title} のGNを ${to} に手動変更しますか？\n`+
-  `解除すると追加日所属の ${baseGn||'未設定'} に戻ります。`
- ))return;
-
+ const baseGn=r.by||null,from=songs[id]?.gn||null,now=new Date().toISOString();
+ if(!confirm(`${r.title} のGNを ${to} に手動変更しますか？\n解除すると追加日所属の ${baseGn||'未設定'} に戻ります。`))return;
  try{
-  const key=db.ref('music_chart/generation_history').push().key;
-  const updates={};
-
+  const key=db.ref('music_chart/generation_history').push().key,updates={};
   updates[`music_chart/songs/${id}/gn`]=to;
-
-  updates[`music_chart/generation_manual_overrides/${id}`]={
-   songId:id,
-   from,
-   to,
-   baseGn,
-   at:now,
-   by:'owner'
-  };
-
-  updates[`music_chart/generation_history/${key}`]={
-   songId:id,
-   from,
-   to,
-   baseGn,
-   reason:'manual_override',
-   at:now,
-   by:'owner'
-  };
-
-  await db.ref().update(updates);
-
-  songs[id].gn=to;
-
-  manualOverrides[id]={
-   songId:id,
-   from,
-   to,
-   baseGn,
-   at:now,
-   by:'owner'
-  };
-
-  analysisRows=analyzeAll();
-
-  renderAnalysis();
-  renderSongList();
-  renderGenerationList();
-
-  status(`${r.title} を ${to} に手動変更しました。`,'ok');
-
- }catch(e){
-  status('手動変更に失敗：'+e.message,'error');
- }
+  updates[`music_chart/generation_manual_overrides/${id}`]={songId:id,from,to,baseGn,at:now,by:'owner'};
+  updates[`music_chart/generation_history/${key}`]={songId:id,from,to,baseGn,reason:'manual_override',at:now,by:'owner'};
+  await db.ref().update(updates);songs[id].gn=to;
+  manualOverrides[id]={songId:id,from,to,baseGn,at:now,by:'owner'};
+  analysisRows=analyzeAll();renderAnalysis();renderSongList();renderGenerationList();status(`${r.title} を ${to} に手動変更しました。`,'ok');
+ }catch(e){status('手動登録に失敗：'+e.message,'error');}
 }
-
-/* 手動変更一覧 */
 function renderManualOverrides(){
- const body=$('manualOverrideBody');
- if(!body)return;
-
- const rows=Object.entries(manualOverrides||{})
-  .map(([id,v])=>({id,...v}))
-  .sort((a,b)=>
-   (a.title||songTitle(a.id)).localeCompare(b.title||songTitle(b.id))
-  );
-
- body.innerHTML=rows.map(x=>`
-  <tr>
-   <td>${esc(songTitle(x.id))}</td>
-   <td>${esc(x.from||'未設定')}</td>
-   <td>${esc(x.to||songs[x.id]?.gn||'未設定')}</td>
-   <td>${esc(x.baseGn||'未設定')}</td>
-   <td><button data-reset-override="${esc(x.id)}">自動判定に戻す</button></td>
-  </tr>
- `).join('')||'<tr><td colspan="5">手動変更はありません。</td></tr>';
-
- body.querySelectorAll('[data-reset-override]').forEach(b=>
-  b.addEventListener('click',()=>resetManualGeneration(b.dataset.resetOverride))
- );
+ const body=$('manualOverrideBody');if(!body)return;
+ const rows=Object.entries(manualOverrides||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.title||songTitle(a.id)).localeCompare(b.title||songTitle(b.id)));
+ body.innerHTML=rows.map(x=>`<tr><td>${esc(songTitle(x.id))}</td><td>${esc(x.from||'未設定')}</td><td>${esc(x.to||songs[x.id]?.gn||'未設定')}</td><td>${esc(x.baseGn||'未設定')}</td><td><button data-reset-override="${esc(x.id)}">自動判定に戻す</button></td></tr>`).join('')||'<tr><td colspan="5">手動変更はありません。</td></tr>';
+ body.querySelectorAll('[data-reset-override]').forEach(b=>b.addEventListener('click',()=>resetManualGeneration(b.dataset.resetOverride)));
 }
-
-/* 手動変更の解除 */
 async function resetManualGeneration(id){
- const override=manualOverrides[id];
- if(!override)return;
-
+ const override=manualOverrides[id];if(!override)return;
  const baseGn=override.baseGn||addedGenerationFor(id);
-
- if(!confirm(
-  `${songTitle(id)} の手動変更を解除し、${baseGn||'未設定'} に戻しますか？`
- ))return;
-
+ if(!confirm(`${songTitle(id)} の手動変更を解除し、${baseGn||'未設定'} に戻しますか？`))return;
  try{
-  const from=songs[id]?.gn||override.to||null;
-  const now=new Date().toISOString();
-  const key=db.ref('music_chart/generation_history').push().key;
-
-  const updates={};
-
-  updates[`music_chart/songs/${id}/gn`]=baseGn||null;
-  updates[`music_chart/generation_manual_overrides/${id}`]=null;
-
-  updates[`music_chart/generation_history/${key}`]={
-   songId:id,
-   from,
-   to:baseGn||null,
-   reason:'manual_override_reset',
-   at:now,
-   by:'owner'
-  };
-
-  await db.ref().update(updates);
-
-  if(songs[id])songs[id].gn=baseGn||null;
-
-  delete manualOverrides[id];
-
-  analysisRows=analyzeAll();
-
-  renderAnalysis();
-  renderSongList();
-  renderGenerationList();
-
-  status(`${songTitle(id)} を追加日所属世代に戻しました。`,'ok');
-
- }catch(e){
-  status('手動変更の解除に失敗：'+e.message,'error');
- }
+  const from=songs[id]?.gn||override.to||null,now=new Date().toISOString(),key=db.ref('music_chart/generation_history').push().key,updates={};
+  updates[`music_chart/songs/${id}/gn`]=baseGn||null;updates[`music_chart/generation_manual_overrides/${id}`]=null;
+  updates[`music_chart/generation_history/${key}`]={songId:id,from,to:baseGn||null,reason:'manual_override_reset',at:now,by:'owner'};
+  await db.ref().update(updates);if(songs[id])songs[id].gn=baseGn||null;delete manualOverrides[id];
+  analysisRows=analyzeAll();renderAnalysis();renderSongList();renderGenerationList();status(`${songTitle(id)} を追加日所属世代に戻しました。`,'ok');
+ }catch(e){status('手動変更の解除に失敗：'+e.message,'error');}
 }
+function addedGenerationFor(id){const date=addedDateFor(id);return date?intervalForDate(date)?.id||null:null;}
 
-function addedGenerationFor(id){
- const date=addedDateFor(id);
- return date?intervalForDate(date,getIntervals())?.id||null:null;
+/* 分析スナップショット保存・比較 */
+function snapshotEntries(){
+ return Object.entries(analysisSnapshots||{}).map(([id,s])=>({id,...s})).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
 }
-
-/* ボタン */
-$('runAnalysisButton').addEventListener('click',runAnalysis);
-
-$('exportAnalysisButton').addEventListener('click',()=>{
- const header=[
-  'song_id',
-  'title',
-  'current_gn',
-  'addition_date_gn',
-  'best_other_gn',
-  'best_other_average_per_day',
-  'addition_generation_average_per_day',
-  'average_gap',
-  'status',
-  'manual_override'
- ];
-
- const rows=analysisRows.map(x=>[
-  x.id,
-  x.title,
-  songs[x.id]?.gn||'',
-  x.by||'',
-  x.top||'',
-  x.topRate??'',
-  x.ownRate??'',
-  x.gap??'',
-  x.reason,
-  x.manual?'yes':'no'
- ]);
-
- const csv='\ufeff'+[header,...rows]
-  .map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))
-  .join('\r\n');
-
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- a.download='generation-analysis.csv';
- a.click();
- URL.revokeObjectURL(a.href);
-});
-
-$('reloadButton').addEventListener('click',loadData);
-
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();
-
- $('loginButton').disabled=true;
- $('loginStatus').textContent='ログインしています…';
-
+function snapshotLabel(s){
+ const d=s.analysisDate||String(s.createdAt||'').slice(0,10)||'日付不明';
+ const t=s.createdAt?String(s.createdAt).slice(11,19):'';
+ return `${d}${t?' '+t:''} · ${s.resultCount??s.results?.length??0}曲`;
+}
+function renderSnapshotSelectors(){
+ const entries=snapshotEntries(),from=$('snapshotFrom').value,to=$('snapshotTo').value;
+ const html='<option value="">選択してください</option>'+entries.map(s=>`<option value="${esc(s.id)}">${esc(snapshotLabel(s))}</option>`).join('');
+ $('snapshotFrom').innerHTML=html;$('snapshotTo').innerHTML=html;
+ if(entries.some(s=>s.id===from))$('snapshotFrom').value=from;
+ if(entries.some(s=>s.id===to))$('snapshotTo').value=to;
+ if(entries.length>=2){if(!$('snapshotFrom').value)$('snapshotFrom').value=entries[entries.length-2].id;if(!$('snapshotTo').value)$('snapshotTo').value=entries[entries.length-1].id;}
+ $('snapshotStatus').textContent=`保存済みスナップショット：${entries.length}件（${entries.length?'新しい順ではなく作成日時順に表示':'まだありません'}）。保存先：music_chart/generation_analysis_snapshots`;
+}
+function snapshotResultForRow(r){
+ return {songId:r.id,title:r.title,addedDate:r.addedDate||null,addedDateSource:r.addedDateSource||null,assignedGn:r.assigned||null,additionGn:r.by||null,
+  leaderIds:r.leaderIds||[],leaderRate:r.topRate??null,leaderTie:(r.leaderIds||[]).length>1,status:r.reason,manual:!!r.manual,
+  measures:(r.measures||[]).map(m=>({generationId:m.id,parentId:m.parentId||null,start:m.start,end:m.end,plays:m.plays,effectiveDays:m.effectiveDays,recordDays:m.recordDays,averagePerDay:m.rate,rank:m.rank||null}))};
+}
+$('saveAnalysisSnapshotButton').addEventListener('click',async()=>{
+ if(!analysisRows.length)return;
+ if(!confirm(`現在の分析結果（${analysisRows.length}曲）を時点スナップショットとして保存します。songs/{曲ID}/gnは変更しません。保存しますか？`))return;
+ $('saveAnalysisSnapshotButton').disabled=true;
  try{
-  await auth.signInWithEmailAndPassword(
-   $('email').value.trim(),
-   $('password').value
-  );
-  $('password').value='';
- }catch(error){
-  $('loginStatus').textContent='ログイン失敗：'+error.message;
- }finally{
-  $('loginButton').disabled=false;
- }
+  const createdAt=new Date().toISOString(),payload={schemaVersion:1,analysisDate:localDate(),createdAt,resultCount:analysisRows.length,
+   intervals:getIntervals().map(x=>({...x})),results:analysisRows.map(snapshotResultForRow)};
+  const ref=db.ref('music_chart/generation_analysis_snapshots').push();
+  await ref.set(payload);analysisSnapshots[ref.key]=payload;renderSnapshotSelectors();
+  $('snapshotStatus').textContent=`スナップショットを保存しました：${snapshotLabel({id:ref.key,...payload})}。GN割り当ては変更していません。`;
+  status(`分析スナップショットを保存しました（${analysisRows.length}曲）。GNフィールドは変更していません。`,'ok');
+ }catch(e){status('スナップショット保存に失敗：'+e.message,'error');$('saveAnalysisSnapshotButton').disabled=false;}
 });
-
-$('switchAccount').addEventListener('click',()=>auth.signOut());
-$('logoutButton').addEventListener('click',()=>auth.signOut());
-
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-.then(()=>auth.onAuthStateChanged(async user=>{
- if(user&&user.uid===OWNER_UID){
-  currentUser=user;
-  $('loginPanel').classList.add('hidden');
-  $('deniedPanel').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  await loadData();
- }else{
-  currentUser=null;
-  $('app').classList.add('hidden');
-
-  if(user){
-   $('loginPanel').classList.add('hidden');
-   $('deniedPanel').classList.remove('hidden');
-   $('deniedEmail').textContent=
-    `ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;
-  }else{
-   $('deniedPanel').classList.add('hidden');
-   $('loginPanel').classList.remove('hidden');
-   $('loginStatus').textContent='NCS Playerのオーナーアカウントでログインしてください。';
+$('reloadSnapshotsButton').addEventListener('click',async()=>{
+ $('reloadSnapshotsButton').disabled=true;
+ try{analysisSnapshots=(await db.ref('music_chart/generation_analysis_snapshots').once('value')).val()||{};renderSnapshotSelectors();}
+ catch(e){$('snapshotStatus').textContent='読み込み失敗：'+e.message;}
+ finally{$('reloadSnapshotsButton').disabled=false;}
+});
+function leaderText(r){
+ if(!r)return '—';
+ const ids=Array.isArray(r.leaderIds)?r.leaderIds:[];
+ if(!ids.length)return '—';
+ return ids.map(id=>`${id}${r.leaderTie?' (同率)':''}`).join(' / ');
+}
+function leaderRateText(r){return r?.leaderRate===null||r?.leaderRate===undefined?'—':Number(r.leaderRate).toFixed(4);}
+$('compareSnapshotsButton').addEventListener('click',()=>{
+ const fromId=$('snapshotFrom').value,toId=$('snapshotTo').value;
+ const from=analysisSnapshots[fromId],to=analysisSnapshots[toId];
+ if(!from||!to){$('snapshotCompareStatus').textContent='比較元と比較先の両方を選択してください。';return;}
+ if(fromId===toId){$('snapshotCompareStatus').textContent='異なる2つのスナップショットを選択してください。';return;}
+ const oldMap=new Map((from.results||[]).map(r=>[r.songId,r])),newMap=new Map((to.results||[]).map(r=>[r.songId,r]));
+ const changed=[];let common=0;
+ for(const [id,a] of oldMap){const b=newMap.get(id);if(!b)continue;common++;
+  const aa=[...(a.leaderIds||[])].sort(),bb=[...(b.leaderIds||[])].sort();
+  if(JSON.stringify(aa)!==JSON.stringify(bb)){
+   const oldTie=aa.length>1,newTie=bb.length>1;
+   const change=oldTie&&!newTie?'同率首位 → 単独首位':!oldTie&&newTie?'単独首位 → 同率首位':'首位世代が変化';
+   changed.push({id,title:b.title||a.title||id,old:a,next:b,change});
   }
  }
-},error=>
- $('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message
-)).catch(error=>
- $('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message
-);
+ changed.sort((a,b)=>String(a.title).localeCompare(String(b.title),'ja'));
+ $('snapshotCompareStatus').textContent=`比較完了：共通 ${common}曲 / 首位変化 ${changed.length}曲\n比較元：${snapshotLabel({id:fromId,...from})}\n比較先：${snapshotLabel({id:toId,...to})}。同率から単独、単独から同率への変化も検出しています。`;
+ $('snapshotCompareBody').innerHTML=changed.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(leaderText(x.old))}</td><td>${esc(leaderText(x.next))}</td><td>${esc(x.change)}</td><td>${leaderRateText(x.old)} → ${leaderRateText(x.next)}</td></tr>`).join('')||'<tr><td colspan="5">この2時点で首位世代が変化した曲はありません。</td></tr>';
+});
+
+/* CSV出力 */
+$('exportAnalysisButton').addEventListener('click',()=>{
+ const header=['song_id','title','added_date','added_date_source','current_gn','addition_generation','leader_generations','leader_average_per_day','addition_generation_average_per_day','average_gap','status','manual_override','generation_measures_json'];
+ const rows=analysisRows.map(x=>[x.id,x.title,x.addedDate||'',x.addedDateSource||'',songs[x.id]?.gn||'',x.by||'',(x.leaderIds||[]).join('|'),x.topRate??'',x.ownRate??'',x.gap??'',x.reason,x.manual?'yes':'no',JSON.stringify((x.measures||[]).map(m=>({generation:m.id,plays:m.plays,effective_days:m.effectiveDays,record_days:m.recordDays,average_per_day:m.rate,rank:m.rank}))) ]);
+ const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='generation-analysis.csv';a.click();URL.revokeObjectURL(a.href);
+});
+
+/* UI・認証 */
+$('runAnalysisButton').addEventListener('click',runAnalysis);
+$('reloadButton').addEventListener('click',loadData);
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginButton').disabled=true;$('loginStatus').textContent='ログインしています…';
+ try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);$('password').value='';}
+ catch(error){$('loginStatus').textContent='ログイン失敗：'+error.message;}
+ finally{$('loginButton').disabled=false;}
+});
+$('switchAccount').addEventListener('click',()=>auth.signOut());
+$('logoutButton').addEventListener('click',()=>auth.signOut());
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>auth.onAuthStateChanged(async user=>{
+ if(user&&user.uid===OWNER_UID){currentUser=user;$('loginPanel').classList.add('hidden');$('deniedPanel').classList.add('hidden');$('app').classList.remove('hidden');await loadData();}
+ else{currentUser=null;$('app').classList.add('hidden');if(user){$('loginPanel').classList.add('hidden');$('deniedPanel').classList.remove('hidden');$('deniedEmail').textContent=`ログイン中: ${user.email||'別アカウント'}\nオーナーアカウントへ切り替えてください。`;}
+  else{$('deniedPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginStatus').textContent='NCS Playerのオーナーアカウントでログインしてください。';}}
+},error=>$('loginStatus').textContent='認証状態の取得に失敗しました：'+error.message)).catch(error=>$('loginStatus').textContent='Firebase Auth初期化エラー：'+error.message);
+
 </script>
 </body>
 </html>
